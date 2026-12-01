@@ -50,7 +50,7 @@ def ramp(col):
 
 
 def packed(im):
-    a = [round(p * 15 / 255) for p in im.get_flattened_data()]
+    a = [round(p * 15 / 255) for p in (im.get_flattened_data() if hasattr(im, "get_flattened_data") else im.getdata())]
     if len(a) % 2:
         a.append(0)
     return [a[i] | a[i + 1] << 4 for i in range(0, len(a), 2)]

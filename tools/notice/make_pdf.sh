@@ -1,14 +1,19 @@
 #!/bin/zsh
 # PDF de la notice : les sept langues, puis l'annexe des 255 sons (une seule fois)
 SELF=${0:A}; cd "${0:A:h}"
-C="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 T=$(mktemp -d)
+# (1/12/2026, Marc : jamais Google Chrome) Comet, sur un profil à part, en mode débogage : comet_pdf.mjs lui demande
+# chaque PDF (Page.printToPDF, la mise en page CSS de la page) ; refermé à la fin
+/Applications/Comet.app/Contents/MacOS/Comet --user-data-dir=$T/profil --remote-debugging-port=9333 --no-first-run --no-default-browser-check --mute-audio --window-position=-4000,-4000 about:blank >/dev/null 2>&1 &
+CPID=$!; trap "kill $CPID 2>/dev/null" EXIT
+for i in {1..30}; do curl -s http://127.0.0.1:9333/json/version >/dev/null && break; sleep 1; done
+pdf() { node ~/Documents/FM-1/p600/comet_pdf.mjs 9333 "$2" "$1" > /dev/null; }
 ~/Documents/FM-1/venv/bin/python make_notice.py || exit 1
 for l in en fr de es it zh ja; do
-  "$C" --headless=new --disable-gpu --no-pdf-header-footer --print-to-pdf=$T/$l.pdf "file://$PWD/index.html?lang=$l&part=lang" 2>/dev/null
+  pdf $T/$l.pdf "file://$PWD/index.html?lang=$l&part=lang"
 done
-"$C" --headless=new --disable-gpu --no-pdf-header-footer --print-to-pdf=$T/cover.pdf "file://$PWD/index.html?lang=en&part=cover" 2>/dev/null
-"$C" --headless=new --disable-gpu --no-pdf-header-footer --print-to-pdf=$T/annex.pdf "file://$PWD/index.html?lang=en&part=annex" 2>/dev/null
+pdf $T/cover.pdf "file://$PWD/index.html?lang=en&part=cover"
+pdf $T/annex.pdf "file://$PWD/index.html?lang=en&part=annex"
 OUT="${G6_OUT:-$HOME/Documents/FM-1/Partage/Guru-600 - User guide - Notice.pdf}"   # (G6_OUT: a draft elsewhere)
 ~/Documents/FM-1/venv/bin/python - "$T" "$OUT" <<'PY'
 import sys, os, pypdf
@@ -63,8 +68,7 @@ html = ['<!doctype html><meta charset="utf-8"><style>@page{size:A4;margin:0}body
         '</style>']
 html += ['<div class="p"><div class="n">%s</div></div>' % (i + 1 if i else "") for i in range(n)]
 open(f"{t}/num.html", "w").write("".join(html))
-subprocess.run(["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "--headless=new", "--disable-gpu",
-                "--no-pdf-header-footer", f"--print-to-pdf={t}/num.pdf", f"file://{t}/num.html"],
+subprocess.run(["node", os.path.expanduser("~/Documents/FM-1/p600/comet_pdf.mjs"), "9333", f"file://{t}/num.html", f"{t}/num.pdf"],
                stderr=subprocess.DEVNULL, check=True)
 num = pypdf.PdfReader(f"{t}/num.pdf")
 assert len(num.pages) == n, (len(num.pages), n)
@@ -72,5 +76,5 @@ for i in range(1, n):
     w.pages[i].merge_page(num.pages[i])
 w.write(out); print("total", n)
 PY
-[ -z "$G6_PASS2" ] && G6_PASS2=1 exec zsh "$SELF"    # (a second pass: the contents with the pages just found)
+kill $CPID 2>/dev/null; sleep 1; [ -z "$G6_PASS2" ] && G6_PASS2=1 exec zsh "$SELF"    # (a second pass: the contents with the pages just found)
 [ -z "$G6_OUT" ] && cp "$OUT" ~/Desktop/

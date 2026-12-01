@@ -118,7 +118,7 @@ def main(font, outdir, header):
     big = Image.new("L", (logo.width + 2 * HM, logo.height + 2 * HM), 0)
     big.paste(logo, (HM, HM))
     halo = big.filter(ImageFilter.GaussianBlur(4.0))
-    mx = max(halo.get_flattened_data()) or 1
+    mx = max((halo.get_flattened_data() if hasattr(halo, "get_flattened_data") else halo.getdata())) or 1
     halo = halo.point(lambda v: min(255, round(v * 255 / mx)))
     canvas = Image.new("L", (W, 240), 0)
     canvas_sub = Image.new("L", (W, 240), 0)
@@ -140,7 +140,7 @@ def main(font, outdir, header):
         return out
 
     def packed(im):
-        a = [round(p * 15 / 255) for p in im.get_flattened_data()]
+        a = [round(p * 15 / 255) for p in (im.get_flattened_data() if hasattr(im, "get_flattened_data") else im.getdata())]
         if len(a) % 2:
             a.append(0)
         return [a[i] | a[i + 1] << 4 for i in range(0, len(a), 2)]

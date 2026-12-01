@@ -6,7 +6,10 @@ import os, subprocess, sys, tempfile, shutil
 from PIL import Image
 H = os.path.dirname(os.path.abspath(__file__))
 ED = os.path.join(os.path.dirname(H), "editeur", "index.html")
-C = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+# (1/12/2026, Marc : jamais Google Chrome) Comet, un profil neuf à chaque prise, en mode débogage (son coupé, fenêtre
+# hors de l'écran) ; ../comet_shot.mjs prend la capture à 1536 x 1024
+C = "/Applications/Comet.app/Contents/MacOS/Comet"
+import time, urllib.request
 SHOTS = [("cover", "sound", None), ("sound", "sound", None), ("header", "sound", (0, 0, 1536, 150)),
          ("keyboard", "sound", (0, 776, 1536, 1024)), ("morph", "sound", (0, 650, 1214, 780)),
          ("sounds", "sound&listat=254", (1316, 150, 1536, 780)), ("seq", "seq", None), ("song", "song", None), ("arp", "arp", None),
@@ -22,10 +25,17 @@ for name, tab, crop in SHOTS:
     prof = tempfile.mkdtemp()
     os.makedirs(os.path.join(H, "shots", lg), exist_ok=True)
     out = os.path.join(H, "shots", lg, name + ".png")
-    subprocess.run([C, "--headless=new", f"--user-data-dir={prof}", "--window-size=1536,1024", "--hide-scrollbars",
-                    "--virtual-time-budget=6000", f"--screenshot={out}", f"file://{ED}?tab={tab}&lang={lg}"],
-                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
-    shutil.rmtree(prof, ignore_errors=True)
+    cm = subprocess.Popen([C, f"--user-data-dir={prof}", "--remote-debugging-port=9334", "--no-first-run",
+                           "--no-default-browser-check", "--mute-audio", "--window-position=-4000,-4000", "about:blank"],
+                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    for _ in range(60):
+        try: urllib.request.urlopen("http://127.0.0.1:9334/json/version", timeout=1); break
+        except Exception: time.sleep(.5)
+    try:
+        subprocess.run(["node", os.path.join(os.path.dirname(H), "comet_shot.mjs"), "9334", f"file://{ED}?tab={tab}&lang={lg}",
+                        out, "1536", "1024", "6000"], stdout=subprocess.DEVNULL, check=True)
+    finally:
+        cm.terminate(); cm.wait(); shutil.rmtree(prof, ignore_errors=True)
     im = Image.open(out)
     if crop:
         im = im.crop(crop)

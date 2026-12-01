@@ -49,6 +49,15 @@ CH("backup", "BACKUP: the whole FM-1 in one file", "BACKUP : tout le FM-1 dans u
               "La restauration remplace tout sur le FM-1 : sa musique, ses projets, ses sons USER, ses échantillons et ses réglages. Enregistrez d'abord une sauvegarde du FM-1 si vous pouvez en avoir besoin.")) +
  P2("The FM-1 keeps its own CALIBRATION (how its buttons and knobs are wired), whatever the file holds. A file saved by the Mac application before it saved any music or settings leaves the FM-1's own in place.",
     "Le FM-1 garde sa propre CALIBRATION (le câblage de ses boutons et de ses boutons rotatifs), quel que soit le fichier. Un fichier de l'application Mac enregistré avant qu'elle ait de la musique ou des réglages laisse ceux du FM-1 en place.") +
+ H3("A piece made in the emulator on guru-600.com", "Un morceau fait dans l'émulateur de guru-600.com", EDC["backup"]) +
+ P2("The BACKUP page also takes a save exported by the emulator on guru-600.com (a .fm1save file): what you made in the browser goes onto the FM-1 the same way, as a backup.",
+    "La page BACKUP accepte aussi une sauvegarde exportée par l'émulateur de guru-600.com (un fichier .fm1save) : ce que vous avez fait dans le navigateur passe sur le FM-1 de la même façon, comme une sauvegarde.") +
+ STEPS([("In the emulator, stop the music and wait about ten seconds: the Guru-600 then keeps the music of the moment. You can also save it in a project.",
+         "Dans l'émulateur, arrêtez la musique et attendez une dizaine de secondes : le Guru-600 garde alors la musique du moment. Vous pouvez aussi l'enregistrer dans un projet."),
+        ("Under <b>YOUR SAVE</b>, click <b>Export…</b>: the browser saves a <b>.fm1save</b> file.",
+         "Sous <b>YOUR SAVE</b>, cliquez sur <b>Export…</b> : le navigateur enregistre un fichier <b>.fm1save</b>."),
+        ("Drop it on the frame <b>DROP A BACKUP FILE HERE</b>: <b>THE EMULATOR ON GURU-600.COM</b> shows where it comes from. Then restore it as above.",
+         "Déposez-le sur le cadre <b>DROP A BACKUP FILE HERE</b> : <b>THE EMULATOR ON GURU-600.COM</b> indique sa provenance. Restaurez-le ensuite comme ci-dessus.")]) +
  H3("If it does not work", "Si ça ne marche pas", EDC["backup"]) +
  QA([("The buttons stay grey.", "Les boutons restent gris.",
       "Connect the FM-1 (chapter {ch:connect}). RESTORE also needs a file chosen. If the left column says THIS FIRMWARE CANNOT BE BACKED UP FROM HERE, install the Guru-600 firmware again.",
@@ -58,6 +67,9 @@ CH("backup", "BACKUP: the whole FM-1 in one file", "BACKUP : tout le FM-1 dans u
      ("Not a complete backup.", "Ce n'est pas une sauvegarde complète.",
       "The file is not a backup of the FM-1, or it was damaged. Choose another one.",
       "Le fichier n'est pas une sauvegarde du FM-1, ou il est abîmé. Choisissez-en un autre."),
+     ("Not a complete backup: No Guru-600 data in this save.", "Ce n'est pas une sauvegarde complète : No Guru-600 data in this save.",
+      "The emulator's save holds nothing of the Guru-600 yet. In the emulator, wait ten seconds with the music stopped, or save a project, then export again.",
+      "La sauvegarde de l'émulateur ne contient encore rien du Guru-600. Dans l'émulateur, attendez dix secondes musique arrêtée, ou enregistrez un projet, puis exportez de nouveau."),
      ("Backup stopped: The device changed during backup.", "Sauvegarde interrompue : The device changed during backup.",
       "Something changed on the FM-1 while it was being saved. Leave it alone, music stopped, and save again.",
       "Quelque chose a changé sur le FM-1 pendant l'enregistrement. N'y touchez pas, musique arrêtée, et recommencez."),

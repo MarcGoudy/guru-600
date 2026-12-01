@@ -94,7 +94,9 @@ function readBackup(file) {
     return { ...o, bytes };
   });
   // (Guru-600: the Mac application's export has none before it saved any; the FM-1 then keeps its own)
-  if ((!objects[0].size || !objects[1].size) && file.source !== "guru-600-app") throw new Error("Backup is missing the current music or settings");
+  // (and a save of the emulator on guru-600.com, converted: none before its firmware autosaved, or saved its settings)
+  if ((!objects[0].size || !objects[1].size) && file.source !== "guru-600-app" && file.source !== "guru-600-emulator")
+    throw new Error("Backup is missing the current music or settings");
   return { ...file, objects };
 }
 async function captureBackup(request, firmware, onProgress = () => {}) {
@@ -140,23 +142,122 @@ async function restoreBackup(request, file, onProgress = () => {}) {
         done += 512; onProgress(done, total);
       }
     } else {
-      if (o.id >= 9) {                     // firmware before 1.0.3 does not take id 9, Felucca's own 10..12 (rc 1 at begin, nothing written): skip it
-        const a = await ask([BACKUP_CMD.PUT, [0, o.id, ...bkU32(o.size), ...bkU32(o.crc)]]);
-        if (a[2] === 1) { done += o.size; onProgress(done, total); continue; }
-        bkCheck(a[2]);
-      } else await put([0, o.id, ...bkU32(o.size), ...bkU32(o.crc)]);
-      try {
-        for (let off = 0; off < o.size; off += BACKUP_CHUNK) {
-          const chunk = o.bytes.subarray(off, off + BACKUP_CHUNK);
-          await put([1, o.id, ...bkU32(off), ...bkPack(chunk)]);
-          done += chunk.length; onProgress(done, total);
+      // Guru-600 (1/12/2026, on a real FM-1): right after the USER sounds' commit, the firmware may reuse its staging RAM
+      // for a moment (proj_wire_gen moves on) and answers the next object's commit with rc 5, nothing written: that object
+      // is sent again from its beginning (the same object alone always passes)
+      const done0 = done;
+      for (let attempt = 0; ; attempt++) {
+        try {
+          if (o.id >= 9) {                 // firmware before 1.0.3 does not take id 9, Felucca's own 10..12 (rc 1 at begin, nothing written): skip it
+            const a = await ask([BACKUP_CMD.PUT, [0, o.id, ...bkU32(o.size), ...bkU32(o.crc)]]);
+            if (a[2] === 1) { done += o.size; onProgress(done, total); break; }
+            bkCheck(a[2]);
+          } else await put([0, o.id, ...bkU32(o.size), ...bkU32(o.crc)]);
+          try {
+            for (let off = 0; off < o.size; off += BACKUP_CHUNK) {
+              const chunk = o.bytes.subarray(off, off + BACKUP_CHUNK);
+              await put([1, o.id, ...bkU32(off), ...bkPack(chunk)]);
+              done += chunk.length; onProgress(done, total);
+            }
+            await put([2, o.id]);
+          } catch (e) { await put([3, o.id]).catch(() => {}); throw e; }
+          break;
+        } catch (e) {
+          if (attempt >= 3 || e.message !== "Start a fresh backup") throw e;
+          done = done0; onProgress(done, total);
+          await new Promise((r) => setTimeout(r, 400));
         }
-        await put([2, o.id]);
-      } catch (e) { await put([3, o.id]).catch(() => {}); throw e; }
+      }
     }
   }
   return archive;
 }
 
-return { BACKUP_IDS, BACKUP_CMD, readBackup, captureBackup, restoreBackup, bkManifest };
+// Guru-600: a save of the emulator on guru-600.com (fm1-emu's Export: "fm1-emulator-save", the flash sectors the
+// firmware wrote) -> the same archive as the Mac application's (its backup.rs export: the same objects, read from the
+// same flash map, Felucca's storage.c): what was composed in the browser goes onto a FM-1. The flash starts erased:
+// the firmware's package never holds Felucca's objects, so every one the firmware saved is among the sectors.
+const EMU_FLASH = 1 << 20, EMU_SECTOR = 4096, ST_MAGIC = 0x554c4546, ST_PAYLOAD = 256, ST_MAX = EMU_SECTOR - ST_PAYLOAD,
+  SMP_BASE = 0xa0000, SMP_SIZE = 0x14000, SMP_DATA = 512, SMP_MAGIC = 0x504d5346,
+  SLC_OFF = SMP_SIZE - 0x1000, SLC_LEN = 152, SLC_MAGIC = 0x314d4c53,
+  FVB_HOME = 0xe7000, FVB_INFO = 224, FVB_LEN = 3616, FVB_MAGIC = 0x56364d46;
+const eR32 = (f, at) => (f[at] | f[at + 1] << 8 | f[at + 2] << 16 | f[at + 3] << 24) >>> 0;
+const eR16 = (f, at) => f[at] | f[at + 1] << 8;
+function emuSector(obj, copy) {           // storage.c st_sector: copy A (0) / B (1) of an object
+  const c = copy * EMU_SECTOR;
+  if (obj === 0) return 0xfc000 + c;                              // settings
+  if (obj === 7 || obj === 8) return copy ? 0xfe000 : 0x9f000;    // the FM6 banks
+  if (obj === 9) return 0xe5000 + c;                              // the autosave: the current music
+  if (obj === 10) return 0xd9000 + c;                             // the P600's places
+  if (obj >= 5) return 0xdc000 + (obj - 5) * 2 * EMU_SECTOR + c;  // the USER sounds
+  return 0x97000 + (obj - 1) * 2 * EMU_SECTOR + c;                // the projects A..D
+}
+function emuCopy(f, obj, copy) {          // storage.c st_head + st_body: a copy's [seq, payload], valid, or null
+  const b = emuSector(obj, copy), h = f.subarray(b, b + 32), len = eR32(h, 12);
+  if (eR32(h, 0) !== ST_MAGIC || eR16(h, 4) !== obj || eR16(h, 6) !== copy || len > ST_MAX || eR32(h, 28) !== bkCrc(h.subarray(0, 28)))
+    return null;
+  const p = f.subarray(b + ST_PAYLOAD, b + ST_PAYLOAD + len);
+  return bkCrc(p) === eR32(h, 16) ? [eR32(h, 8), p] : null;
+}
+function emuLoad(f, obj) {                // storage.c st_current: the newest valid copy (A on a tie)
+  const a = emuCopy(f, obj, 0), b = emuCopy(f, obj, 1);
+  if (a && b) return (b[0] !== a[0] && ((b[0] - a[0]) >>> 0) < 0x80000000 ? b : a)[1];
+  return (a || b || [0, new Uint8Array(0)])[1];
+}
+function emuSample(f, k) {                // a user slot's sample, header and data, as the archive holds it, or null
+  const s = f.subarray(SMP_BASE + k * SMP_SIZE, SMP_BASE + (k + 1) * SMP_SIZE), len = eR32(s, 16), count = s[6];
+  if (eR32(s, 0) !== SMP_MAGIC || eR16(s, 4) !== 1 || !count || count > 16 || !len || SMP_DATA + len > SMP_SIZE ||
+      SMP_DATA + len > 81920 || bkCrc(s.subarray(SMP_DATA, SMP_DATA + len)) !== eR32(s, 20)) return null;
+  for (let z = 0; z < count; z++) {
+    const o = 32 + z * 28, start = eR32(s, o), n = eR32(s, o + 4), ls = eR32(s, o + 8), le = eR32(s, o + 12), rate = eR32(s, o + 16);
+    if (!n || start > len || Math.ceil(n / 2) > len - start || n > 163840 || ls > le || le >= n || !rate || rate > 262144 ||
+        s[o + 24] > 88 || s[o + 25] > s[o + 26]) return null;
+  }
+  return s.subarray(0, SMP_DATA + len);
+}
+function emuVoiceBank(f) {                // fm6_vbank.c: the FM6 voice bank at 0xE7000, valid, or null
+  const h = f.subarray(FVB_HOME, FVB_HOME + 32), p = f.subarray(FVB_HOME + FVB_INFO, FVB_HOME + FVB_INFO + FVB_LEN);
+  return eR32(h, 0) === ST_MAGIC && eR16(h, 4) === 32 && eR16(h, 6) === 0 && eR32(h, 12) === FVB_LEN &&
+    eR32(h, 28) === bkCrc(h.subarray(0, 28)) && bkCrc(p) === eR32(h, 16) && eR32(p, 0) === FVB_MAGIC && eR16(p, 4) === 1 &&
+    eR16(p, 6) === 32 ? p : null;
+}
+function fromEmulatorSave(file) {
+  if (typeof file === "string") file = JSON.parse(file);
+  if (!file || file.format !== "fm1-emulator-save" || file.version !== 1 || !Array.isArray(file.sectors) || file.sectors.length > 256)
+    throw new Error("Not a save of the emulator");
+  const f = new Uint8Array(EMU_FLASH).fill(0xff), seen = new Set();
+  for (const s of file.sectors) {
+    if (!s || !Number.isInteger(s.at) || s.at < 0 || s.at >= EMU_FLASH || s.at % EMU_SECTOR || seen.has(s.at) ||
+        typeof s.data !== "string" || s.data.length !== 4 * Math.ceil(EMU_SECTOR / 3) || /[^A-Za-z0-9+/=]/.test(s.data))
+      throw new Error("Invalid emulator sector");
+    const bytes = Uint8Array.from(atob(s.data), (c) => c.charCodeAt(0));
+    if (bytes.length !== EMU_SECTOR) throw new Error("Invalid emulator sector");
+    f.set(bytes, s.at); seen.add(s.at);
+  }
+  const objects = BACKUP_IDS.map((id) => {
+    let bytes;
+    if (id === 0) bytes = emuLoad(f, 9);                    // the current music: what the firmware autosaved last
+    else if (id === 1) bytes = emuLoad(f, 0);
+    else if (id <= 5) bytes = emuLoad(f, id - 1);           // projects A..D
+    else if (id <= 7) bytes = emuLoad(f, id - 1);           // USER sounds 1-16, 17-32
+    else if (id === 8) bytes = new Uint8Array(0);           // (the retired FM6 bank: always empty)
+    else if (id === 9) bytes = emuLoad(f, 8);
+    else if (id === 10) bytes = emuLoad(f, 10);
+    else if (id === 11) bytes = emuVoiceBank(f) || new Uint8Array(0);
+    else if (id === 12) {
+      bytes = new Uint8Array(3 * SLC_LEN);
+      for (let k = 0; k < 3; k++) {
+        const s = emuSample(f, k), at = SMP_BASE + k * SMP_SIZE + SLC_OFF;
+        if (s && s.length <= SLC_OFF && eR32(f, at) === SLC_MAGIC) bytes.set(f.subarray(at, at + SLC_LEN), k * SLC_LEN);
+      }
+    } else bytes = emuSample(f, id - 32) || new Uint8Array(0);
+    return { id, size: bytes.length, crc: bytes.length ? bkCrc(bytes) : 0, data: bkBase64(bytes) };
+  });
+  // nothing the Guru-600 saved (another firmware's save, or none yet): never an archive that would only empty the FM-1
+  if (!objects.some((o) => o.size && o.id !== 12)) throw new Error("No Guru-600 data in this save");
+  return { format: "felucca-backup", version: 1, firmware: String(file.name || "").slice(0, 80), source: "guru-600-emulator",
+    created: new Date().toISOString(), objects };
+}
+
+return { BACKUP_IDS, BACKUP_CMD, readBackup, captureBackup, restoreBackup, bkManifest, fromEmulatorSave };
 })();

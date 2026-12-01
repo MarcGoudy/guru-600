@@ -21,7 +21,7 @@ document.head.insertAdjacentHTML("beforeend", "<style>.bksec .bklist { display: 
   col("bkdev", "ON THE FM-1", 12, 764, `<div class="bkhd"></div><div class="bklist"></div><div class="bktot"></div>` +
     `<div class="sprog"><i></i></div><div class="sbtn"><div class="btn" id="bk-save">SAVE A BACKUP TO THIS COMPUTER</div></div>`);
   col("bkfile", "FROM A FILE", 772, 1524, `<div class="bkhd"></div>` +
-    `<div class="drop">DROP A BACKUP FILE HERE<span>OR</span><div class="btn choose">CHOOSE A FILE</div><input type="file" hidden accept=".json,application/json"></div>` +
+    `<div class="drop">DROP A BACKUP FILE HERE<span>OR</span><div class="btn choose">CHOOSE A FILE</div><input type="file" hidden accept=".json,.fm1save,application/json"></div>` +
     `<div class="bklist"></div><div class="bktot"></div>` +
     `<div class="sprog"><i></i></div><div class="sbtn"><div class="btn red" id="bk-restore">RESTORE IT ON THE FM-1</div></div>`);
 })();
@@ -47,8 +47,8 @@ function drawBackup() {
   d.querySelector(".bklist").innerHTML = bkRows(bkDev);
   d.querySelector(".bktot").textContent = "TOTAL " + bkKiB(bkDev.reduce((n, o) => n + o.size, 0));
   document.getElementById("bk-save").classList.toggle("dis", bkBusy || !dev || !(caps & 1));
-  f.querySelector(".bkhd").innerHTML = bkFile ? `<b>${bkFileName.replace(/[<&]/g, "")}</b> · ${(bkFile.created || "").slice(0, 10)} · ${bkFile.source === "guru-600-app" ? "THE MAC APPLICATION" : String(bkFile.firmware || "").replace(/[<&]/g, "")}`
-    : "A FILE SAVED HERE, BY THE MAC APPLICATION OR THE INSTALLER";
+  f.querySelector(".bkhd").innerHTML = bkFile ? `<b>${bkFileName.replace(/[<&]/g, "")}</b> · ${(bkFile.created || "").slice(0, 10)} · ${bkFile.source === "guru-600-app" ? "THE MAC APPLICATION" : bkFile.source === "guru-600-emulator" ? "THE EMULATOR ON GURU-600.COM" : String(bkFile.firmware || "").replace(/[<&]/g, "")}`
+    : "A FILE SAVED HERE, BY THE MAC APPLICATION, THE INSTALLER OR THE EMULATOR";
   f.querySelector(".drop").classList.toggle("dis", bkBusy);
   f.querySelector(".bklist").innerHTML = bkFile ? bkRows(bkFile.objects) : `<div class="hint">WHAT THE FILE HOLDS SHOWS HERE BEFORE IT IS RESTORED</div>`;
   f.classList.toggle("nofile", !bkFile);   // (no file yet: the drop zone takes the room its list will use)
@@ -95,7 +95,11 @@ document.getElementById("bk-restore").addEventListener("click", async () => {
   const f = bkSecs.file, drop = f.querySelector(".drop"), inp = drop.querySelector("input");
   const take = async (file) => {
     if (!file || bkBusy) return;
-    try { bkFile = BK.readBackup(await file.text()); bkFileName = file.name; } catch (e) { bkFile = null; toast(tx("bkbad", e.message)); }
+    try {
+      let text = JSON.parse(await file.text());
+      if (text && text.format === "fm1-emulator-save") text = BK.fromEmulatorSave(text);   // (the emulator on guru-600.com)
+      bkFile = BK.readBackup(text); bkFileName = file.name;
+    } catch (e) { bkFile = null; toast(tx("bkbad", e.message)); }
     drawBackup();
   };
   drop.querySelector(".choose").addEventListener("click", () => inp.click());
