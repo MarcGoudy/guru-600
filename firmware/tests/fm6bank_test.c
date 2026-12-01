@@ -27,6 +27,7 @@ static void lcd_blit(uint32_t x, uint32_t y, uint32_t w, uint32_t h, const uint1
 static void panel_setup(void) {}
 
 static uint8_t nor[0x100000], flash_ok = 1;
+static uint32_t flash_jedec __attribute__((unused)) = 0x856014u;   /* (Guru-600 1.4.3: the id read at boot, project.c) */
 static long cut_bytes = -1, cut_erase = -1;     /* the power goes after that many programmed bytes / at that erase */
 static int dead;                                 /* .. and stays off: nothing more is written */
 static uint32_t progs, erases;

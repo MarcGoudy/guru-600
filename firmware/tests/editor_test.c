@@ -61,6 +61,7 @@ static void panel_setup(void) {}
 #include "../firmware/src/project.c"
 
 static uint32_t flash_ok = 1;
+static uint32_t flash_jedec __attribute__((unused)) = 0x856014u;   /* (Guru-600 1.4.3: the id read at boot, project.c) */
 static void audio_silence(void) {}
 static void fl_inval(uint32_t off, uint32_t n) { (void)off; (void)n; }
 static uint8_t *host_flash_ptr(uint32_t off) { return &host_samples[0][0] + off - SMP_USER_BASE; }

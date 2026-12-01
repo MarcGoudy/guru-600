@@ -171,6 +171,7 @@ static void lcd_init(void) {}
 /* ------------------------------------------------------------ the flash --- */
 static uint32_t web_flash_writes;
 static uint8_t flash_ok;
+static uint32_t flash_jedec;                       /* (Guru-600 1.4.3: the id read at boot, project.c) */
 static int st_read(uint32_t off, void *dst, uint32_t n)
 {
     if (off >= sizeof nor || n > sizeof nor - off)

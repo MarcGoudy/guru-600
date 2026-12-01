@@ -47,6 +47,14 @@ function setRow(it) {
   return `<div class="setr" data-id="${it.id}"><div class="nm">${it.name}</div><div class="arrows fldw"><div class="arr l"></div>` +
     `<div class="field">${valName(it)}</div><div class="arr r"></div></div></div>`;
 }
+// (Guru-600 1.4.3) the FM-1 connected: its firmware and its flash part (the id read at its start)
+const FLASH_PARTS = { 0x856014: "", 0xB36014: "UC25HQ80" };
+function fm1Line() {
+  if (!dev || !dev.info) return "";
+  const f = dev.info.flash, hex = f ? f.id.toString(16).toUpperCase().padStart(6, "0") : "";
+  const part = f ? "FLASH " + hex + (FLASH_PARTS[f.id] ? " " + FLASH_PARTS[f.id] : "") + (f.used ? "" : " · NOT USED: NOTHING IS KEPT") : "";
+  return `<div class="sethint" id="fm1-line">FM-1: ${dev.info.version}${part ? " · " + part : ""}</div>`;
+}
 function drawSettings() {
   const tune = menuItems.find((x) => x.id === 22);
   if (tune && val[1003] != null) tune.v = val[1003];   // (TUNE: the FX page's MASTER TUNE, the same value)
@@ -58,7 +66,7 @@ function drawSettings() {
     b.innerHTML = `<div class="setr" data-ed="glow"><div class="nm">LIGHTING</div><div class="chs" style="grid-template-columns:repeat(2, 1fr)">` +
       `<div class="btn ch${flat ? "" : " on"}" data-v="1">LIT</div><div class="btn ch${flat ? " on" : ""}" data-v="0">FLAT</div></div></div>` +
       `<div class="setr" data-ed="lang"><div class="nm">LANGUAGE</div><div class="arrows fldw"><div class="arr l"></div>` +
-      `<div class="field">${LANG_NAMES[setLang]}</div><div class="arr r"></div></div></div><div class="sethint">THE EDITOR'S OWN, KEPT IN THIS BROWSER. THE OTHERS ARE THE FM-1'S MENU: SAVED IN IT AT ONCE.</div>`;
+      `<div class="field">${LANG_NAMES[setLang]}</div><div class="arr r"></div></div></div><div class="sethint">THE EDITOR'S OWN, KEPT IN THIS BROWSER. THE OTHERS ARE THE FM-1'S MENU: SAVED IN IT AT ONCE.</div>` + fm1Line();
   });
 }
 async function menuSet(it, v) {

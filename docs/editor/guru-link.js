@@ -73,7 +73,11 @@ class Device {
     for (let k = 0; k < neng; k++) { let s; [s, i] = str(a, i); engines.push(s); }
     const ntrk = a[i] || 1, tr = a.slice(i + 1);   // (Felucca's trailer: SONG, preferences, MOTION, then the backup's caps)
     const backupCaps = tr[0] === 16 && tr[1] === 0x55 && tr[2] === 1 && (tr[3] & 15) && tr[4] === 0x4d && tr[5] === 1 && tr[6] === 64 && tr[8] === 0x42 && tr[9] === 1 ? tr[10] & 3 : 0;
-    return { version, neng, pcount, gcount, nstep, pe0, engines, ntrk, backupCaps };
+    // (Guru-600 1.4.3) last 6 bytes: 0x49 1, the flash part's JEDEC id in 4 x 7 bits, bit 3 of the last: the flash is used
+    const n = a.length;
+    const flash = n >= 6 && a[n - 6] === 0x49 && a[n - 5] === 1 ?
+      { id: a[n - 4] | a[n - 3] << 7 | a[n - 2] << 14 | (a[n - 1] & 7) << 21, used: !!(a[n - 1] & 8) } : null;
+    return { version, neng, pcount, gcount, nstep, pe0, engines, ntrk, backupCaps, flash };
   }
   async desc(id, scope = 0) {
     const a = await this.link.ask(false, CMD.DESC, [scope, id], (r) => r[0] === scope && r[1] === id);

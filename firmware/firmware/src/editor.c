@@ -496,6 +496,11 @@ static void ed_handle(const uint8_t *f, uint32_t n)   /* f: the bytes between F0
         ed_b(0x43); ed_b(1); ed_b(ML_N);   /* 1.5: MIDI LEARN's map (cmds 78, 79; editor_learn.c) */
         ed_b(0x4B); ed_b(1); ed_b(NCOND);   /* 1.5.5: a step's condition (1..11) after its nudge */
         ed_b(0x45); ed_b(1); ed_b(ED_PAL_N);   /* 1.6: CUSTOM, the user's palette: 5 colours (cmds 80, 81; editor_palette.c) */
+#if FELUCCA_FLASH
+        ed_b(0x49); ed_b(1);   /* Guru-600 1.4.3: the flash part's JEDEC id (24 bits in 4 x 7) + whether it is used; LAST */
+        ed_b(flash_jedec & 0x7Fu); ed_b((flash_jedec >> 7) & 0x7Fu); ed_b((flash_jedec >> 14) & 0x7Fu);
+        ed_b(((flash_jedec >> 21) & 7u) | (flash_ok ? 8u : 0u));
+#endif
         break;
     case ED_GET:
     case ED_SET:

@@ -1208,6 +1208,7 @@ static void persist_boot(void)                    /* before settings_init / pane
     {   /* the known 1 MiB parts (10/11: the UC25HQ80, 0xB36014, of the units sold since autumn 2026, as Felucca 1.8.2), else
          * RAM-only */
         uint32_t id = FL_FAR(fl_jedec_ram)();
+        flash_jedec = id;
         flash_ok = id == 0x856014u || id == 0xB36014u;
     }
     irq_restore(f);
