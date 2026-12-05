@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Guru-600 Screen</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/screen-192.png">
+<!-- Guru-600 Screen in the browser (5/12/2026, Marc: « tablette Android, iPad et tablettes Windows »): the FM-1's screen,
+     large, on a tablet or a computer, through Web MIDI (Chrome, Edge: Android, Windows, ChromeOS, Mac, Linux; not Safari).
+     The same frames as the Guru-600 Screen app (fm1-emu-src/crates/fm1-live/src/bin/guru-screen.rs) and the firmware
+     (Felucca/firmware/src/screen_mirror.c): the computer asks with F0 7D 47 36 48 01 F7 (again every 900 ms), the FM-1
+     answers F0 7D 47 36 48 sub ...: 0 a rectangle of one colour, 1 / 7 the pixels of rows (RLE, 7: with "as the row
+     above"), 2 the panel dark or lit, 8 the palette's THEME colour (the page's bar and frame take it). -->
+<style>
+@font-face { font-family: "MonRong"; src: url("../editor/fonts/MonRong.ttf") format("truetype"); font-display: block; }
+html, body { margin: 0; height: 100%; background: #000; color: #e8e1d3; font: 17px/1.45 -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-tap-highlight-color: transparent; overflow: hidden; }
+#accueil { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+  padding: 24px; text-align: center; box-sizing: border-box; }
+#accueil img { width: 120px; height: 120px; }
+#accueil h1 { font: 52px/1 MonRong, serif; margin: 0; letter-spacing: .01em; }
+#accueil h1 small { font: 600 20px/1 -apple-system, "Segoe UI", Roboto, sans-serif; letter-spacing: .08em; color: #9a9184; margin-left: .4em; }
+#accueil p { margin: 0; max-width: 34em; color: #b9b0a2; }
+#connecter { font: 600 20px/1 -apple-system, "Segoe UI", Roboto, sans-serif; letter-spacing: .04em; color: #fff; background: #d65440;
+  border: 0; border-radius: 12px; padding: 18px 30px; cursor: pointer; }
+#etat { min-height: 1.5em; color: #e8b04a; }
+.bouton { font: 600 18px/1 -apple-system, "Segoe UI", Roboto, sans-serif; letter-spacing: .04em; color: #fff; background: #d65440;
+  border-radius: 12px; padding: 16px 26px; text-decoration: none; }
+.bouton.second { background: transparent; border: 2px solid #d65440; color: #e8e1d3; }
+#ecran { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; cursor: pointer; }
+#ecran canvas { image-rendering: pixelated; image-rendering: crisp-edges; display: block; }
+body.vu #accueil { display: none; }
+body.vu #ecran { display: flex; }
+#aide { position: fixed; bottom: 14px; left: 0; right: 0; text-align: center; font-size: 13px; color: #6d665c; pointer-events: none;
+  transition: opacity 1s; }
+body.calme #aide { opacity: 0; }
+</style>
+</head>
+<body>
+<div id="accueil">
+  <img src="icons/screen-192.png" alt="">
+  <h1>guru-600<small>SCREEN</small></h1>
+  <p id="t-intro"></p>
+  <button id="connecter"></button>
+  <div id="ios" style="display:none;flex-direction:column;gap:12px;align-items:center">
+    <a id="t-inst" class="bouton" href="https://apps.apple.com/app/midiweb-browser/id6757226617"></a>
+    <a id="t-ouvrir" class="bouton second" href="#"></a>
+  </div>
+  <p id="etat"></p>
+  <p id="t-pied" style="font-size:14px;color:#7d756a"></p>
+</div>
+<div id="ecran"><canvas id="toile" width="240" height="240"></canvas></div>
+<div id="aide"></div>
+<script>
+"use strict";
+const TX = {
+  en: { intro: "The FM-1's screen, large, on this tablet or computer. Install the Guru-600 1.6.0 or later on the FM-1, connect it by USB, then:",
+        go: "CONNECT THE FM-1", pied: "Chrome or Edge (Android, Windows, Mac, ChromeOS); iPhone and iPad: MIDIWeb Browser.",
+        ios: "On iPhone and iPad, Safari has no MIDI. Install the free MIDIWeb Browser app, then open Screen in it: connect the FM-1 by USB (USB-C, or Apple's Lightning to USB 3 Camera Adapter).", inst: "INSTALL MIDIWEB BROWSER", ouvrir: "OPEN IN MIDIWEB",
+        nomidi: "This browser has no MIDI: open this page in Chrome or Edge.", denied: "MIDI was not allowed: allow it for this site, then try again.",
+        nodev: "No FM-1 found: connect it by USB (a data cable), then try again.", wait: "Connected. Waiting for the screen… (Guru-600 1.6.0 or later)",
+        aide: "Tap: full screen", gone: "The FM-1 was disconnected." },
+  fr: { intro: "L'écran du FM-1, en grand, sur cette tablette ou cet ordinateur. Installez le Guru-600 1.6.0 ou plus récent sur le FM-1, branchez-le en USB, puis :",
+        go: "CONNECTER LE FM-1", pied: "Chrome ou Edge (Android, Windows, Mac, ChromeOS) ; iPhone et iPad : MIDIWeb Browser.",
+        ios: "Sur iPhone et iPad, Safari n'a pas de MIDI. Installez l'application gratuite MIDIWeb Browser, puis ouvrez-y Screen : branchez le FM-1 en USB (USB-C, ou l'adaptateur Lightning vers USB 3 pour appareil photo d'Apple).", inst: "INSTALLER MIDIWEB BROWSER", ouvrir: "OUVRIR DANS MIDIWEB",
+        nomidi: "Ce navigateur n'a pas de MIDI : ouvrez cette page dans Chrome ou Edge.", denied: "Le MIDI n'a pas été autorisé : autorisez-le pour ce site, puis recommencez.",
+        nodev: "Aucun FM-1 trouvé : branchez-le en USB (câble de données), puis recommencez.", wait: "Connecté. En attente de l'écran… (Guru-600 1.6.0 ou plus récent)",
+        aide: "Touchez : plein écran", gone: "Le FM-1 a été débranché." },
+  de: { intro: "Der Bildschirm des FM-1, groß, auf diesem Tablet oder Computer. Installieren Sie den Guru-600 1.6.0 oder neuer auf dem FM-1, schließen Sie ihn per USB an, dann:",
+        go: "FM-1 VERBINDEN", pied: "Chrome oder Edge (Android, Windows, Mac, ChromeOS); iPhone und iPad: MIDIWeb Browser.",
+        ios: "Auf iPhone und iPad hat Safari kein MIDI. Installieren Sie die kostenlose App MIDIWeb Browser und öffnen Sie Screen darin: Schließen Sie den FM-1 per USB an (USB-C oder Apples Lightning-auf-USB-3-Kamera-Adapter).", inst: "MIDIWEB BROWSER INSTALLIEREN", ouvrir: "IN MIDIWEB ÖFFNEN",
+        nomidi: "Dieser Browser hat kein MIDI: Öffnen Sie diese Seite in Chrome oder Edge.", denied: "MIDI wurde nicht erlaubt: Erlauben Sie es für diese Website und versuchen Sie es erneut.",
+        nodev: "Kein FM-1 gefunden: Schließen Sie ihn per USB an (Datenkabel) und versuchen Sie es erneut.", wait: "Verbunden. Warte auf den Bildschirm… (Guru-600 1.6.0 oder neuer)",
+        aide: "Tippen: Vollbild", gone: "Der FM-1 wurde getrennt." },
+  es: { intro: "La pantalla del FM-1, en grande, en esta tableta u ordenador. Instale el Guru-600 1.6.0 o posterior en el FM-1, conéctelo por USB y luego:",
+        go: "CONECTAR EL FM-1", pied: "Chrome o Edge (Android, Windows, Mac, ChromeOS); iPhone e iPad: MIDIWeb Browser.",
+        ios: "En iPhone y iPad, Safari no tiene MIDI. Instale la aplicación gratuita MIDIWeb Browser y abra Screen en ella: conecte el FM-1 por USB (USB-C, o el adaptador de Lightning a USB 3 para cámaras de Apple).", inst: "INSTALAR MIDIWEB BROWSER", ouvrir: "ABRIR EN MIDIWEB",
+        nomidi: "Este navegador no tiene MIDI: abra esta página en Chrome o Edge.", denied: "No se permitió el MIDI: permítalo para este sitio y vuelva a intentarlo.",
+        nodev: "No se encontró ningún FM-1: conéctelo por USB (cable de datos) y vuelva a intentarlo.", wait: "Conectado. Esperando la pantalla… (Guru-600 1.6.0 o posterior)",
+        aide: "Toque: pantalla completa", gone: "El FM-1 se desconectó." },
+  it: { intro: "Lo schermo del FM-1, in grande, su questo tablet o computer. Installate il Guru-600 1.6.0 o successivo sul FM-1, collegatelo via USB, poi:",
+        go: "COLLEGA IL FM-1", pied: "Chrome o Edge (Android, Windows, Mac, ChromeOS); iPhone e iPad: MIDIWeb Browser.",
+        ios: "Su iPhone e iPad, Safari non ha il MIDI. Installate l'app gratuita MIDIWeb Browser, poi apritevi Screen: collegate il FM-1 via USB (USB-C, o l'adattatore Apple da Lightning a USB 3 per fotocamere).", inst: "INSTALLA MIDIWEB BROWSER", ouvrir: "APRI IN MIDIWEB",
+        nomidi: "Questo browser non ha il MIDI: aprite questa pagina in Chrome o Edge.", denied: "Il MIDI non è stato autorizzato: autorizzatelo per questo sito, poi riprovate.",
+        nodev: "Nessun FM-1 trovato: collegatelo via USB (cavo dati), poi riprovate.", wait: "Collegato. In attesa dello schermo… (Guru-600 1.6.0 o successivo)",
+        aide: "Toccate: schermo intero", gone: "Il FM-1 è stato scollegato." },
+  zh: { intro: "在这台平板或电脑上放大显示 FM-1 的屏幕。在 FM-1 上安装 Guru-600 1.6.0 或更新版本，用 USB 连接，然后：",
+        go: "连接 FM-1", pied: "Chrome 或 Edge（Android、Windows、Mac、ChromeOS）；iPhone 和 iPad：MIDIWeb Browser。",
+        ios: "在 iPhone 和 iPad 上，Safari 不支持 MIDI。请安装免费应用 MIDIWeb Browser，然后在其中打开 Screen：用 USB 连接 FM-1（USB-C，或 Apple 的 Lightning 转 USB 3 相机转换器）。", inst: "安装 MIDIWEB BROWSER", ouvrir: "在 MIDIWEB 中打开",
+        nomidi: "此浏览器不支持 MIDI：请在 Chrome 或 Edge 中打开本页。", denied: "未允许 MIDI：请为本网站允许后重试。",
+        nodev: "未找到 FM-1：请用 USB（数据线）连接后重试。", wait: "已连接。正在等待屏幕…（Guru-600 1.6.0 或更新）",
+        aide: "轻触：全屏", gone: "FM-1 已断开。" },
+  ja: { intro: "このタブレットやコンピューターに FM-1 の画面を大きく表示します。FM-1 に Guru-600 1.6.0 以降をインストールし、USB で接続してから：",
+        go: "FM-1 に接続", pied: "Chrome または Edge（Android、Windows、Mac、ChromeOS）、iPhone と iPad は MIDIWeb Browser。",
+        ios: "iPhone と iPad の Safari は MIDI に対応していません。無料アプリ MIDIWeb Browser をインストールし、その中で Screen を開いてください。FM-1 は USB で接続します（USB-C、または Apple の Lightning - USB 3 カメラアダプタ）。", inst: "MIDIWEB BROWSER をインストール", ouvrir: "MIDIWEB で開く",
+        nomidi: "このブラウザーは MIDI に対応していません。Chrome または Edge で開いてください。", denied: "MIDI が許可されませんでした。このサイトに許可してから、もう一度お試しください。",
+        nodev: "FM-1 が見つかりません。USB（データ用ケーブル）で接続してから、もう一度お試しください。", wait: "接続しました。画面を待っています…（Guru-600 1.6.0 以降）",
+        aide: "タップ：全画面", gone: "FM-1 の接続が切れました。" },
+};
+const L = (navigator.languages || [navigator.language || "en"]).map((l) => l.slice(0, 2).toLowerCase()).find((l) => TX[l]) || "en";
+const t = TX[L];
+document.documentElement.lang = L;
+document.getElementById("t-intro").textContent = t.intro;
+document.getElementById("connecter").textContent = t.go;
+document.getElementById("t-pied").textContent = t.pied;
+document.getElementById("aide").textContent = t.aide;
+// (Guru-600 1.6.0, Marc: « il faut trouver une solution pour les iPad et les iPhone ») Safari on iOS / iPadOS has no Web
+// MIDI (every browser there is Safari's engine): the free MIDIWeb Browser app adds it (hardware MIDI, SysEx); this page
+// opens in it, full screen, through its link (midiweb.app/developers: midiweb://open-url?url=…&fullscreen=1)
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+if (IOS && !navigator.requestMIDIAccess) {
+  document.getElementById("t-intro").textContent = t.ios;
+  document.getElementById("connecter").style.display = "none";
+  document.getElementById("ios").style.display = "flex";
+  document.getElementById("t-inst").textContent = t.inst;
+  const o = document.getElementById("t-ouvrir");
+  o.textContent = t.ouvrir;
+  o.href = "midiweb://open-url?url=" + encodeURIComponent(location.href.split("#")[0]) + "&fullscreen=1";
+}
+const etat = (s) => { document.getElementById("etat").textContent = s || ""; };
+
+// the picture: RGB565 as the FM-1 holds it, drawn into a 240 x 240 canvas
+const toile = document.getElementById("toile"), cx = toile.getContext("2d"), img = cx.createImageData(240, 240);
+const fb = new Uint16Array(240 * 240);
+let lit = true, sale = false, frames = 0;
+const R = new Uint8Array(32), G = new Uint8Array(64);
+for (let i = 0; i < 32; i++) R[i] = Math.round(i * 255 / 31);
+for (let i = 0; i < 64; i++) G[i] = Math.round(i * 255 / 63);
+function peindre() {
+  if (!sale) return;
+  sale = false;
+  const d = img.data;
+  for (let i = 0, j = 0; i < fb.length; i++, j += 4) {
+    const p = lit ? fb[i] : 0;
+    d[j] = R[p >> 11]; d[j + 1] = G[(p >> 5) & 63]; d[j + 2] = R[p & 31]; d[j + 3] = 255;
+  }
+  cx.putImageData(img, 0, 0);
+}
+function cadrer() {   // as large as the window allows, in whole pixels when it can (sharp)
+  const s = Math.min(innerWidth, innerHeight) * (devicePixelRatio || 1);
+  const n = s >= 240 ? Math.floor(s / 240) * 240 : s;
+  toile.style.width = toile.style.height = n / (devicePixelRatio || 1) + "px";
+}
+addEventListener("resize", cadrer);
+cadrer();
+
+const u14 = (f, i) => f[i] | (f[i + 1] << 7);
+function unpack7(f, a, b) {   // a byte of high bits, then up to 7 bytes of their low 7 bits
+  const raw = [];
+  for (let i = a; i < b;) {
+    const hb = f[i++], g = Math.min(7, b - i);
+    for (let j = 0; j < g; j++) raw.push(f[i + j] | ((hb >> j) & 1) << 7);
+    i += g;
+  }
+  return raw;
+}
+function trame(f) {           // F0 7D 47 36 48 sub ... F7
+  if (f.length < 7 || f[1] !== 0x7D || f[2] !== 0x47 || f[3] !== 0x36 || f[4] !== 48) return;
+  const sub = f[5];
+  if (sub === 2) { lit = f[6] !== 0; sale = true; return; }
+  if (sub === 8) {            // the THEME colour: the browser's bar
+    const c = f[6] | (f[7] << 7) | (f[8] << 14), hex = "#" + [R[c >> 11], G[(c >> 5) & 63], R[c & 31]].map((v) => v.toString(16).padStart(2, "0")).join("");
+    document.querySelector('meta[name="theme-color"]').content = hex;
+    return;
+  }
+  if (sub !== 0 && sub !== 1 && sub !== 7) return;
+  if (f.length < 15) return;
+  const x = u14(f, 6), y = u14(f, 8), w = u14(f, 10), h = u14(f, 12);
+  if (!w || !h || x + w > 240 || y + h > 240) return;
+  frames++;
+  if (frames === 1) document.body.classList.add("vu");
+  lit = true; sale = true;
+  if (sub === 0) {
+    const c = f[14] | (f[15] << 7) | (f[16] << 14);
+    for (let j = 0; j < h; j++) fb.fill(c, (y + j) * 240 + x, (y + j) * 240 + x + w);
+    return;
+  }
+  const raw = unpack7(f, 14, f.length - 1), n = w * h;
+  let i = 0, k = 0;
+  const at = (k) => (y + ((k / w) | 0)) * 240 + x + (k % w);
+  const px = () => { const c = (raw[i] << 8) | raw[i + 1]; i += 2; return c; };   // (the panel's order: high byte first)
+  while (i < raw.length && k < n) {
+    const tk = raw[i++];
+    if (sub === 7 && tk >= 0xC0) {            // as the row above
+      for (let r = (tk & 0x3F) + 1; r--; k++) { const a = at(k); if (k < n && a >= 240) fb[a] = fb[a - 240]; }
+    } else if (tk >= 0x80) {                  // one pixel, repeated
+      const c = px();
+      for (let r = (tk & (sub === 7 ? 0x3F : 0x7F)) + 1; r--; k++) if (k < n) fb[at(k)] = c;
+    } else {                                  // pixels as they are
+      for (let r = tk + 1; r--; k++) { const c = px(); if (k < n) fb[at(k)] = c; }
+    }
+  }
+}
+(function boucle() { peindre(); requestAnimationFrame(boucle); })();
+
+// MIDI: the FM-1's port (as the editor: a name with Felucca, FM-1 or Guru)
+let entree = null, sortie = null, garde = null, buf = [];
+const isF = (p) => /felucca|fm-?1|guru/i.test(p.name || "") && !/screen/i.test(p.name || "") && p.state !== "disconnected";
+// (5/12, measured: the FM-1 takes one frame at a time: two sent together, the second was lost) 30 ms apart
+let prochain = 0;
+function demander(on) { try { if (!sortie) return; const t = Math.max(performance.now(), prochain); prochain = t + 30; sortie.send([0xF0, 0x7D, 0x47, 0x36, 48, on ? 1 : 0, 0xF7], t); } catch (e) {} }
+function recevoir(ev) {
+  for (const b of ev.data) {
+    if (b === 0xF0) { buf = [b]; continue; }
+    if (!buf.length || b >= 0xF8) continue;
+    buf.push(b);
+    if (b === 0xF7) { const f = buf; buf = []; trame(f); }
+    else if (buf.length > 4096) buf = [];
+  }
+}
+async function connecter() {
+  if (!navigator.requestMIDIAccess) return etat(t.nomidi);
+  let acc;
+  try { acc = await navigator.requestMIDIAccess({ sysex: true }); } catch (e) { return etat(t.denied); }
+  const relier = () => {
+    const i = [...acc.inputs.values()].find(isF), o = [...acc.outputs.values()].find(isF);
+    if (!i || !o) return false;
+    if (entree !== i) { if (entree) entree.onmidimessage = null; entree = i; entree.onmidimessage = recevoir; }
+    sortie = o;
+    return true;
+  };
+  acc.onstatechange = () => {
+    if (!relier() && frames) { frames = 0; document.body.classList.remove("vu"); etat(t.gone); }
+  };
+  if (!relier()) return etat(t.nodev);
+  etat(t.wait);
+  demander(false);                                  // (off, then on: the whole screen again, even if kept on just before)
+  demander(true);
+  clearInterval(garde);
+  garde = setInterval(() => demander(true), 900);   // (the FM-1 stops after 3 s without a word)
+  try { if (navigator.wakeLock) await navigator.wakeLock.request("screen"); } catch (e) {}   // (a tablet's screen stays on)
+}
+document.getElementById("connecter").onclick = connecter;
+addEventListener("pagehide", () => demander(false));
+document.addEventListener("visibilitychange", async () => {
+  if (document.visibilityState === "visible" && sortie) { demander(true); try { if (navigator.wakeLock) await navigator.wakeLock.request("screen"); } catch (e) {} }
+});
+// (Guru-600 1.6.0) ?app=1: inside the Guru-600 web application (../jouer/app.html), itself full screen: a tap does not
+// toggle it there (a double tap goes back to the emulator), and no hint
+const DANS_APP = new URLSearchParams(location.search).get("app") === "1";
+if (DANS_APP) document.getElementById("aide").style.display = "none";
+document.getElementById("ecran").onclick = () => {
+  if (DANS_APP) return;
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+  else document.exitFullscreen?.();
+};
+let calme;
+addEventListener("pointermove", () => { document.body.classList.remove("calme"); clearTimeout(calme); calme = setTimeout(() => document.body.classList.add("calme"), 3000); });
+setTimeout(() => document.body.classList.add("calme"), 4000);
+</script>
+</body>
+</html>

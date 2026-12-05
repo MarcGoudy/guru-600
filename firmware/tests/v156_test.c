@@ -302,20 +302,20 @@ static int leds(void)
     menu_put(MI_LEDS, 3);                               /* INV: the idle key and button lit */
     frame(); ui_leds();
     ok = leds_lit(fm1_led, key) && leds_lit(fm1_led, btn) && !leds_lit(fm1_led_mid, key) && !host_dim_lo;
-    menu_put(MI_LEDS, 5);                               /* INV HI: at the mid level, not lit */
+    menu_put(MI_LEDS, 5);                               /* INV HI (Guru-600 1.6.0): in DIM HI's glow, not lit */
     frame(); ui_leds();
-    ok &= !leds_lit(fm1_led, key) && leds_lit(fm1_led_mid, key) && !leds_lit(fm1_led, btn) && leds_lit(fm1_led_mid, btn) &&
-          !host_dim_lo;
-    menu_put(MI_LEDS, 4);                               /* INV LO: the same, the darker mid level */
+    ok &= !leds_lit(fm1_led, key) && leds_lit(fm1_led_dim, key) && !leds_lit(fm1_led_mid, key) && !leds_lit(fm1_led, btn) &&
+          leds_lit(fm1_led_dim, btn) && !host_dim_lo && host_glow == 4u;
+    menu_put(MI_LEDS, 4);                               /* INV LO: DIM LO's glow */
     frame(); ui_leds();
-    ok &= !leds_lit(fm1_led, key) && leds_lit(fm1_led_mid, key) && host_dim_lo;
+    ok &= !leds_lit(fm1_led, key) && leds_lit(fm1_led_dim, key) && host_dim_lo && host_glow == 1u;
     key_down(5); frame(); ui_leds();                    /* a key held: dark in every INV */
-    ok &= !leds_lit(fm1_led, key) && !leds_lit(fm1_led_mid, key);
+    ok &= !leds_lit(fm1_led, key) && !leds_lit(fm1_led_mid, key) && !leds_lit(fm1_led_dim, key);
     key_up(5); frame();
     menu_put(MI_LEDS, 2);
     frame(); ui_leds();
-    ok &= !leds_lit(fm1_led_mid, key) && !host_dim_lo;
-    bad += check("  INV: idle lit; INV HI / LO: idle at the mid level (LO the darker one), a held key dark; DIM HI as before", ok);
+    ok &= !leds_lit(fm1_led_mid, key) && !host_dim_lo && host_glow == 4u;
+    bad += check("  INV: idle lit; INV HI / LO: idle in DIM HI's / DIM LO's glow (1.6.0), a held key dark; DIM HI as before", ok);
 
     {
         persist_t p = {0};

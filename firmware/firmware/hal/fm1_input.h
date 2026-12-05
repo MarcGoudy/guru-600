@@ -129,6 +129,11 @@
 #endif
 #ifndef FM1_LED_MID_N_LO
 #define FM1_LED_MID_N_LO 12u          /* with DIM LO */
+/* (Guru-600 1.6.0, Marc: « low au tiers inférieur, high au tiers supérieur, 35 % et 65 % », as the eye sees it) the
+ * glow also lit as a lit LED on some of every FM1_LED_GLOW_N frames, spread (fm1_led_glow_boost): DIM LO 1 in 10
+ * (~11 % of lit with its pulse, ~37 % to the eye), DIM HI 4 in 10 (~43 %, ~68 % to the eye), ~90 Hz and up. The pulse
+ * alone cannot grow (see top): ~1/30 and ~1/60 looked alike. Other modes: the pulse alone */
+#define FM1_LED_GLOW_N 10u
 #endif
 #ifndef FM1_LED_TICK_US
 #define FM1_LED_TICK_US 100u          /* fm1_input_tick's period (TIMER5, 10 kHz): a lit LED's time a frame */
@@ -313,12 +318,24 @@ static void fm1__key(uint32_t id, uint32_t closed)
     }
 }
 
+/* Guru-600 1.6.0: keys held from a computer (the Guru-600 Screen app, src/screen_mirror.c): pressed as if the
+ * contact were closed, through the same debounce (holds, taps, releases as the panel's own) */
+static volatile uint32_t fm1_remote_btn;           /* bit i: button i (0..13) */
+static volatile uint32_t fm1_remote_notes;         /* bit n: note key n (0 = F3 .. 26 = G5) */
+
+/* Guru-600 1.6.0: the detents turned on the panel itself, kept apart for the computer's emulator (src/screen_mirror.c,
+ * the panel link): the same steps as enc_steps, taken by fm1_enc_echo_take, never by the UI */
+static volatile int16_t fm1_enc_echo[FM1_NENC];
+
 static void fm1__keys(uint32_t p)                  /* the keys of column p, just read */
 {
     uint32_t r, raw = fm1_in.raw[p];
     for (r = 1; r < 5u; r++)
-        if (FM1_KEYMAP[r][p] >= 0)
-            fm1__key((uint32_t)FM1_KEYMAP[r][p], (raw >> r) & 1u);
+        if (FM1_KEYMAP[r][p] >= 0) {
+            uint32_t id = (uint32_t)FM1_KEYMAP[r][p];
+            uint32_t rem = id < 14u ? (fm1_remote_btn >> id) & 1u : (fm1_remote_notes >> (id - 14u)) & 1u;
+            fm1__key(id, ((raw >> r) & 1u) | rem);
+        }
 }
 
 static void fm1__frame(void);
@@ -386,6 +403,7 @@ static void fm1__frame(void)
             int32_t n = *sub < 0 ? -*sub : *sub;   /* or two forgiven (one click = 4 transitions) */
             n = n >= 2 ? (n + 2) / 4 : 0;
             fm1_in.enc_steps[e] = (int16_t)(fm1_in.enc_steps[e] + (*sub < 0 ? -n : n));
+            fm1_enc_echo[e] = (int16_t)(fm1_enc_echo[e] + (*sub < 0 ? -n : n));
             if (n) {
                 fm1_in.enc_dir[e] = (int8_t)(*sub < 0 ? -1 : 1);
                 fm1_in.enc_dfr[e] = fm1_in.frames;
@@ -408,6 +426,14 @@ static const uint32_t FM1__BR_K[2][4] = {FM1__BR(FM1_LED_BREATH_PK, FM1_LED_DIM_
                                          FM1__BR(FM1_LED_BREATH_PK_LO, FM1_LED_DIM_LO_NS)};
 static uint8_t fm1__br_sel;                       /* FM1__BR_K[it]: 0 DIM HI (OFF, INV), 1 DIM LO */
 static uint8_t fm1__mid_n = FM1_LED_MID_N, fm1__mid_ph;   /* the mid level: 1 frame lit in fm1__mid_n; this frame's */
+static uint16_t fm1__gb_mask;                      /* the glow's lit frames among FM1_LED_GLOW_N (bit i: frame i) */
+static uint8_t fm1__gb_ph = FM1_LED_GLOW_N / 2u;   /* this frame (its phase apart from the mid level's) */
+/* n of every 10 frames lit (0 none, 1 DIM LO, 4 DIM HI), as evenly spread as can be */
+static void fm1_led_glow_boost(uint32_t n)
+{
+    static const uint16_t M[5] = {0x000u, 0x001u, 0x021u, 0x049u, 0x0A5u};
+    fm1__gb_mask = M[n < 5u ? n : 4u];
+}
 /* the glow (main loop, any time; fm1__dim_k follows it in a few frames): 0 FM1_LED_DIM_NS, 1 FM1_LED_DIM_LO_NS;
  * and the breath's peak with it: 0 FM1_LED_BREATH_PK, 1 FM1_LED_BREATH_PK_LO */
 static void fm1_led_dim_level(uint32_t lo)
@@ -418,7 +444,7 @@ static void fm1_led_dim_level(uint32_t lo)
 }
 /* column c's lit lines this frame: lit, a breath's lit frame (not dim), the mid level's lit frame */
 #define FM1__LIT(c) (fm1_led[c] | (fm1__br_lit ? fm1_led_breath[c] & ~fm1_led_dim[c] : 0u) | \
-                     (!fm1__mid_ph ? fm1_led_mid[c] : 0u))
+                     (!fm1__mid_ph ? fm1_led_mid[c] : 0u) | ((fm1__gb_mask >> fm1__gb_ph) & 1u ? fm1_led_dim[c] : 0u))
 #if FM1_LED_DIM_DIV > 1
 static uint8_t fm1__dim_ph;
 #endif
@@ -575,7 +601,10 @@ static void fm1_input_tick(void)
     fm1__sr_bits(w, k, 16u);
     fm1__sr_latch();                               /* column n, the lines dark */
     if (n == 0u)                                   /* (a new frame: the mid level's turn, before column 0 lights) */
+    {
         fm1__mid_ph = (uint8_t)(fm1__mid_ph + 1u >= fm1__mid_n ? 0u : fm1__mid_ph + 1u);
+        fm1__gb_ph = (uint8_t)(fm1__gb_ph + 1u >= FM1_LED_GLOW_N ? 0u : fm1__gb_ph + 1u);
+    }
     fm1__led_lines(FM1__LIT(n));
     fm1__tick_col = (uint8_t)n;
     fm1__keys(p);                                  /* its keys now: no wait for the frame's end */
@@ -610,6 +639,16 @@ static int32_t fm1_enc_take(uint32_t e)
     uint32_t k = fm1__lock();
     int32_t s = fm1_in.enc_steps[e];
     fm1_in.enc_steps[e] = 0;
+    fm1__unlock(k);
+    return s;
+}
+
+/* (Guru-600 1.6.0) the detents turned on the panel since the last call, for the panel link only */
+static __attribute__((unused)) int32_t fm1_enc_echo_take(uint32_t e)
+{
+    uint32_t k = fm1__lock();
+    int32_t s = fm1_enc_echo[e];
+    fm1_enc_echo[e] = 0;
     fm1__unlock(k);
     return s;
 }

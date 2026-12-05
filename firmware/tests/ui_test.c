@@ -53,6 +53,8 @@ static const int8_t FM1_KEYMAP[6][FM1_NCOL];
 static uint8_t fm1_led[FM1_NCOL], fm1_led_dim[FM1_NCOL], fm1_led_breath[FM1_NCOL], fm1_led_mid[FM1_NCOL];
 static uint32_t host_dim_lo;                      /* hal/fm1_input.h: the glow MENU > LEDS asked for (1: DIM LO) */
 static void fm1_led_dim_level(uint32_t lo) { host_dim_lo = lo; }
+static uint32_t host_glow;                       /* (Guru-600 1.6.0) the glow's lit frames of 10 (hal/fm1_input.h) */
+static void fm1_led_glow_boost(uint32_t n) { host_glow = n; }
 static int host_anim;                             /* hal/fm1_input.h: the power-on sweep running (it has the LEDs) */
 static int host_idle, host_idle_glow;             /* .. the idle animation (1.2: MENU > ANIM IDLE) running, its glow */
 static int fm1_led_anim_on(void) { return host_anim || host_idle; }
@@ -1825,8 +1827,8 @@ static int test_menu_tabs(void)
             press(B_OCTDN);
             ok &= menu_get(i) == want && ui.menu == 1;
         }
-        v = menu_get(i);                               /* the ends: COLOR wraps, the rest stop */
-        if (i == MI_COLOR) {
+        v = menu_get(i);                               /* the ends: COLOR and LEDS (Guru-600 1.6.0) wrap, the rest stop */
+        if (i == MI_COLOR || i == MI_LEDS) {
             menu_put(i, n - 1u); press(B_OCTUP); ok &= menu_get(i) == 0u;
             press(B_OCTDN); ok &= menu_get(i) == n - 1u;
         } else {
@@ -1841,7 +1843,7 @@ static int test_menu_tabs(void)
     ui_prefs = 0; settings_hold = HOLD_DEF; settings_leds = LEDS_DIM; ui_style = ST_FLAT;
     settings.lowcut = 0; fx_lowcut = 0; menu_put(MI_COLOR, UI_GREY_INDEX);
     song.g[G_TUNE] = 0; song.g[G_ROUTE] = 0;
-    bad += check("MENU: OCT+ / OCT- step every value row up / down (COLOR wraps, the rest stop), the menu stays", ok);
+    bad += check("MENU: OCT+ / OCT- step every value row up / down (COLOR and LEDS wrap, the rest stop), the menu stays", ok);
     {   /* the ON / OFF rows: up (a knob right, OCT+) is ON, the switch's knob to the right, whichever bit it is */
         static const uint8_t SW[] = {MI_LARGE, MI_ANIM, MI_ACCEL, MI_LATCH, MI_BPMLOCK, MI_RESTORE};
         ok = 1;
@@ -3228,18 +3230,20 @@ static int test_layer(void)
     turn(EN_K1, 1); ok &= settings_leds == LEDS_INV && !leds_inv();
     turn(EN_K1, 1); ok &= settings_leds == LEDS_INV && leds_inv() == 1u;   /* (1.5.6, #212: INV LO, INV HI after INV) */
     turn(EN_K1, 1); ok &= settings_leds == LEDS_INV && leds_inv() == 2u;
-    turn(EN_K1, 1); ok &= settings_leds == LEDS_INV && leds_inv() == 2u;
+    turn(EN_K1, 1); ok &= settings_leds == LEDS_OFF && !leds_inv();       /* (Guru-600 1.6.0: round, as COLOR) */
+    turn(EN_K1, -1); ok &= settings_leds == LEDS_INV && leds_inv() == 2u;
     turn(EN_K1, -1); turn(EN_K1, -1); ok &= settings_leds == LEDS_INV && !leds_inv();
     turn(EN_K1, -1); ok &= settings_leds == LEDS_DIM;
     turn(EN_K1, -1); ok &= settings_leds == LEDS_DIM_LO;
     turn(EN_K1, -1); ok &= settings_leds == LEDS_OFF;
-    turn(EN_K1, -1); ok &= settings_leds == LEDS_OFF;
+    turn(EN_K1, -1); ok &= settings_leds == LEDS_INV && leds_inv() == 2u;
+    turn(EN_K1, 1); ok &= settings_leds == LEDS_OFF;
     press(B_OCTUP); ok &= settings_leds == LEDS_DIM_LO && ui.menu == 1u;
     press(B_OCTUP); ok &= settings_leds == LEDS_DIM;
     press(B_OCTUP); ok &= settings_leds == LEDS_INV;
     press(B_OCTUP); ok &= settings_leds == LEDS_INV && leds_inv() == 1u && ui.menu == 1u;
     press(B_OCTUP); ok &= settings_leds == LEDS_INV && leds_inv() == 2u;
-    press(B_OCTUP); ok &= settings_leds == LEDS_INV && leds_inv() == 2u && ui.menu == 1u;   /* (stops at the end) */
+    press(B_OCTUP); ok &= settings_leds == LEDS_OFF && ui.menu == 1u;   /* (round to the first) */
     for (k = 0; k < 6u; k++) press(B_OCTDN);
     ok &= settings_leds == LEDS_OFF && ui.menu == 1u;
     ok &= !strcmp(LEDS_NAME[LEDS_OFF], "OFF") && !strcmp(LEDS_NAME[LEDS_DIM_LO], "DIM LO") &&
@@ -3254,10 +3258,18 @@ static int test_layer(void)
         menu_put(MI_LEDS, 0);
         frame();
         ok &= !memcmp(before, host_screen, sizeof before);
+        menu_put(MI_LEDS, 3);                          /* (Guru-600 1.6.0: INV -> INV LO, the same LEDS mode: redrawn too) */
+        frame();
+        memcpy(before, host_screen, sizeof before);
+        menu_put(MI_LEDS, 4);
+        frame();
+        ok &= memcmp(before, host_screen, sizeof before) != 0;
+        menu_put(MI_LEDS, 0);
+        frame();
     }
     hold(B_HOME);
-    bad += check("menu LEDS: DIM HI by default; KNOB 1 OFF < DIM LO < DIM HI < INV < INV LO < INV HI (stops at the ends), OCT+ / OCT- the same; "
-                 "a change from the editor redraws the shown MENU", ok && !ui.menu);
+    bad += check("menu LEDS: DIM HI by default; KNOB 1 OFF < DIM LO < DIM HI < INV < INV LO < INV HI (round), OCT+ / OCT- the same; "
+                 "a change from the editor redraws the shown MENU, INV LO / HI too", ok && !ui.menu);
     {
         persist_t p = {0};
         uint32_t m;

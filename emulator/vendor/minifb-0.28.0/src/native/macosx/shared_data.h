@@ -21,4 +21,5 @@ typedef struct DrawParameters {
     int buffer_height;
     int buffer_stride;
     int scale_mode;
+    int transparent;    // Guru-600 (5/12/2026): the window see-through where the buffer's alpha is 0 (mfb_set_transparent)
 } DrawParameters;

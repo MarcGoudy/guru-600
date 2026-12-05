@@ -12,6 +12,16 @@
 #endif
 
 static uint8_t lcd_small[64];
+#ifdef GURU_MIRROR
+/* Guru-600 1.6.0 (screen_mirror.c): while a computer asks for it, what the panel gets goes over USB too */
+static volatile uint8_t mir_on;
+static volatile uint8_t mir_mute;   /* (Guru-600 1.6.0: the linked emulator sounds instead: master.c, screen_mirror.c) */
+static void mir_fill(uint32_t x, uint32_t y, uint32_t w, uint32_t h, uint16_t c);
+static void mir_blit(uint32_t x, uint32_t y, uint32_t w, uint32_t h, const uint16_t *px);
+static void mir_frame(const uint8_t *f, uint32_t n);
+static void mir_power(uint32_t on);
+static void mir_tick(void);
+#endif
 static uint8_t lcd_busy;           /* a lcd_data DMA may still run; CS is low */
 
 static void lcd_spin(uint32_t n)
@@ -85,6 +95,10 @@ static void lcd_fill(uint32_t x, uint32_t y, uint32_t w, uint32_t h, uint16_t c)
             k = n;
         lcd_data(lcd_fillbuf, k * 2u);
     }
+#ifdef GURU_MIRROR
+    if (mir_on)
+        mir_fill(x, y, w, h, c);
+#endif
 }
 
 static void lcd_blit(uint32_t x, uint32_t y, uint32_t w, uint32_t h, const uint16_t *px)
@@ -93,6 +107,10 @@ static void lcd_blit(uint32_t x, uint32_t y, uint32_t w, uint32_t h, const uint1
         return;
     lcd_window(x, y, x + w - 1u, y + h - 1u);
     lcd_data(px, w * h * 2u);
+#ifdef GURU_MIRROR
+    if (mir_on)                    /* (px stays as it is until the next canvas: read while the DMA sends it) */
+        mir_blit(x, y, w, h, px);
+#endif
 }
 
 /* ST7789V init: reset, then 16-bit colour, scan direction and IPS inversion;
@@ -145,6 +163,10 @@ static void lcd_power(uint32_t s)
         lcd_cmd(0x28);                             /* DISPOFF */
         lcd_cmd(0x10);                             /* SLPIN */
     }
+#ifdef GURU_MIRROR
+    if (mir_on && s != 1u)                         /* (the computer's picture dark, or back: the redraw follows) */
+        mir_power(s != 0u);
+#endif
 }
 /* the crash screen, UPDATE, UBOOT: the panel on at once if SCREEN OFF had it asleep (blocking, ~240 ms; the IRQs
  * left as they are: the crash handler calls it) */

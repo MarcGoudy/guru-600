@@ -69,6 +69,7 @@ static const int8_t FM1_KEYMAP[6][FM1_NCOL] = {      /* as hal/fm1_input.h: key 
 static uint8_t fm1_led[FM1_NCOL], fm1_led_dim[FM1_NCOL], fm1_led_breath[FM1_NCOL], fm1_led_mid[FM1_NCOL];
 static uint32_t web_dim_lo;
 static void fm1_led_dim_level(uint32_t lo) { web_dim_lo = lo; }
+static void fm1_led_glow_boost(uint32_t on) { (void)on; }   /* (Guru-600 1.6.0: DIM HI brighter, the device only) */
 /* the power-on LED sweep (hal/fm1_input.h fm1_led_anim_start, the picture hal/fm1_led_anim.h): its frame from the
  * clock (a scan frame 1.1 ms), the page draws each LED's level (web_anim_levels); at its end, or on a key or a button
  * down, the last picture (the glow everywhere, or dark) and the UI's LEDs from the next frame, as the scan does */
@@ -129,6 +130,13 @@ static void fm1_irq_on(void) {}
 /* ----------------------------------------------------------- the screen --- */
 static uint16_t web_fb[240 * 240];       /* RGB565 as the panel gets it (high byte first) */
 static uint32_t web_draws;
+#ifdef GURU_MIRROR                          /* (Guru-600 1.6.0: the screen mirrored, as lcd.c: a test defines it) */
+static volatile uint8_t mir_on;
+static volatile uint8_t mir_mute;   /* (Guru-600 1.6.0: the linked emulator sounds instead: master.c, screen_mirror.c) */
+static void mir_fill(uint32_t x, uint32_t y, uint32_t w, uint32_t h, uint16_t c);
+static void mir_blit(uint32_t x, uint32_t y, uint32_t w, uint32_t h, const uint16_t *px);
+static void mir_power(uint32_t on);
+#endif
 static void lcd_fill(uint32_t x, uint32_t y, uint32_t w, uint32_t h, uint16_t c)
 {
     uint32_t i, j;
@@ -137,6 +145,10 @@ static void lcd_fill(uint32_t x, uint32_t y, uint32_t w, uint32_t h, uint16_t c)
         for (i = 0; i < w && x + i < 240u; i++)
             web_fb[(y + j) * 240u + x + i] = sw;
     web_draws++;
+#ifdef GURU_MIRROR
+    if (mir_on)
+        mir_fill(x, y, w, h, c);
+#endif
 }
 static void lcd_blit(uint32_t x, uint32_t y, uint32_t w, uint32_t h, const uint16_t *p)
 {
@@ -145,6 +157,10 @@ static void lcd_blit(uint32_t x, uint32_t y, uint32_t w, uint32_t h, const uint1
         for (i = 0; i < w && x + i < 240u; i++)
             web_fb[(y + j) * 240u + x + i] = p[j * w + i];
     web_draws++;
+#ifdef GURU_MIRROR
+    if (mir_on)
+        mir_blit(x, y, w, h, p);
+#endif
 }
 static void lcd_sync(void) {}
 static void lcd_power(uint32_t s)              /* MENU > SCREEN OFF (lcd.c): off, the page dark; on: redrawn before */
@@ -153,6 +169,10 @@ static void lcd_power(uint32_t s)              /* MENU > SCREEN OFF (lcd.c): off
         memset(web_fb, 0, sizeof web_fb);
         web_draws++;
     }
+#ifdef GURU_MIRROR
+    if (mir_on && s != 1u)
+        mir_power(s != 0u);
+#endif
 }
 static void lcd_wake_now(void) {}
 static void lcd_init(void) {}

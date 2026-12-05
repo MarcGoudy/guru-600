@@ -200,6 +200,15 @@
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+// Guru-600 (5/12/2026): the frame as asked, never moved back onto the screen by macOS (a resize took the machine on the
+// desk to the screen's bottom left corner)
+- (NSRect)constrainFrameRect:(NSRect)frameRect toScreen:(NSScreen *)screen {
+    (void)screen;
+    return frameRect;
+}
+
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
 - (BOOL)canBecomeMainWindow {
     return YES;
 }

@@ -110,8 +110,10 @@ def sender(out):
 
 def editor(out):   # the Guru-600 editor (p600/editeur) and its guide (p600/guide), side by side: its ? opens ../guide/
     P = HERE.parent
-    for d in ("editor", "guide"):
+    for d in ("editor", "guide", "screen"):
         shutil.rmtree(out / d, ignore_errors=True)
+    # (5/12/2026, 1.6.0) Guru-600 Screen in the browser (p600/screen-web): the FM-1's screen on a tablet (Android, Windows)
+    shutil.copytree(P / "screen-web", out / "screen", ignore=shutil.ignore_patterns("*.md", ".DS_Store"))
     shutil.copytree(P / "editeur", out / "editor", ignore=shutil.ignore_patterns("dev", "sim", "*.md", ".DS_Store"))
     (out / "guide").mkdir()
     shutil.copy(P / "guide" / "index.html", out / "guide" / "index.html")

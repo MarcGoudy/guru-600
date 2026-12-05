@@ -12,6 +12,10 @@ static void master_poll(void)
         master_knob += (a * 16 - master_knob) / 8;
         song.master_q12 = master_of_pot((uint32_t)(master_knob / 16));
     }
+#ifdef GURU_MIRROR
+    if (mir_mute)                                       /* (Guru-600 1.6.0: the linked emulator sounds instead, screen_mirror.c) */
+        song.master_q12 = 0;
+#endif
 }
 /* power-on (main.c), before audio_init: the knob as it stands, no glide */
 static void master_boot(void)

@@ -4,7 +4,7 @@ SELF=${0:A}; cd "${0:A:h}"
 T=$(mktemp -d)
 # (1/12/2026, Marc : jamais Google Chrome) Comet, sur un profil à part, en mode débogage : comet_pdf.mjs lui demande
 # chaque PDF (Page.printToPDF, la mise en page CSS de la page) ; refermé à la fin
-/Applications/Comet.app/Contents/MacOS/Comet --user-data-dir=$T/profil --remote-debugging-port=9333 --no-first-run --no-default-browser-check --mute-audio --window-position=-4000,-4000 about:blank >/dev/null 2>&1 &
+/Applications/Comet.app/Contents/MacOS/Comet --headless=new --user-data-dir=$T/profil --remote-debugging-port=9333 --no-first-run --no-default-browser-check --mute-audio --window-position=-4000,-4000 about:blank >/dev/null 2>&1 &
 CPID=$!; trap "kill $CPID 2>/dev/null" EXIT
 for i in {1..30}; do curl -s http://127.0.0.1:9333/json/version >/dev/null && break; sleep 1; done
 pdf() { node ~/Documents/FM-1/p600/comet_pdf.mjs 9333 "$2" "$1" > /dev/null; }
@@ -75,5 +75,7 @@ for i in range(1, n):
     w.pages[i].merge_page(num.pages[i])
 w.write(out); print("total", n)
 PY
+# (5/12/2026) le texte recompressé et une seule copie de chaque image, sans perte (39 Mo -> 7 Mo) : p600/notice/alleger_notice.py
+~/Documents/FM-1/venv/bin/python -W ignore ../notice/alleger_notice.py "$OUT" "$OUT.leger" && mv "$OUT.leger" "$OUT"
 kill $CPID 2>/dev/null; sleep 1; [ -z "$G6_PASS2" ] && G6_PASS2=1 exec zsh "$SELF"    # (a second pass: the contents with the pages just found)
 [ -z "$G6_OUT" ] && cp "$OUT" ~/Desktop/

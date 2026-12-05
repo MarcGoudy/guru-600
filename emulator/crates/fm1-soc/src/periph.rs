@@ -365,7 +365,9 @@ impl Periph {
     fn enc_step(&self) -> u64 {
         // contacts move one quadrature state every 2 ms (SMK-37: 4 ms, the port's decoder takes a
         // state once it has held for two 1.6 ms scan frames)
-        if self.board == crate::Board::Smk37 { self.hz / 250 } else { self.hz / 500 }
+        // (Guru-600, 5/12: detents lost in a burst) FM-1: 3 ms, three scan frames: the two contacts, read in two
+        // columns of the scan, never seen across a change
+        if self.board == crate::Board::Smk37 { self.hz / 250 } else { self.hz / 333 }
     }
 
     /// The next cycle at which something timed happens.
@@ -465,7 +467,9 @@ impl Periph {
                 let s = self.enc_state[i] as i32;
                 self.enc_state[i] = ((s + self.enc_pending[i].signum()) & 3) as u8;
                 self.enc_pending[i] -= self.enc_pending[i].signum();
-                self.enc_next[i] = self.cycles + self.enc_step();
+                // (Guru-600) a pause on the detent between two clicks, as a hand gives: the firmware counts there
+                let rest = if self.enc_pending[i] % 4 == 0 { 2 * self.enc_step() } else { 0 };
+                self.enc_next[i] = self.cycles + self.enc_step() + rest;
             }
         }
         while let Some((at, _)) = self.script.front() {
@@ -496,8 +500,13 @@ impl Periph {
                     // one detent = one full quadrature cycle (4 transitions);
                     // clockwise runs the Gray sequence backwards (Felucca
                     // flips the stock decoder's sign: + = clockwise)
+                    // (Guru-600, 5/12, Marc: a fast turn of the linked FM-1 lost detents) the transitions of detents
+                    // still to come keep their pace: restarting it put two between two reads of the firmware, which
+                    // then could not count them
+                    if self.enc_pending[enc as usize] == 0 {
+                        self.enc_next[enc as usize] = self.cycles;
+                    }
                     self.enc_pending[enc as usize] -= clicks * 4;
-                    self.enc_next[enc as usize] = self.cycles;
                 }
             }
             Action::Adc { ch, value } if self.board == crate::Board::Smk37 => self.smk.set_analog(ch, value),

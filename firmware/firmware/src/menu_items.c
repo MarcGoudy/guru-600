@@ -322,7 +322,7 @@ static void menu_put(uint32_t row, uint32_t v)
     }
 }
 /* the menu's step, any of KNOB 1..4 or OCT+ (s > 0) / OCT- (s < 0): the next / previous value, stopping at the ends;
- * COLOR wraps round its palettes. On an ON / OFF row up is ON (MENU_FLAGS). TUNE: s cents at a time (101 values: a fast
+ * COLOR wraps round its palettes, LEDS round its six (Guru-600 1.6.0). On an ON / OFF row up is ON (MENU_FLAGS). TUNE: s cents at a time (101 values: a fast
  * turn goes as far as the knob went, as the old page's knob did) */
 static uint32_t menu_step(uint32_t row, int32_t s)
 {
@@ -335,9 +335,9 @@ static uint32_t menu_step(uint32_t row, int32_t s)
     if (f && (str_eq(f->name[0], "ON") || row == MI_SCRWAKE))   /* (ANIM, USB SERIAL, RESTORE LAST: ON is their value 0;
                                                                  * SCREEN WAKE: up is +MIDI, the more that wakes it) */
         s = -s;
-    if (s > 0)
-        return v + 1u < n ? v + 1u : row == MI_COLOR ? 0u : v;
+    if (s > 0)                                         /* (Marc, 5/12: LEDS wraps round too, as COLOR) */
+        return v + 1u < n ? v + 1u : row == MI_COLOR || row == MI_LEDS ? 0u : v;
     if (s < 0)
-        return v ? v - 1u : row == MI_COLOR ? n - 1u : 0u;
+        return v ? v - 1u : row == MI_COLOR || row == MI_LEDS ? n - 1u : 0u;
     return v;
 }

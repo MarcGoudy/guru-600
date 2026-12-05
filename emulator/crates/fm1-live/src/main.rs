@@ -39,6 +39,9 @@ mod backup;
 mod buildinfo;
 mod panel;
 mod panel_smk;
+mod screen;
+mod link;
+mod intro;
 #[cfg(windows)]
 mod win;
 use std::collections::VecDeque;
@@ -166,7 +169,7 @@ fn mac_default_args() -> Option<Vec<String>> {
 }
 
 fn parse() -> Option<Opts> {
-    let a: Vec<String> = std::env::args().collect();
+    let a: Vec<String> = std::env::args().filter(|x| x != "--screen").collect();   // (--screen: main's, the view)
     #[cfg(windows)]
     let a = if a.len() == 1 { win::default_args().unwrap_or(a) } else { a };   // Guru-600: a double-click on Guru-600.exe
     #[cfg(target_os = "macos")]
@@ -576,6 +579,7 @@ fn start_audio(ring: Arc<AudioRing>) -> Result<cpal::Stream, String> {
                     }
                     let f = pos as f32;
                     let (l, r) = (cur.0 + (next.0 - cur.0) * f, cur.1 + (next.1 - cur.1) * f);
+                    let (l, r) = if EMU_MUTE.load(Ordering::Relaxed) { (0.0, 0.0) } else { (l, r) };
                     for (c, s) in frame.iter_mut().enumerate() {
                         *s = if c % 2 == 0 { l } else { r };
                     }
@@ -600,7 +604,62 @@ fn start_audio(ring: Arc<AudioRing>) -> Result<cpal::Stream, String> {
 enum Bk {
     Export(String),
     Import(String),
+    /// (Guru-600 1.6.0) the linked FM-1's memory, read from it (link.rs capture): this emulator becomes that FM-1
+    Objs(Vec<(u32, Vec<u8>)>),
+    /// (Marc, 5/12) the same, once this emulator's own memory, as it plays now, is saved to that file
+    SaveThen(String, Vec<(u32, Vec<u8>)>),
 }
+
+/// (Marc, 5/12) an FM-1 linked while the emulator runs: "Attention", its memory is about to replace the emulator's;
+/// a backup of it first? The file chosen (Some), or none (replace without one). Asked again if the file dialog is
+/// cancelled. In the user's language (screen.rs lang)
+fn ask_replace() -> Option<String> {
+    let (title, text, save, replace, yes_no) = match screen::lang().as_str() {
+        "fr" => ("Attention", "Un FM-1 vient d'être connecté. Le contenu de l'émulateur (sons, morceau, réglages, places) va être remplacé par celui du FM-1.\n\nVoulez-vous d'abord faire une sauvegarde du contenu de l'émulateur ?",
+                 "Sauvegarder d'abord…", "Remplacer sans sauvegarder", "Oui : sauvegarder d'abord. Non : remplacer sans sauvegarder."),
+        "de" => ("Achtung", "Ein FM-1 wurde gerade verbunden. Der Inhalt des Emulators (Sounds, Song, Einstellungen, Plätze) wird durch den des FM-1 ersetzt.\n\nMöchten Sie den Inhalt des Emulators zuerst sichern?",
+                 "Zuerst sichern…", "Ohne Sicherung ersetzen", "Ja: zuerst sichern. Nein: ohne Sicherung ersetzen."),
+        "es" => ("Atención", "Se acaba de conectar un FM-1. El contenido del emulador (sonidos, canción, ajustes, posiciones) será reemplazado por el del FM-1.\n\n¿Desea hacer antes una copia de seguridad del contenido del emulador?",
+                 "Guardar primero…", "Reemplazar sin guardar", "Sí: guardar primero. No: reemplazar sin guardar."),
+        "it" => ("Attenzione", "È stato appena collegato un FM-1. Il contenuto dell'emulatore (suoni, brano, impostazioni, posizioni) sarà sostituito da quello del FM-1.\n\nVolete prima fare un backup del contenuto dell'emulatore?",
+                 "Salva prima…", "Sostituisci senza salvare", "Sì: salva prima. No: sostituisci senza salvare."),
+        "zh" => ("注意", "刚刚连接了一台 FM-1。模拟器的内容（音色、乐曲、设置、位置）将被 FM-1 的内容替换。\n\n是否先备份模拟器的内容？",
+                 "先备份…", "直接替换", "是：先备份。否：直接替换。"),
+        "ja" => ("注意", "FM-1 が接続されました。エミュレーターの内容（音色、曲、設定、位置）は FM-1 の内容に置き換えられます。\n\n先にエミュレーターの内容をバックアップしますか？",
+                 "先にバックアップ…", "バックアップせずに置き換え", "はい：先にバックアップ。いいえ：バックアップせずに置き換え。"),
+        _ => ("Attention", "An FM-1 has just been connected. The emulator's content (sounds, song, settings, places) is about to be replaced by the FM-1's.\n\nDo you want to back up the emulator's content first?",
+              "Back Up First…", "Replace Without Backup", "Yes: back up first. No: replace without a backup."),
+    };
+    loop {
+        #[cfg(windows)]
+        let first = { let _ = (save, replace); win::ask(title, &format!("{text}\n\n{yes_no}")) };
+        #[cfg(not(windows))]
+        let first = {
+            let _ = yes_no;
+            let q = |s: &str| s.replace('\\', "\\\\").replace('"', "\\\"");
+            let script = format!("display alert \"{}\" message \"{}\" as critical buttons {{\"{}\", \"{}\"}} default button 2",
+                                 q(title), q(text), q(replace), q(save));   // (an AppleScript string keeps its line breaks)
+            let out = std::process::Command::new("osascript").arg("-e").arg(&script).output();
+            out.map(|o| String::from_utf8_lossy(&o.stdout).contains(save)).unwrap_or(false)
+        };
+        if !first { return None; }
+        if let Some(p) = choose_file(true) { return Some(p); }
+    }
+}
+
+#[cfg(target_os = "macos")]
+extern "C" {
+    fn mfb_set_transparent(window: *mut std::ffi::c_void);   // (vendor/minifb MacMiniFB.m: Guru-600, the machine on the desk)
+    fn mfb_resize_anchor(window: *mut std::ffi::c_void, width: f64, height: f64, fx: f64, fy: f64);   // (its corner grip)
+    fn mfb_set_ignore_mouse(window: *mut std::ffi::c_void, ignore: i32);   // (clicks through its see-through part)
+    fn mfb_fit_screen(window: *mut std::ffi::c_void, part: f64);   // (as large as the screen's visible part allows, centred)
+    fn mfb_fullscreen(window: *mut std::ffi::c_void, on: i32) -> i32;   // (on a black screen, menu bar and Dock hidden)
+}
+
+/// (Guru-600 1.6.0) the emulator silent: the linked FM-1 sounds instead (Audio > Sound from the FM-1)
+static EMU_MUTE: AtomicBool = AtomicBool::new(false);
+/// the firmware's splash at power-on, in emulated ms (Felucca main.c: 6.5 s, then the controls fade in)
+const SPLASH_MS: f64 = 6700.0;
 
 /// Guru-600: the Mac's own file dialog (osascript): where to save the backup (`save`), or which one to open
 fn choose_file(save: bool) -> Option<String> {
@@ -698,7 +757,18 @@ fn shot(o: &Opts, ms: u64) {
         Some((a.parse().ok()?, b.parse().ok()?))
     });
     let mut usb_cc_next = usb_cc.map_or(u64::MAX, |(a, _)| a);
+    // FM1_USB_SYX=MS:F07D473632 03F7: those bytes over the USB cable at MS (the tests: the link's frames)
+    let mut usb_syx: Option<(u64, Vec<u8>)> = std::env::var("FM1_USB_SYX").ok().and_then(|v| {
+        let (t, h) = v.split_once(':')?;
+        let h: String = h.chars().filter(|c| c.is_ascii_hexdigit()).collect();
+        Some((t.parse().ok()?, (0..h.len() / 2).filter_map(|i| u8::from_str_radix(&h[i * 2..i * 2 + 2], 16).ok()).collect()))
+    });
     while m.soc.periph.ms() + 40 < ms {
+        if usb_syx.as_ref().map(|u| m.soc.periph.ms() >= u.0).unwrap_or(false) {
+            let (_, b) = usb_syx.take().unwrap();
+            m.soc.usb.out_q.extend(fm1_soc::usb::packets(&b));
+            println!("usb syx at {} ms", m.soc.periph.ms());
+        }
         if let Some((_, to)) = usb_cc {
             let now = m.soc.periph.ms();
             if now >= usb_cc_next && now <= to {
@@ -871,6 +941,9 @@ fn midi_inputs(o: &Opts, tx: &mpsc::Sender<Action>) -> Vec<midir::MidiInputConne
         if o.midi != "all" && !name.to_lowercase().contains(&o.midi.to_lowercase()) {
             continue;
         }
+        if link::is_fm1(&name) {                         // (Guru-600 1.6.0: the FM-1 is linked, link.rs: its keys come
+            continue;                                    // as its panel's, not again as MIDI notes)
+        }
         let Ok(mut input) = midir::MidiInput::new("fm1-live") else { continue };
         input.ignore(midir::Ignore::None);
         let (tx, ch) = (tx.clone(), o.midi_ch);
@@ -969,6 +1042,11 @@ fn main() {
         println!("{USAGE}");
         return;
     }
+    // (5/12/2026, 1.6.0) the FM-1's screen, the application's second mode: asked, or the last one used (a double-click)
+    // (Guru-600 1.6.0) the FM-1's screen: the application's second view, in the same window (the camera on it): asked,
+    // or the last one used (a double-click)
+    // (Marc, 5/12: the opening each time, no mode kept from the last time; --screen: straight to it, for tests)
+    let start_screen = std::env::args().any(|a| a == "--screen");
     #[cfg(windows)]
     win::fine_timer();                                   // (Guru-600: 1 ms waits, not ~16 ms: win.rs)
     let Some(o) = parse() else {
@@ -1015,7 +1093,10 @@ fn main() {
     let board = m.soc.board;
     let status = Arc::new(Mutex::new(String::from("booting")));
     let quit = Arc::new(AtomicBool::new(false));
-    let power = Arc::new(AtomicBool::new(true));       // Guru-600 (24/11/2026, Marc): Power > On / Off, the FM-1's switch
+    // (Marc, 5/12: the machine off during the opening, then switched on as a mode is chosen: the Guru-600's own
+    // start, its splash, as on the FM-1)
+    let opening = o.help.is_some() && !start_screen;
+    let power = Arc::new(AtomicBool::new(!opening));       // Guru-600 (24/11/2026, Marc): Power > On / Off, the FM-1's switch
     let (tx, rx) = mpsc::channel::<Action>();
     let _midi = midi_inputs(&o, &tx);
     // Guru-600: a MIDI port "Guru-600", the emulated FM-1's USB cable: what a MIDI program sends to it reaches the
@@ -1036,11 +1117,21 @@ fn main() {
             let start = Instant::now();
             let mut offset_ms = 0.0f64; // wall-clock time given up after falling behind
             let mut last_lcd = Instant::now();
+            let (mut led_hist, mut led_at) = ([[0f32; 41]; 5], 0usize);
             let mut last_stat = Instant::now();
             let (mut stat_emu, mut stat_wall) = (0u64, Instant::now());
             let (mut last_save, mut saved_ops) = (Instant::now(), 0u64);
-            let mut was_on = true;
-            while !quit.load(Ordering::Relaxed) {
+            let mut was_on = power.load(Ordering::Relaxed);   // (off from the start: nothing to save, a power-on to come)
+            // (Marc, 5/12: the splash but once, as the application starts) a memory put in (the linked FM-1's, a backup)
+            // restarts the machine: its start run at once, silent, the screen kept as it was, up to where it was (the
+            // splash going on, if it was) or to its end; ff_to: there, in emulated ms
+            let mut ff_to: Option<f64> = None;
+            // (Marc, 5/12) the emulator's memory to save before the FM-1's replaces it: the firmware told to keep what
+            // it plays (F0 7D 47 36 50 3 F7, screen_mirror.c lnk_restart, as the FM-1 as it links), its restart
+            // awaited, then the file written, then the FM-1's memory put in
+            let mut pending_save: Option<(String, Vec<(u32, Vec<u8>)>, Instant)> = None;
+            let emu_now = |m: &Machine| m.soc.periph.cycles as f64 * 1000.0 / m.soc.periph.hz as f64;
+            'emu: while !quit.load(Ordering::Relaxed) {
                 // Guru-600: Power Off: the memory saved, the screen, the LEDs and the sound out, nothing run; On: the
                 // FM-1 started again on its memory, as a real power-on
                 if !power.load(Ordering::Relaxed) {
@@ -1099,7 +1190,25 @@ fn main() {
                                 alert(&format!("{path}: {e}"));
                             }
                         }
+                        Bk::SaveThen(path, objs) => {
+                            m.soc.usb.out_q.extend(fm1_soc::usb::packets(&[0xF0, 0x7D, 0x47, 0x36, 50, 3, 0xF7]));
+                            pending_save = Some((path, objs, Instant::now()));
+                        }
+                        Bk::Objs(objs) => {
+                            let prev = emu_now(&m);
+                            let mut f = m.soc.flash.mem.to_vec();
+                            match backup::import(&mut f, &objs).and_then(|_| m.restart_with(&f)) {
+                                Ok(()) => {
+                                    ff_to = Some(prev.min(SPLASH_MS));
+                                    offset_ms = start.elapsed().as_secs_f64() * 1000.0;
+                                    save_flash(&m, flash.as_ref());
+                                    saved_ops = m.soc.flash.ops as u64;
+                                }
+                                Err(e) => eprintln!("FM-1 memory: {e}"),
+                            }
+                        }
                         Bk::Import(path) => {
+                            let prev = emu_now(&m);
                             let r = std::fs::read_to_string(&path).map_err(|e| e.to_string()).and_then(|t| backup::read(&t)).and_then(|objs| {
                                 let mut f = m.soc.flash.mem.to_vec();
                                 backup::import(&mut f, &objs)?;
@@ -1107,6 +1216,7 @@ fn main() {
                             });
                             match r {
                                 Ok(()) => {
+                                    ff_to = Some(prev.min(SPLASH_MS));
                                     offset_ms = start.elapsed().as_secs_f64() * 1000.0;
                                     save_flash(&m, flash.as_ref());
                                     saved_ops = m.soc.flash.ops as u64;
@@ -1115,6 +1225,38 @@ fn main() {
                             }
                         }
                     }
+                }
+                if pending_save.as_ref().map(|p| m.soc.p33.reset_req || p.2.elapsed() > Duration::from_secs(5)).unwrap_or(false) {
+                    let (path, objs, _) = pending_save.take().unwrap();
+                    if let Err(e) = std::fs::write(&path, backup::export(&m.soc.flash.mem)) {
+                        alert(&format!("{path}: {e}"));
+                    }
+                    let mut f = m.soc.flash.mem.to_vec();
+                    match backup::import(&mut f, &objs).and_then(|_| m.restart_with(&f)) {
+                        Ok(()) => {
+                            ff_to = Some(SPLASH_MS);
+                            save_flash(&m, flash.as_ref());
+                            saved_ops = m.soc.flash.ops as u64;
+                        }
+                        Err(e) => eprintln!("FM-1 memory: {e}"),
+                    }
+                }
+                if let Some(to) = ff_to {
+                    let t0 = Instant::now();
+                    while emu_now(&m) < to && t0.elapsed() < Duration::from_millis(30) {
+                        if let Err(e) = m.run(200_000) {
+                            *status.lock().unwrap() = format!("halted: {e}");
+                            halted(&e);
+                            break 'emu;
+                        }
+                        m.soc.periph.audio.clear();
+                        m.reboot_if_asked();
+                    }
+                    if emu_now(&m) >= to {
+                        ff_to = None;
+                        offset_ms = start.elapsed().as_secs_f64() * 1000.0 - emu_now(&m);   // (on time again from here)
+                    }
+                    continue;
                 }
                 let real = start.elapsed().as_secs_f64() * 1000.0 - offset_ms;
                 let emu_ms = m.soc.periph.cycles as f64 * 1000.0 / m.soc.periph.hz as f64;
@@ -1133,7 +1275,7 @@ fn main() {
                         halted(&e);
                         break;
                     }
-                    if m.reboot_if_asked() {
+                    if pending_save.is_none() && m.reboot_if_asked() {   // (a save awaited: that restart is its sign)
                         offset_ms = start.elapsed().as_secs_f64() * 1000.0;   // (the emulated clock from 0 again)
                     }
                 } else {
@@ -1157,7 +1299,15 @@ fn main() {
                         *leds.lock().unwrap() = l;
                         *pads.lock().unwrap() = m.soc.periph.smk.pads;
                     } else {
-                        *leds.lock().unwrap() = m.soc.periph.led_take();
+                        // (Marc, 5/12: the dimmed keys flickered) their light averaged over the last 5 takes (~80 ms):
+                        // the firmware's dimming beat against the 16 ms of a take
+                        let now = m.soc.periph.led_take();
+                        led_hist[led_at % 5] = now;
+                        led_at += 1;
+                        let k = led_at.min(5);
+                        let mut avg = [0f32; 41];
+                        for h in led_hist.iter().take(k) { for i in 0..41 { avg[i] += h[i] / k as f32; } }
+                        *leds.lock().unwrap() = avg;
                     }
                     last_lcd = Instant::now();
                 }
@@ -1189,7 +1339,14 @@ fn main() {
     }
     // (Guru-600, 17/11: the window can be resized with the mouse; the panel follows at its own proportions,
     // the rest of the window in the colour around the body)
-    let resizable = WindowOptions { resize: true, scale_mode: ScaleMode::AspectRatioStretch, ..WindowOptions::default() };
+    // (Guru-600 1.6.0, 5/12/2026, Marc) the application's machine « posée directement sur le bureau, avec une ombre portée »:
+    // no window around it (Mac: see-through, panel.rs desk_masks), dragged by its body
+    let desk = cfg!(target_os = "macos") && o.help.is_some();
+    let resizable = if desk {
+        WindowOptions { borderless: true, title: false, resize: false, scale_mode: ScaleMode::AspectRatioStretch, ..WindowOptions::default() }
+    } else {
+        WindowOptions { resize: true, scale_mode: ScaleMode::AspectRatioStretch, ..WindowOptions::default() }
+    };
     let mut win = match Window::new(&format!("{} (emulated)", title_head(&o.name)), W / PANEL_SCALE, H / PANEL_SCALE, resizable) {
         Ok(w) => w,
         Err(e) => {
@@ -1200,6 +1357,28 @@ fn main() {
         }
     };
     win.set_target_fps(60);
+    #[cfg(target_os = "macos")]
+    if desk {
+        unsafe { mfb_set_transparent(win.get_window_handle()) };
+        unsafe { mfb_fit_screen(win.get_window_handle(), 0.8) };   // (Marc, 5/12: each start large, 0.8 of what the screen allows)
+    }
+    // (Windows, Marc, 5/12: each start large, 0.8 of the screen, centred) after the first frame: minifb ties the window
+    // to its size there (WM_SIZE before it was lost, the picture drawn at the old size, cut)
+    #[cfg(windows)]
+    let mut fit_pending = o.help.is_some();
+    let mut fullscreen = false;
+    let mut esc_was = false;
+    let (dcov, dalpha) = if desk { panel::desk_masks() } else { (Vec::new(), Vec::new()) };
+    let mut drag: Option<(f32, f32)> = None;
+    let mut drag_was = false;
+    // the corner grip (Marc, 5/12): bottom right, just outside the body: the machine larger or smaller, its proportions
+    // kept, its top left corner where it is; (Marc, 5/12, later) not kept: each start at the default size, centred on the
+    // screen (minifb's [window center]), so that the machine never starts out of the screen
+    let base_size = ((W / PANEL_SCALE) as f64, (H / PANEL_SCALE) as f64);
+    let mut resizing: Option<((f32, f32), (f64, f64))> = None;
+    let mut tab_out = 0f32;
+    let mut intro_was = false;
+    let mut through = false;                             // (the clicks going through the window, to what is under it)
     if let Some(v) = latency_file(&o).and_then(|f| std::fs::read_to_string(f).ok()).and_then(|s| s.trim().parse::<u32>().ok()) {
         if [20, 35, 50].contains(&v) {
             TARGET_MS.store(v, Ordering::Relaxed);
@@ -1213,6 +1392,10 @@ fn main() {
     }
     {                                                    // Guru-600: Audio > latency (the sound kept ahead)
         let mut menu = minifb::Menu::new("Audio").unwrap();
+        let w = screen::sound_words();                   // (Guru-600 1.6.0: with a linked FM-1, which one sounds)
+        menu.add_item(w[0], 601).build();
+        menu.add_item(w[1], 602).build();
+        menu.add_separator();
         menu.add_item("Latency 20 ms (fastest)", 20).build();
         menu.add_item("Latency 35 ms", 35).build();
         menu.add_item("Latency 50 ms (safest)", 50).build();
@@ -1231,12 +1414,60 @@ fn main() {
         }
         win.add_menu(&menu);
     }
+    let in_app = o.help.is_some();                       // (the application, not a test run: its Mode menu)
+    if in_app {                                          // Guru-600 1.6.0: Mode > the FM-1's screen (screen.rs)
+        let w = screen::mode_words();
+        let mut menu = minifb::Menu::new(w[0]).unwrap();
+        menu.add_item(w[1], 701).build();
+        menu.add_item(w[2], 702).build();
+        #[cfg(target_os = "macos")]
+        if desk {                                        // (Marc, 5/12) full screen: Mode > Full Screen, or ctrl cmd F; Esc back
+            menu.add_separator();
+            menu.add_item(screen::fullscreen_word(), 703).shortcut(Key::F, minifb::MENU_KEY_COMMAND | minifb::MENU_KEY_CTRL).build();
+        }
+        #[cfg(windows)]
+        {                                                // (Windows: Mode > Full Screen, or F11; Esc back)
+            menu.add_separator();
+            menu.add_item(&format!("{}\tF11", screen::fullscreen_word()), 703).build();
+        }
+        win.add_menu(&menu);
+    }
+    // the camera: 0 the whole panel (the emulator), 1 the FM-1's screen alone (Screen), between them a zoom
+    // (Guru-600 1.6.0) the opening (intro.rs), on a double-click: the FM-1 drawn in wire, the two buttons
+    let mut intro_on: Option<intro::Intro> = if in_app && !std::env::args().any(|a| a == "--screen") { Some(intro::Intro::new()) } else { None };
+    let mut view_screen = start_screen && in_app && intro_on.is_none();
+    let mut cam_t: f32 = if view_screen { 1.0 } else { 0.0 };
+    let mut cam_at = Instant::now();
+    let mut mirror: Option<screen::Mirror> = if view_screen || intro_on.is_some() { Some(screen::Mirror::start()) } else { None };
+    let mut mfb = vec![0u16; 240 * 240];
+    let (mut boot_wait, mut boot_at, mut got_objs): (Option<Instant>, Option<Instant>, bool) = (None, None, false);
+    let (mut mode_req, mut dclick_was, mut dclick_at): (Option<bool>, bool, Option<Instant>) = (None, false, None);
+    let started = Instant::now();                        // (the LEDs' breathing, linked)
+    let mut emu_used = false;
+    let mut remote_keys = (0u32, 0u32);                  // (the FM-1's keys as last played here)                            // (the emulator played this time: "Attention" before replacing it)
+    let mut ask: Option<(mpsc::Receiver<Option<String>>, Vec<(u32, Vec<u8>)>)> = None;   // (the "Attention" window's answer)
+    let mut scene = vec![0u32; W * H];
+    screen::dock_icon(view_screen);
+    // (Guru-600 1.6.0) the real FM-1, linked: its panel played here, this panel played on it (link.rs)
+    let remote = Arc::new(link::Remote::default());
+    let (ltx, lrx) = mpsc::channel::<link::ToFm1>();
+    let lquit = Arc::new(AtomicBool::new(false));
+    let (stx, srx) = mpsc::channel::<Vec<(u32, Vec<u8>)>>();
+    let lth = link::start(remote.clone(), lrx, lquit.clone(), stx);
+    let sound_file = screen::mode_file().map(|f| f.with_file_name("sound"));
+    let mut sound_fm1 = sound_file.as_ref().and_then(|f| std::fs::read_to_string(f).ok()).map(|s| s.trim() != "computer").unwrap_or(true);
+    let mut sent_keys = (0u32, 0u32);
+    let mut remote_pot = u32::MAX;
     if let Some(title) = o.window_menu.as_ref() {
         win.add_menu(&minifb::Menu::new(title).unwrap());
     }
     if let Some((title, item, _)) = o.help.as_ref() {     // Guru-600: the user guide, the last menu (as on the Mac)
         let mut menu = minifb::Menu::new(title).unwrap();
         menu.add_item(item, 1).build();
+        #[cfg(target_os = "macos")]
+        if desk { menu.add_item(screen::shortcuts().0, 3).build(); }   // (Marc, 5/12: the shortcuts and gestures)
+        #[cfg(windows)]
+        menu.add_item(screen::shortcuts_win().0, 3).build();
         #[cfg(windows)]
         menu.add_item(&win::about_title(), 2).build();   // (on the Mac, About is in the application's menu)
         win.add_menu(&menu);
@@ -1258,7 +1489,24 @@ fn main() {
     eprintln!("mouse: click/drag the keys, click buttons, drag or scroll the knobs (MASTER = volume)");
     eprintln!("keys: A W S E D F T G Y H U J K O L P ; ' = C4..F5, arrows OCT- OCT+, Space PLAY, R REC, 1..0 buttons FX..SEQ, [ ] SELECT, - = PRESETS, , . ALGORITHM; Esc quits");
 
-    while win.is_open() && !win.is_key_down(Key::Escape) {
+    // (Esc: in the application, out of full screen only (Marc, 5/12), never quitting it: cmd Q does; a test run, it quits)
+    while win.is_open() && !(win.is_key_down(Key::Escape) && !in_app) {
+        {
+            let esc = win.is_key_down(Key::Escape);
+            #[cfg(target_os = "macos")]
+            if esc && !esc_was && fullscreen {
+                fullscreen = unsafe { mfb_fullscreen(win.get_window_handle(), 0) } != 0;
+            }
+            #[cfg(windows)]
+            {
+                let f11 = win.is_key_pressed(Key::F11, KeyRepeat::No);
+                if (esc && !esc_was && fullscreen) || (f11 && in_app) {
+                    fullscreen = win::fullscreen(win.get_window_handle(), !fullscreen);
+                    if fullscreen { win.set_background_color(0, 0, 0); } else { around(&mut win, &base); }
+                }
+            }
+            esc_was = esc;
+        }
         match win.is_menu_pressed() {
             Some(1) => {
                 if let Some((_, _, file)) = o.help.as_ref() {
@@ -1270,6 +1518,13 @@ fn main() {
             }
             #[cfg(windows)]
             Some(2) => win::about(),
+            #[cfg(target_os = "macos")]
+            Some(3) => {
+                let (_, t, x) = screen::shortcuts();
+                let q = |s: &str| s.replace('\\', "\\\\").replace('"', "\\\"");
+                let _ = std::process::Command::new("osascript").arg("-e")
+                    .arg(format!("display dialog \"{}\" with title \"{}\" buttons {{\"OK\"}} default button 1", q(x), q(t))).spawn();
+            }
             Some(id @ (201 | 202)) => {                  // Guru-600: Backup > Export / Import (the file chosen here)
                 if let Some(path) = choose_file(id == 201) {
                     let _ = btx.send(if id == 201 { Bk::Export(path) } else { Bk::Import(path) });
@@ -1283,6 +1538,22 @@ fn main() {
                     let _ = std::fs::write(f, (id - 301).to_string());
                 }
             }
+            Some(id @ (601 | 602)) => {                  // Guru-600 1.6.0: Audio > the sound from the computer, or the FM-1
+                sound_fm1 = id == 602;
+                if let Some(f) = sound_file.as_ref() {
+                    let _ = std::fs::write(f, if sound_fm1 { "fm1" } else { "computer" });
+                }
+            }
+            Some(id @ (701 | 702)) => mode_req = Some(id == 702),   // Guru-600 1.6.0: Mode > the emulator, or the FM-1's screen
+            #[cfg(target_os = "macos")]
+            Some(703) => fullscreen = unsafe { mfb_fullscreen(win.get_window_handle(), !fullscreen as i32) } != 0,
+            #[cfg(windows)]
+            Some(703) => {
+                fullscreen = win::fullscreen(win.get_window_handle(), !fullscreen);
+                if fullscreen { win.set_background_color(0, 0, 0); } else { around(&mut win, &base); }
+            }
+            #[cfg(windows)]
+            Some(3) => { let (_, t, x) = screen::shortcuts_win(); win::message(t, x); }
             Some(401) => {                               // Guru-600: Power > On / Off
                 power.store(!power.load(Ordering::Relaxed), Ordering::Relaxed);
             }
@@ -1298,12 +1569,156 @@ fn main() {
             enc_clicks[i] += clicks;
             turning[i] = 10;
             let _ = tx.send(Action::Enc { enc: ENCS[i].1, clicks });
+            let _ = ltx.send(link::ToFm1::Enc { enc: ENCS[i].1, clicks });   // (and on the linked FM-1)
         };
+        while let Ok(objs) = srx.try_recv() {               // the linked FM-1's memory: this emulator becomes it
+            got_objs = true;
+            if power.load(Ordering::Relaxed) && boot_wait.is_none() && ask.is_none() && emu_used {
+                // (Marc, 5/12) the emulator runs: "Attention" first, in its own thread (the window keeps drawing)
+                let (atx, arx) = mpsc::channel();
+                std::thread::spawn(move || { let _ = atx.send(ask_replace()); });
+                ask = Some((arx, objs));
+            } else {
+                let _ = btx.send(Bk::Objs(objs));
+                remote.imported.store(true, Ordering::Relaxed);
+            }
+        }
+        if let Some(r) = ask.as_ref().and_then(|a| a.0.try_recv().ok()) {
+            let (_, objs) = ask.take().unwrap();
+            let _ = btx.send(match r { Some(path) => Bk::SaveThen(path, objs), None => Bk::Objs(objs) });
+            remote.imported.store(true, Ordering::Relaxed);
+        }
+        // (Marc, 5/12, later: « la synchronisation en arrière-plan dès la connexion ») the emulator becomes the linked
+        // FM-1 as soon as it is found, Screen too: a quick restart of the FM-1 once, then every switch is the zoom alone
+        remote.emu_booting.store(boot_wait.is_some() || boot_at.map(|t| t.elapsed() < Duration::from_millis(7200)).unwrap_or(false), Ordering::Relaxed);
+        remote.allow.store(true, Ordering::Relaxed);
+        // a mode chosen: the machine switched on, its start as on the FM-1 (linked: once the FM-1's memory is here,
+        // so that it starts but once, on that memory; 25 s at most)
+        if boot_wait.is_none() && boot_at.is_none() && !power.load(Ordering::Relaxed) && intro_on.as_ref().map(|i| i.chosen()).unwrap_or(false) {
+            boot_wait = Some(Instant::now());
+        }
+        if let Some(w) = boot_wait {
+            let fm1 = remote.syncing.load(Ordering::Relaxed) || (remote.present.load(Ordering::Relaxed) && remote.allow.load(Ordering::Relaxed));
+            if !fm1 || got_objs || w.elapsed() > Duration::from_secs(25) {   // (its restart, then its memory read: some seconds)
+                boot_wait = None;
+                boot_at = Some(Instant::now());
+                power.store(true, Ordering::Relaxed);
+            }
+        }
+        {
+            let linked = remote.linked.load(Ordering::Relaxed);
+            EMU_MUTE.store(view_screen || intro_on.is_some() || (linked && sound_fm1), Ordering::Relaxed);   // (Screen: the FM-1's own sound)
+            remote.mute_fm1.store(!sound_fm1 && !view_screen, Ordering::Relaxed);
+        }
+        let rlinked = remote.linked.load(Ordering::Relaxed);   // (before: what the FM-1 did waits, played once linked)
+        for (e, c) in if rlinked { std::mem::take(&mut *remote.enc.lock().unwrap()) } else { Vec::new() } {   // the FM-1's detents, played here only
+            if let Some(i) = ENCS.iter().position(|x| x.1 == e) {
+                enc_clicks[i] += c;
+                turning[i] = 10;
+                let _ = tx.send(Action::Enc { enc: e, clicks: c });
+            }
+        }
+        {
+            let v = if rlinked { remote.pot.load(Ordering::Relaxed) } else { u32::MAX };   // the FM-1's MASTER pot
+            if v != u32::MAX && v != remote_pot {
+                remote_pot = v;
+                pot = v.min(1023) as u16;
+                turning[7] = 10;
+                let _ = tx.send(Action::Adc { ch: 4, value: pot });
+            }
+        }
 
         // ---- mouse
         let pos = win.get_mouse_pos(MouseMode::Clamp);
-        let pressed = win.get_mouse_down(MouseButton::Left);
-        if let Some((mx, my)) = pos {
+        // (Marc, 5/12) a double-click on the screen, the emulator's or Screen's: the other mode
+        {
+            let down_now = win.get_mouse_down(MouseButton::Left);
+            if down_now && !dclick_was && intro_on.is_none() && (cam_t == 0.0 || cam_t >= 1.0) {
+                let k = W as f32 / win.get_size().0.max(1) as f32;
+                let on = win.get_mouse_pos(MouseMode::Pass).map(|(mx, my)| {
+                    let (x, y) = (mx * k, my * k);
+                    let (rx, ry, rw, rh) = if cam_t >= 1.0 { let r = screen_layout().0; (r.0, r.1, r.2, r.3) } else { let g = panel::screen_glass(); (g.0, g.1, g.2, g.3) };
+                    x >= rx && x < rx + rw && y >= ry && y < ry + rh
+                }).unwrap_or(false);
+                if on && dclick_at.map(|t| t.elapsed() < Duration::from_millis(450)).unwrap_or(false) {
+                    mode_req = Some(!view_screen);
+                    dclick_at = None;
+                } else {
+                    dclick_at = if on { Some(Instant::now()) } else { None };
+                }
+            }
+            dclick_was = down_now;
+        }
+        if let Some(to) = mode_req.take() {
+            if to != view_screen {
+                view_screen = to;
+                cam_at = Instant::now();                 // (the zoom from now: the menu's time not counted)
+                if to && mirror.is_none() { mirror = Some(screen::Mirror::start()); }
+                screen::dock_icon(to);
+                if let Some(f) = screen::mode_file() { let _ = std::fs::write(f, if to { "screen" } else { "emulator" }); }
+            }
+        }
+        if desk {                                        // (the machine dragged by its body, or by its screen alone)
+            let down_now = win.get_mouse_down(MouseButton::Left);
+            let mp = win.get_mouse_pos(MouseMode::Pass);
+            let (gw, gh) = win.get_size();
+            let gk = W as f32 / gw.max(1) as f32;            // (window points to panel pixels)
+            // the tab comes out as the pointer comes near the corner (within 90 points), goes back under when it leaves;
+            // under the machine's corner, or, the FM-1's screen alone shown, under that screen's
+            let tab_rect: panel::Rect = if cam_t >= 1.0 { screen_layout().0 } else { panel::body_rect() };
+            if let Some((mx, my)) = mp {
+                let (cx, cy) = panel::tab_corner(tab_rect);
+                let near = ((mx * gk - cx).powi(2) + (my * gk - cy).powi(2)).sqrt() < 90.0 * PANEL_SCALE as f32 || resizing.is_some();
+                let step = 0.05 / 0.22;
+                tab_out = if near { (tab_out + step).min(1.0) } else { (tab_out - step).max(0.0) };
+            }
+            let intro_shows = intro_on.is_some();
+            let grip = |mx: f32, my: f32| (cam_t == 0.0 || cam_t >= 1.0) && !intro_shows && !fullscreen && panel::in_tab(mx * gk, my * gk, tab_out, tab_rect);
+            if down_now && !drag_was {
+                let (ww, wh) = (gw, gh);
+                if let Some((mx, my)) = mp.filter(|&(mx, my)| grip(mx, my)) {
+                    let (x, y) = win.get_position();
+                    resizing = Some(((x as f32 + mx, y as f32 + my), (ww as f64, wh as f64)));
+                }
+            }
+            if !down_now {
+                resizing = None;
+            }
+            #[cfg(target_os = "macos")]
+            if let (Some(((ax, ay), (w0, h0))), Some((mx, my))) = (resizing, mp) {
+                let (x, y) = win.get_position();
+                let (dx, dy) = ((x as f32 + mx - ax) as f64, (y as f32 + my - ay) as f64);
+                let k = ((w0 + dx) / w0).max((h0 + dy) / h0);
+                let k = (k * w0 / base_size.0).clamp(0.35, 2.0) * base_size.0 / w0;
+                let (nw, nh) = ((w0 * k).round(), (h0 * k).round());
+                if (nw - win.get_size().0 as f64).abs() >= 1.0 {
+                    let (ax, ay) = (tab_rect.0 / W as f32, tab_rect.1 / H as f32);   // (its top left corner kept)
+                    unsafe { mfb_resize_anchor(win.get_window_handle(), nw, nh, ax as f64, ay as f64) };
+                }
+            }
+            if down_now && !drag_was && resizing.is_none() {
+                let on_ctl = (intro_on.is_some() && mp.map(|(mx, my)| intro::Intro::on_button(mx * W as f32 / gw.max(1) as f32, my * W as f32 / gw.max(1) as f32)).unwrap_or(false))
+                    || cam_t == 0.0 && intro_on.is_none() && pos.map(|(mx, my)| {
+                    let (ww, wh) = win.get_size();
+                    let k = (ww.max(1) as f32 / W as f32).min(wh.max(1) as f32 / H as f32);
+                    let (ox, oy) = ((ww as f32 - W as f32 * k) / 2.0, (wh as f32 - H as f32 * k) / 2.0);
+                    panel::hit(((mx - ox) / k).clamp(0.0, W as f32 - 1.0), ((my - oy) / k).clamp(0.0, H as f32 - 1.0)).is_some()
+                }).unwrap_or(false);
+                if !on_ctl && !fullscreen { drag = mp; }   // (full screen: the machine stays in the middle)
+            }
+            if !down_now { drag = None; }
+            drag_was = down_now;
+            if let (Some((gx, gy)), Some((mx, my))) = (drag, mp) {
+                let (dx, dy) = (mx - gx, my - gy);
+                if dx.abs() >= 1.0 || dy.abs() >= 1.0 {
+                    let (x, y) = win.get_position();
+                    win.set_position(x + dx as isize, y + dy as isize);
+                }
+            }
+        }
+        let pressed = win.get_mouse_down(MouseButton::Left) && cam_t == 0.0 && drag.is_none() && intro_on.is_none();   // (the panel only when it is all there)
+        if pressed || (cam_t == 0.0 && intro_on.is_none() && !win.get_keys().is_empty()) { emu_used = true; }   // (played: something to keep)
+        if let Some((mx, my)) = pos.filter(|_| cam_t == 0.0) {
             // (the window shows the panel at its own proportions, as large as it fits, centred: back to panel
             // coordinates; drags in window points, as the knobs turned before the window could be resized)
             let (ww, wh) = win.get_size();
@@ -1383,6 +1798,25 @@ fn main() {
         if let Some(Ctl::Key(id) | Ctl::Btn(id)) = grab {
             want[id as usize] = true;
         }
+        {   // (Guru-600 1.6.0) ours to the linked FM-1, then its keys held, here as well
+            let (mut b, mut n) = (0u32, 0u32);
+            for id in 0..41 {
+                if want[id] { if id < 14 { b |= 1 << id } else { n |= 1 << (id - 14) } }
+            }
+            if (b, n) != sent_keys {
+                sent_keys = (b, n);
+                let _ = ltx.send(link::ToFm1::Keys { btn: b, notes: n });
+            }
+            if remote.linked.load(Ordering::Relaxed) {
+                if let Some(k) = remote.keys.lock().unwrap().pop_front() { remote_keys = k; }   // (one change a frame)
+            }
+            let (rb, rn) = remote_keys;
+            for id in 0..41 {
+                if (id < 14 && (rb >> id) & 1 != 0) || (id >= 14 && (rn >> (id - 14)) & 1 != 0) {
+                    want[id] = true;
+                }
+            }
+        }
         for id in 0..41 {
             if want[id] != down[id] {
                 down[id] = want[id];
@@ -1408,27 +1842,245 @@ fn main() {
         {
             let l = leds.lock().unwrap();
             for i in 0..41 {
-                shown_leds[i] = l[i].max(shown_leds[i] * 0.8);
+                shown_leds[i] = l[i];   // (averaged in the emulation thread: steady, no flicker)
+            }
+            if remote.linked.load(Ordering::Relaxed) {
+                if let Some(m) = mirror.as_ref().and_then(|m| m.leds(started.elapsed().as_secs_f32())) { shown_leds = m; }
             }
         }
         // (Guru-600, 15/11: the FM-1's screen copied in an instant and the lock let go before the panel is drawn: the
         // emulation thread takes the same lock to hand over each frame, and while the whole panel was drawn holding it
         // the emulation waited; on Windows, where the drawing is slower, it ran at 0.37x real time on an i7-8700K)
         lcd_copy.copy_from_slice(&lcd.lock().unwrap());
+        // the camera, toward its view (0.9 s, eased); the FM-1's own screen on the panel while it goes there
         {
-            let st = panel::State { lcd: &lcd_copy, enc_clicks: &enc_clicks, pot, down: &down, leds: &shown_leds, turning: &turning };
-            panel::draw(&mut buf, &base, &st);
+            // (a frame's time, at most 1/20 s: while a menu is open the Mac holds the loop, and the zoom jumped to its end)
+            let dt = cam_at.elapsed().as_secs_f32().min(0.05);
+            cam_at = Instant::now();
+            let goal = if view_screen { 1.0 } else { 0.0 };
+            // (still once there: "else" took 1/20 off a camera at its goal 1, and it went back and forth each frame)
+            cam_t = if goal > cam_t { (cam_t + dt / 0.9).min(1.0) } else if goal < cam_t { (cam_t - dt / 0.9).max(0.0) } else { cam_t };
+            // (back on the panel: the FM-1 no longer sends its screen; linked, it does: the emulator shows it, below)
+            let linked = remote.linked.load(Ordering::Relaxed);
+            if cam_t == 0.0 && !view_screen && intro_on.is_none() && !linked { mirror = None; }
+            if linked && mirror.is_none() { mirror = Some(screen::Mirror::start()); }
+        }
+        let (mlit, mframes) = match mirror.as_ref() { Some(m) => m.picture(&mut mfb), None => (true, 0) };
+        // (Marc, 5/12: Screen shows the FM-1's own screen at once, without the emulator's start)
+        let scr: &[u16] = &mfb;
+        // (Marc, 5/12: « le menu ne correspond plus » ) linked, the emulator's screen and LEDs are the FM-1's own, as
+        // received: the two always show the very same thing, whatever was lost on the way
+        let rlinked_view = remote.linked.load(Ordering::Relaxed);
+        let shown: &[u16] = if (cam_t > 0.0 || rlinked_view) && mframes > 0 { scr } else { &lcd_copy };
+        if let Some(it) = intro_on.as_mut() {           // the opening, until a mode is chosen
+            let mpx = win.get_mouse_pos(MouseMode::Pass).map(|(mx, my)| { let k = W as f32 / win.get_size().0.max(1) as f32; (mx * k, my * k) });
+            let down_now = win.get_mouse_down(MouseButton::Left);
+            let click = down_now && !intro_was;
+            intro_was = down_now;
+            let enter = win.is_key_pressed(Key::Enter, KeyRepeat::No);
+            let st = panel::State { lcd: shown, enc_clicks: &enc_clicks, pot, down: &down, leds: &shown_leds, turning: &turning };
+            let panel_fn = |o: &mut [u32]| { panel::draw(o, &base, &st); if desk { panel::desk(o, &dcov, &dalpha); } };
+            let screen_fn = |o: &mut [u32], _: f32| camera(o, &[], 1.0, scr, mlit, mframes, desk);
+            match it.frame(&mut buf, mpx, click, enter, desk, &panel_fn, &screen_fn) {
+                intro::Step::Running => {}
+                intro::Step::Emulator => {
+                    intro_on = None;
+                    view_screen = false;
+                    cam_t = 0.0;
+                    screen::dock_icon(false);
+                    if let Some(f) = screen::mode_file() { let _ = std::fs::write(f, "emulator"); }
+                }
+                intro::Step::Screen => {                 // (the machine laid down, now the camera dives onto its screen)
+                    intro_on = None;
+                    view_screen = true;
+                    cam_t = 0.0;
+                    cam_at = Instant::now();
+                    screen::dock_icon(true);
+                    if let Some(f) = screen::mode_file() { let _ = std::fs::write(f, "screen"); }
+                }
+            }
+        } else {
+            {
+                let st = panel::State { lcd: shown, enc_clicks: &enc_clicks, pot, down: &down, leds: &shown_leds, turning: &turning };
+                let target = if cam_t > 0.0 { &mut scene } else { &mut buf };
+                panel::draw(target, &base, &st);
+                if desk { panel::desk(target, &dcov, &dalpha); }
+            }
+            if cam_t > 0.0 {
+                camera(&mut buf, &scene, cam_t, scr, mlit, mframes, desk);
+            }
+        }
+        // (Marc, 5/12) while the emulator becomes the FM-1: said on its screen
+        if cam_t == 0.0 && intro_on.is_none() && remote.syncing.load(Ordering::Relaxed) {
+            let (lx, ly, n) = (panel::LCD_X, panel::LCD_Y, panel::LCD_N);
+            for y in ly..ly + n {
+                for p in &mut buf[y * W + lx..y * W + lx + n] {
+                    let c = *p;
+                    let d = |sh: u32| (((c >> sh) & 255) * 30 / 100) << sh;
+                    *p = (c & 0xFF00_0000) | d(16) | d(8) | d(0);
+                }
+            }
+            let (cx, cy) = ((lx + n / 2) as f32, (ly + n / 2) as f32);
+            let s = panel::S as f32;
+            panel::text(&mut buf, cx, cy - 22.0 * s, "SYNCING", 3 * panel::S, 0xD65440);
+            panel::text(&mut buf, cx, cy + 10.0 * s, "WITH THE FM-1", 2 * panel::S, 0xEEE8D8);
+        }
+        if desk && (cam_t == 0.0 || cam_t >= 1.0) && intro_on.is_none() && !fullscreen {   // the grip: a tab under the bottom right corner
+            let r: panel::Rect = if cam_t >= 1.0 { screen_layout().0 } else { panel::body_rect() };
+            panel::tab_under(&mut buf, tab_out, r);
+        }
+        #[cfg(target_os = "macos")]
+        if desk {                                        // over a see-through pixel: the clicks to what is under
+            let (ww, _) = win.get_size();
+            let k = W as f32 / ww.max(1) as f32;
+            let over = win.get_mouse_pos(MouseMode::Pass).map(|(mx, my)| {
+                let (x, y) = ((mx * k) as isize, (my * k) as isize);
+                x >= 0 && y >= 0 && (x as usize) < W && (y as usize) < H && buf[y as usize * W + x as usize] >> 24 > 24
+            }).unwrap_or(false);
+            let want = !over && drag.is_none() && resizing.is_none() && !win.get_mouse_down(MouseButton::Left);
+            if want != through {
+                through = want;
+                unsafe { mfb_set_ignore_mouse(win.get_window_handle(), want as i32) };
+            }
         }
         if win.update_with_buffer(&buf, W, H).is_err() {
             break;
         }
+        #[cfg(windows)]
+        if fit_pending {
+            fit_pending = false;
+            win::fit_window(win.get_window_handle(), 0.8);
+        }
         if last_title.elapsed() >= Duration::from_millis(500) {
-            win.set_title(&format!("{} — {}", title_head(&o.name), status.lock().unwrap()));
+            let st = if remote.syncing.load(Ordering::Relaxed) { screen::sync_word().to_string() }
+                     else if remote.linked.load(Ordering::Relaxed) { format!("{} · {}", screen::linked_word(), status.lock().unwrap()) }
+                     else { status.lock().unwrap().clone() };
+            let head = if view_screen { "Guru-600 Screen".to_string() } else { title_head(&o.name) };
+            win.set_title(&format!("{} — {}", head, st));
             last_title = Instant::now();
         }
     }
     quit.store(true, Ordering::Relaxed);
+    lquit.store(true, Ordering::Relaxed);
+    let _ = lth.join();
     let _ = emu.join();
+    drop(mirror);
+}
+
+/// (Marc, 5/12: « exactement la même forme que sur l'émulateur, mais en version screen ») the FM-1's screen alone: the
+/// panel's screen glass, as large as the window's height allows (room left for its shadow), its LCD a whole multiple of
+/// 240 pixels (sharp): the zoom (panel pixels to window pixels)
+pub fn screen_zoom() -> f32 {
+    let (_, _, _, gh, _) = panel::screen_glass();
+    let z = (H as f32 - 2.0 * 30.0 * panel::S as f32) / gh;
+    let n = ((panel::LCD_N as f32 * z) / 240.0).floor().max(1.0) * 240.0;
+    n / panel::LCD_N as f32
+}
+/// the glass in the window (x, y, w, h, radius) and its LCD (x, y, side), centred
+pub fn screen_layout() -> (panel::Rect, (f32, f32, f32)) {
+    let z = screen_zoom();
+    let (gx, gy, gw, gh, gr) = panel::screen_glass();
+    let (w, h) = (gw * z, gh * z);
+    let (x, y) = (((W as f32 - w) / 2.0).round(), ((H as f32 - h) / 2.0).round());
+    ((x, y, w, h, gr * z), ((x + (panel::LCD_X as f32 - gx) * z).round(), (y + (panel::LCD_Y as f32 - gy) * z).round(), (panel::LCD_N as f32 * z).round()))
+}
+
+/// (Guru-600 1.6.0) the camera's window on the panel at e (0..1, eased): its top left corner and its scale (panel pixels
+/// per window pixel); a point p of the panel shows at (p - corner) / scale. At 1: the LCD as large as the screen alone
+/// (as screen::draw_screen draws it) in the middle of the window
+pub fn cam_rect(e: f32) -> (f32, f32, f32, f32) {
+    let z = screen_zoom();
+    let (gx, gy, gw, gh, _) = panel::screen_glass();
+    let (eh, ew) = (H as f32 / z, W as f32 / z);
+    let (ecx, ecy) = (gx + gw / 2.0, gy + gh / 2.0);
+    let h = H as f32 * (eh / H as f32).powf(e);           // (a zoom: the size by its logarithm, steady to the eye)
+    let w = W as f32 * (ew / W as f32).powf(e);
+    let k = if (H as f32 - eh).abs() > 1e-3 { (H as f32 - h) / (H as f32 - eh) } else { e };
+    let cx = W as f32 / 2.0 + (ecx - W as f32 / 2.0) * k;
+    let cy = H as f32 / 2.0 + (ecy - H as f32 / 2.0) * k;
+    (cx - w / 2.0, cy - h / 2.0, w / W as f32, h / H as f32)
+}
+
+/// (Guru-600 1.6.0) the camera between the panel (t 0) and the FM-1's screen alone (t 1): the panel scene zoomed toward
+/// its LCD (the window's whole height at the end, as large as the screen alone is drawn), what is around it fading
+/// out; at the end, the FM-1's screen itself, sharp
+fn camera(out: &mut [u32], scene: &[u32], t: f32, fb: &[u16], lit: bool, frames: u64, desk: bool) {
+    let e = t * t * (3.0 - 2.0 * t);
+    let (gx, gy, gw, gh, gr) = panel::screen_glass();
+    let in_glass = |x: f32, y: f32, rr: f32| {
+        let (qx, qy) = ((x - (gx + gw / 2.0)).abs() - (gw / 2.0 - rr), (y - (gy + gh / 2.0)).abs() - (gh / 2.0 - rr));
+        (qx.max(0.0).powi(2) + qy.max(0.0).powi(2)).sqrt() + qx.max(qy).min(0.0) - rr
+    };
+    if t >= 1.0 {
+        // the glass as the panel draws it (its rim, its face), its LCD the FM-1's own picture, its shadow on the desk
+        let ((x, y, w, h, r), (lx, ly, n)) = screen_layout();
+        let z = screen_zoom();
+        let s = panel::S as f32;
+        let (soff, soft) = (8.0 * s, 20.0 * s);
+        let sdf = |px: f32, py: f32, ox: f32, oy: f32, ww: f32, hh: f32, rr: f32| {
+            let (qx, qy) = ((px - (ox + ww / 2.0)).abs() - (ww / 2.0 - rr), (py - (oy + hh / 2.0)).abs() - (hh / 2.0 - rr));
+            (qx.max(0.0).powi(2) + qy.max(0.0).powi(2)).sqrt() + qx.max(qy).min(0.0) - rr
+        };
+        let mix = |a: u32, b: u32, f: f32| {
+            let c = |sh: u32| ((((a >> sh) & 255) as f32) * (1.0 - f) + (((b >> sh) & 255) as f32) * f) as u32;
+            c(16) << 16 | c(8) << 8 | c(0)
+        };
+        let ins = 2.0 * s * z;
+        for py in 0..H {
+            for px in 0..W {
+                let (fx, fy) = (px as f32 + 0.5, py as f32 + 0.5);
+                let c = (0.5 - sdf(fx, fy, x, y, w, h, r)).clamp(0.0, 1.0);
+                let rgb = if c > 0.0 {
+                    let v = (fy - y) / h;
+                    let face = (0.5 - sdf(fx, fy, x + ins, y + ins, w - 2.0 * ins, h - 2.0 * ins, (r - ins).max(0.0))).clamp(0.0, 1.0);
+                    mix(mix(0x2a2a2c, 0x1a1a1b, v), mix(0x0f0f10, 0x0b0b0c, v), face)
+                } else { 0 };
+                let a = if desk {
+                    let k = ((soft * 0.5 - sdf(fx, fy, x, y + soff, w, h, r)) / soft).clamp(0.0, 1.0);
+                    c + (1.0 - c) * 0.55 * k * k * (3.0 - 2.0 * k)
+                } else { 1.0 };
+                let ch = |sh: u32| ((((rgb >> sh) & 255) as f32) * c) as u32;
+                out[py * W + px] = ((a * 255.0) as u32) << 24 | ch(16) << 16 | ch(8) << 8 | ch(0);
+            }
+        }
+        // the LCD: the FM-1's screen, whole pixels; nothing yet: what to do
+        let (lx, ly, n) = (lx as usize, ly as usize, n as usize);
+        if frames > 0 {
+            for yy in 0..n {
+                let sy = yy * 240 / n;
+                for xx in 0..n {
+                    let p = if lit { fb[sy * 240 + xx * 240 / n] as u32 } else { 0 };
+                    let rgb = ((p >> 11) * 255 / 31) << 16 | (((p >> 5) & 63) * 255 / 63) << 8 | (p & 31) * 255 / 31;
+                    if ly + yy < H && lx + xx < W { out[(ly + yy) * W + lx + xx] = 0xFF00_0000 | rgb; }
+                }
+            }
+        } else {
+            let (cx, cy) = ((lx + n / 2) as f32, (ly + n / 2) as f32);
+            panel::text(out, cx, cy - 30.0 * s, "CONNECT THE FM-1", 3 * panel::S, 0xD65440);
+            panel::text(out, cx, cy + 6.0 * s, "USB, GURU-600 1.6", 2 * panel::S, 0xEEE8D8);
+            for p in out.iter_mut() { if *p & 0x00FF_FFFF != 0 && *p >> 24 == 0 { *p |= 0xFF00_0000; } }
+        }
+        let _ = gr;
+        return;
+    }
+    let (x0, y0, sx, sy) = cam_rect(e);
+    let keep = 1.0 - e;                                   // (around the glass: fading out)
+    let kk = (keep * 256.0) as u32;
+    for oy in 0..H {
+        let fy = y0 + oy as f32 * sy;
+        let row = &mut out[oy * W..(oy + 1) * W];
+        if fy < 0.0 || fy >= H as f32 { row.fill(0); continue; }
+        let iy = fy as usize;
+        let in_y = fy >= gy && fy < gy + gh;
+        for (ox, px) in row.iter_mut().enumerate() {
+            let fx = x0 + ox as f32 * sx;
+            if fx < 0.0 || fx >= W as f32 { *px = 0; continue; }
+            let c = scene[iy * W + fx as usize];
+            *px = if in_y && fx >= gx && fx < gx + gw && in_glass(fx, fy, gr) <= 0.0 { c | 0xFF00_0000 } else {
+                (((c >> 24) * kk >> 8) << 24) | (((c >> 16 & 255) * kk >> 8) << 16) | (((c >> 8 & 255) * kk >> 8) << 8) | ((c & 255) * kk >> 8)
+            };
+        }
+    }
 }
 
 /// The SMK-37's window: its panel (panel_smk.rs), the mouse on its keys (velocity: how far down
@@ -1594,5 +2246,35 @@ fn window_smk(o: &Opts, tx: &mpsc::Sender<Action>, lcd: &Mutex<Vec<u16>>, leds: 
             win.set_title(&format!("SMK-37 · {} — {}", o.name, status.lock().unwrap()));
             last_title = Instant::now();
         }
+    }
+}
+
+#[cfg(test)]
+mod shots {
+    use super::*;
+    /// (5/12, the guide's and the site's pictures) DESK_PANEL=panel.ppm (a bench's FM1_BENCH_PANEL, W x H): that panel
+    /// as the application lays it on the desk (DESK_OUT, RGBA raw), and its LCD alone as Screen shows it (SCREEN_OUT)
+    #[test]
+    fn desk_shots() {
+        let Ok(path) = std::env::var("DESK_PANEL") else { return };
+        let d = std::fs::read(&path).unwrap();
+        let start = d.len() - W * H * 3;
+        let mut buf: Vec<u32> = (0..W * H).map(|i| 0xFF00_0000 | (d[start + i * 3] as u32) << 16 | (d[start + i * 3 + 1] as u32) << 8 | d[start + i * 3 + 2] as u32).collect();
+        // the LCD (panel pixels, LCD_N square) back to its 240 x 240 RGB565
+        let mut fb = vec![0u16; 240 * 240];
+        for y in 0..240 {
+            for x in 0..240 {
+                let p = buf[(panel::LCD_Y + (y * panel::LCD_N + panel::LCD_N / 2) / 240) * W + panel::LCD_X + (x * panel::LCD_N + panel::LCD_N / 2) / 240];
+                fb[y * 240 + x] = (((p >> 19) & 31) << 11 | ((p >> 10) & 63) << 5 | ((p >> 3) & 31)) as u16;
+            }
+        }
+        let (dcov, dalpha) = panel::desk_masks();
+        panel::desk(&mut buf, &dcov, &dalpha);
+        let raw = |b: &[u32]| -> Vec<u8> { b.iter().flat_map(|&p| [(p >> 16) as u8, (p >> 8) as u8, p as u8, (p >> 24) as u8]).collect() };
+        if let Ok(o) = std::env::var("DESK_OUT") { std::fs::write(o, raw(&buf)).unwrap(); }
+        let mut out = vec![0u32; W * H];
+        camera(&mut out, &[], 1.0, &fb, true, 1, true);
+        if let Ok(o) = std::env::var("SCREEN_OUT") { std::fs::write(o, raw(&out)).unwrap(); }
+        println!("size {W} {H}");
     }
 }

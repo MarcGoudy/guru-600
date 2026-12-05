@@ -22,6 +22,9 @@ void fm1_timer5_irq(void)
 {
     static uint32_t sub, owed;
     uint32_t t0 = fm1_ticks(), usb_due = sub % 5u == 0u;
+#if FELUCCA_OTA
+    uint32_t tx_due = 1u;                       /* 10 kHz, every tick: EP1 topped up (usb.c usb_tx_more) */
+#endif
     fm1_timer5_ack();
     felucca_dbg.timer_irqs++;
     fm1_input_tick();
@@ -48,11 +51,19 @@ void fm1_timer5_irq(void)
         if (usb_due)
             uac_service();
 #endif
+#if FELUCCA_OTA
+        if (tx_due || usb_due)
+            usb_tx_more();
+#endif
         t5_nested_ticks += fm1_ticks() - t0;
         return;
     }
     if (owed & 1u)
         usb_poll();
+#if FELUCCA_OTA
+    else if (tx_due)
+        usb_tx_more();
+#endif
 #if FELUCCA_UART
     if (owed & 2u)
         uart_midi_poll();
@@ -79,6 +90,9 @@ static void fm1_fault(const fm1_crash_t *c)
     char b[12];
     uint32_t t0;
     fm1_audio_stop();
+#ifdef GURU_MIRROR
+    mir_on = 0;                                       /* (the screen no longer mirrored: no USB wait in here) */
+#endif
     scr_wake_now();                                   /* (MENU > SCREEN OFF: the panel on first) */
     lcd_fill(0, 0, 240, 240, UI_CRASH_BG);            /* fixed, outside the palettes */
     draw_text_line(0, 8, 240, &AF_M, "FELUCCA CRASH", UI_CRASH_INK, UI_CRASH_BG, 1);
@@ -135,6 +149,7 @@ static void felucca_init(void)
  * reset), a hang (a WDT reset) or a failed boot (bootguard: the last one died within its first 30 s): straight to the
  * UI. The UBOOT paths never get here. */
 static uint32_t crash_seen __attribute__((section(".noinit")));   /* fm1_crash.count at the last boot */
+static uint8_t boot_quick;   /* (Guru-600 1.6.0) started again by the panel link (screen_mirror.c): no splash, no sweep */
 static uint8_t boot_clean;                    /* no crash, hang (WDT) or failed boot before this one (boot_leds):
                                                * the sweep runs and the autosave is restored (project.c autosave_boot) */
 static void boot_leds(void)
@@ -147,7 +162,8 @@ static void boot_leds(void)
     crash_seen = fm1_crash.count;
     boot_clean = !crashed && !bootguard.failed && !(fm1_boot.p3_rst & 4u);
     fm1_led_dim_level(settings_leds == LEDS_DIM_LO);
-    if (boot_clean && !(ui_prefs & PREF_ANIM_OFF))
+    fm1_led_glow_boost(settings_leds == LEDS_DIM ? 4u : settings_leds == LEDS_DIM_LO ? 1u : 0u);
+    if (boot_clean && !(ui_prefs & PREF_ANIM_OFF) && !boot_quick)
         fm1_led_anim_start(settings_leds == LEDS_DIM || settings_leds == LEDS_DIM_LO);
 }
 #if FELUCCA_P600
@@ -157,6 +173,10 @@ static uint32_t boot_fade_t0;    /* the controls' fade-in after the splash: its 
 static void fm1_main(void)
 {
     uint32_t ms;
+#ifdef LNK_QUICK
+    boot_quick = lnk_quick == LNK_QUICK;
+    lnk_quick = 0;
+#endif
 #if FELUCCA_CPU2
     uint8_t c1_told = 0;                                /* 2ND CORE MISREAD shown (and ON cleared) */
 #endif
@@ -259,7 +279,7 @@ static void fm1_main(void)
     lcd_fill(0, 0, 240, 240, SPL_BG);                   /* the animated splash from black (ui_draw.c splash_anim) */
     {
         uint32_t t0 = fm1_ms, next = 0;
-        while ((ms = fm1_ms - t0) < 6500u) {            /* the pot followed (MIDI IN plays under it) */
+        while ((ms = fm1_ms - t0) < (boot_quick ? 0u : 6500u)) {   /* the pot followed (MIDI IN plays under it) */
             if (ms >= next) {
                 splash_anim(ms);
                 next = ms + 30u;
@@ -267,7 +287,8 @@ static void fm1_main(void)
             fm1_delay_ms(5);
             master_poll();
         }
-        splash_anim(6500u);
+        if (!boot_quick)
+            splash_anim(6500u);
     }
 #else
     for (ms = 0; ms < 400u; ms += 10u) {      /* the splash; the pot followed (MIDI IN plays under it) */

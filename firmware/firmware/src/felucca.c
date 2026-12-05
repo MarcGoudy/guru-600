@@ -68,6 +68,9 @@
 
 /* ----------------------------------------------------- base, display --- */
 #include "libc.c"
+#if FELUCCA_OTA
+#define GURU_MIRROR 1                    /* Guru-600 1.6.0: the screen mirrored over USB (screen_mirror.c; lcd.c hooks) */
+#endif
 #include "lcd.c"
 #include "gfx.c"
 
@@ -115,6 +118,9 @@
 #include "ota.c"
 #include "ota_hw.c"
 #include "editor.c"              /* web editor SysEx (needs the OTA SysEx plumbing) */
+#ifdef GURU_MIRROR
+#include "screen_mirror.c"       /* Guru-600 1.6.0: the screen and the panel, over USB (the Guru-600 Screen app) */
+#endif
 #endif
 #if FELUCCA_CDC
 #include "console.c"

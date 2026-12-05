@@ -1129,6 +1129,13 @@ static void ed_service(void)
     if (ota_frame_get(&p, &n) && ann_frame(p, n, fm1_ms)) /* Guru-600 1.1: the screen reader's (ui_announce.c) */
         ota_frame_done();
     ann_tick(fm1_ms);
+#ifdef GURU_MIRROR
+    if (ota_frame_get(&p, &n) && n >= 5u && p[0] == 0x7Du && p[1] == 0x47u && p[2] == 0x36u && (p[3] == 48u || p[3] == 49u || p[3] == 50u)) {
+        mir_frame(p, n);                                   /* Guru-600 1.6.0: the Screen app's (screen_mirror.c; 48, 49: 1..18 are the editor's) */
+        ota_frame_done();
+    }
+    mir_tick();
+#endif
     ed_sync();                                             /* v2 pushes (while watched) */
 #if FELUCCA_P600
     ed_p6_beat();                                          /* (Guru-600: the beat) */

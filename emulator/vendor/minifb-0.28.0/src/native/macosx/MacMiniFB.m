@@ -555,7 +555,10 @@ static int generic_update(OSXWindow* win) {
     if (win->shared_data) {
         NSPoint p = [win mouseLocationOutsideOfEventStream];
         NSRect originalFrame = [win frame];
-        NSRect contentRect = [NSWindow contentRectForFrameRect: originalFrame styleMask: NSWindowStyleMaskTitled];
+        // Guru-600 (5/12/2026): the window's own style (a borderless window has no title bar: the mouse was 28 points off)
+        NSRect contentRect = [win contentRectForFrameRect: originalFrame];
+        win->shared_data->width = (int)contentRect.size.width;      // (Guru-600: also after a resize by the program)
+        win->shared_data->height = (int)contentRect.size.height;
         win->shared_data->mouse_x = p.x;
         win->shared_data->mouse_y = contentRect.size.height - p.y;
     }
@@ -948,4 +951,144 @@ void mfb_remove_menu_at(void* window, int index) {
     (void)window;
     NSMenu* main_menu = [NSApp mainMenu];
     [main_menu removeItemAtIndex:index];
+}
+
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Guru-600 Screen (5/12/2026): the Dock icon from RGBA pixels (w x h, straight alpha), drawn by the app (its frame in the
+// FM-1's THEME colour). Called from Rust (guru-screen.rs, extern "C"); the Finder keeps the bundle's own icon.
+
+void mfb_set_app_icon(const uint8_t* rgba, int w, int h)
+{
+    @autoreleasepool {
+        if (!rgba) {                                    // (NULL: the bundle's own icon again)
+            [NSApp setApplicationIconImage:nil];
+            return;
+        }
+        NSBitmapImageRep* rep = [[NSBitmapImageRep alloc] initWithBitmapDataPlanes:NULL pixelsWide:w pixelsHigh:h
+            bitsPerSample:8 samplesPerPixel:4 hasAlpha:YES isPlanar:NO colorSpaceName:NSDeviceRGBColorSpace
+            bitmapFormat:NSBitmapFormatAlphaNonpremultiplied bytesPerRow:w * 4 bitsPerPixel:32];
+        if (!rep)
+            return;
+        memcpy([rep bitmapData], rgba, (size_t)w * h * 4);
+        NSImage* img = [[NSImage alloc] initWithSize:NSMakeSize(w, h)];
+        [img addRepresentation:rep];
+        [NSApp setApplicationIconImage:img];
+        [img release];
+        [rep release];
+    }
+}
+
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Guru-600 (5/12/2026, Marc: the machine « posée directement sur le bureau, avec une ombre portée »): a borderless window
+// made see-through: what the app draws with alpha 0 (the buffer's top byte, premultiplied colours) shows the desktop;
+// no system shadow (the app draws its own). Clicks on fully transparent pixels go to what is under.
+
+void mfb_set_transparent(void* w)
+{
+    OSXWindow* window = (OSXWindow*)w;
+    [window setOpaque:NO];
+    [window setBackgroundColor:[NSColor clearColor]];
+    [window setHasShadow:NO];
+    for (NSView* v in window.contentView.subviews) {
+        if ([v isKindOfClass:[MTKView class]]) {
+            MTKView* m = (MTKView*)v;
+            m.layer.opaque = NO;
+            m.clearColor = MTLClearColorMake(0, 0, 0, 0);
+        }
+    }
+    window->draw_parameters->transparent = 1;
+}
+
+// Guru-600 (5/12/2026, Marc: a grip in the bottom left corner): the window's content resized to width x height points,
+// its top right corner kept where it is
+void mfb_resize_topright(void* w, double width, double height)
+{
+    OSXWindow* window = (OSXWindow*)w;
+    NSRect f = [window frame];
+    NSRect c = [window contentRectForFrameRect:f];
+    double top = c.origin.y + c.size.height, right = c.origin.x + c.size.width;
+    NSRect nc = NSMakeRect(right - width, top - height, width, height);
+    [window setFrame:[window frameRectForContentRect:nc] display:YES animate:NO];
+}
+
+// Guru-600 (5/12/2026, Marc: the grip in the bottom right corner): the window's content resized, its top left corner kept
+void mfb_resize_topleft(void* w, double width, double height)
+{
+    OSXWindow* window = (OSXWindow*)w;
+    // (the frame itself: a borderless window's content is its frame, and OSXWindow's contentRectForFrameRect puts
+    // the origin at 0, 0: the machine jumped to the screen's corner)
+    NSRect c = [window frame];
+    double top = c.origin.y + c.size.height;
+    [window setFrame:NSMakeRect(c.origin.x, top - height, width, height) display:YES animate:NO];
+}
+
+// Guru-600 (5/12/2026): the window resized to width x height points, the point at (fx, fy) of it (fractions of its size,
+// from its top left corner) kept where it is on the screen: the machine's corner, or the screen's alone
+void mfb_resize_anchor(void* w, double width, double height, double fx, double fy)
+{
+    OSXWindow* window = (OSXWindow*)w;
+    NSRect c = [window frame];
+    double ax = c.origin.x + fx * c.size.width, ay = c.origin.y + (1.0 - fy) * c.size.height;   // (Cocoa: y up)
+    [window setFrame:NSMakeRect(ax - fx * width, ay - (1.0 - fy) * height, width, height) display:YES animate:NO];
+}
+
+// Guru-600 (5/12/2026, Marc: the application behind could not be clicked): the window lets the clicks through (to what
+// is under it) while the pointer is over its see-through part; the app decides each frame (main.rs)
+void mfb_set_ignore_mouse(void* w, int ignore)
+{
+    OSXWindow* window = (OSXWindow*)w;
+    [window setIgnoresMouseEvents:ignore ? YES : NO];
+}
+
+// Guru-600 (5/12/2026, Marc: « la taille la plus grande dans l'écran, sans être en plein écran »): the window as large
+// as the screen's visible part (without the menu bar and the Dock) allows, its proportions kept, centred there
+// (Marc, 5/12, later: « un peu moins gros »): part, of that largest size
+void mfb_fit_screen(void* w, double part)
+{
+    OSXWindow* window = (OSXWindow*)w;
+    NSScreen* s = [window screen] ? [window screen] : [NSScreen mainScreen];
+    NSRect v = [s visibleFrame], c = [window frame];
+    double k = MIN(v.size.width / c.size.width, v.size.height / c.size.height) * part;
+    double nw = floor(c.size.width * k), nh = floor(c.size.height * k);
+    [window setFrame:NSMakeRect(floor(v.origin.x + (v.size.width - nw) / 2), floor(v.origin.y + (v.size.height - nh) / 2), nw, nh)
+             display:YES animate:NO];
+}
+
+// Guru-600 (5/12/2026, Marc: « une option plein écran… le fond devient noir… »): on, a black window over the whole
+// screen behind this one, the menu bar and the Dock hidden (they come back at the pointer), this window as large as the
+// screen allows, centred; off, all as it was. Returns the state
+static NSWindow* g_backdrop = nil;
+static NSRect g_before;
+static NSInteger g_level;
+int mfb_fullscreen(void* w, int on)
+{
+    OSXWindow* window = (OSXWindow*)w;
+    NSScreen* s = [window screen] ? [window screen] : [NSScreen mainScreen];
+    if (on && g_backdrop == nil) {
+        g_before = [window frame];
+        g_level = [window level];
+        [NSApp setPresentationOptions:NSApplicationPresentationAutoHideDock | NSApplicationPresentationAutoHideMenuBar];
+        NSRect f = [s frame];
+        g_backdrop = [[NSWindow alloc] initWithContentRect:f styleMask:NSWindowStyleMaskBorderless backing:NSBackingStoreBuffered defer:NO];
+        [g_backdrop setReleasedWhenClosed:NO];
+        [g_backdrop setBackgroundColor:[NSColor blackColor]];
+        [g_backdrop setOpaque:YES];
+        [g_backdrop setFrame:f display:YES];
+        [g_backdrop orderWindow:NSWindowBelow relativeTo:[window windowNumber]];
+        NSRect c = [window frame];
+        double k = MIN(f.size.width / c.size.width, f.size.height / c.size.height);
+        double nw = floor(c.size.width * k), nh = floor(c.size.height * k);
+        [window setFrame:NSMakeRect(floor(f.origin.x + (f.size.width - nw) / 2), floor(f.origin.y + (f.size.height - nh) / 2), nw, nh)
+                 display:YES animate:NO];
+        [window setLevel:NSNormalWindowLevel + 1];   // (a click on the black never brings it over the machine)
+        [window makeKeyAndOrderFront:nil];
+    } else if (!on && g_backdrop != nil) {
+        [g_backdrop orderOut:nil];
+        [g_backdrop close];
+        g_backdrop = nil;
+        [NSApp setPresentationOptions:NSApplicationPresentationDefault];
+        [window setLevel:g_level];
+        [window setFrame:g_before display:YES animate:NO];
+    }
+    return g_backdrop != nil;
 }

@@ -452,10 +452,18 @@ static void ui_leds(void)
         nl[c] |= own[c];
         nl[c] &= (uint8_t)~nb[c];                       /* breathing: neither lit (INV's idle) nor the glow */
         nd[c] &= (uint8_t)~nb[c];
+        if (mode == LEDS_INV && inv) {                  /* (Guru-600 1.6.0, Marc: INV HI as bright as DIM HI, INV LO as */
+            nd[c] |= nm[c] & iv[c];                     /* DIM LO) INV's lit ones in the glow (fm1_led_glow_boost), not
+                                                         * the mid level */
+            nm[c] &= (uint8_t)~iv[c];
+        }
     }
     if (song.playing || (seq_counting() && cin_pos < click_beat_len() / 4u))   /* counting in: green on each beat */
         nl[LED_PLAY_GREEN >> 3] |= (uint8_t)(1u << (LED_PLAY_GREEN & 7u));
     fm1_led_dim_level(mode == LEDS_DIM_LO || inv == 1u);   /* (INV LO: the darker mid level, ~8 %; HI ~12.5 %) */
+    fm1_led_glow_boost(mode == LEDS_DIM || (mode == LEDS_INV && inv == 2u) ? 4u :
+                       mode == LEDS_DIM_LO || (mode == LEDS_INV && inv == 1u) ? 1u : 0u);   /* (Guru-600 1.6.0: the glows,
+                                                         * hal/fm1_input.h; INV HI = DIM HI, INV LO = DIM LO) */
     for (c = 0; c < FM1_NCOL; c++) {
         fm1_led_dim[c] = nd[c];
         fm1_led_breath[c] = nb[c];

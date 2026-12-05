@@ -444,7 +444,8 @@ static void draw_menu(void)
     if (ui.menu == 1)
         mt_follow();
     sig = ui.menu * 7u + ui.menu_sel * 131u + palette_cur() * 1009u + settings.lowcut * 7919u + settings_hold * 3511u +
-          settings_leds * 6151u + ui_prefs * 4099u + ui_style * 257u + song.rec * 65537u + song.sel * 13u +
+          settings_leds * 6151u + (uint32_t)ui_leds_inv * 40503u +   /* (Guru-600 1.6.0: INV LO / INV HI redraw too) */
+          ui_prefs * 4099u + ui_style * 257u + song.rec * 65537u + song.sel * 13u +
           ui_rec_prefs * 92821u + ui_scr * 131071u +          /* (#157: SCREEN OFF's value redraws its row) */
           ui_prefs2 * 524287u + ui_idle * 1048573u +      /* (1.2: ANIM IDLE's value redraws its row) */
           ui_home_view * 7340033u + ui_prefs3 * 3145739u +   /* (1.3: HOME; Guru-600: 3D) */
@@ -547,9 +548,10 @@ static void menu_close(void)
  * last picked in it), any of KNOB 1..4 or OCT+ / OCT- change a value (menu_items.c menu_step), OCT+ opens CALIBRATION /
  * INFO / ABOUT (OCT- nothing there); OCT- in INFO and ABOUT goes back to the tabs. HOME closes it, from them too
  * (ui_input.c) */
-static void menu_move(int32_t s)                       /* PRESETS: the next / previous row of the tab */
-{
-    uint32_t t = menu_tab(), f = mtab_first(t), n = mtab_rows(t), k = (ui.menu_sel - f + (s > 0 ? 1u : n - 1u)) % n;
+static void menu_move(int32_t s)                       /* PRESETS: the next / previous row of the tab, a row a detent */
+{                                                       /* (Guru-600 1.6.0, Marc: a fast turn moved one row only) */
+    uint32_t t = menu_tab(), f = mtab_first(t), n = mtab_rows(t), a = (uint32_t)(s < 0 ? -s : s) % n;
+    uint32_t k = (ui.menu_sel - f + (s > 0 ? a : n - a)) % n;
     ui.menu_sel = (uint8_t)(f + k);
     ui.menu_row[t] = (uint8_t)k;
 }
@@ -557,7 +559,10 @@ static void menu_tab_go(int32_t s)                     /* ALGORITHM: the next / 
 {
     uint32_t t = menu_tab(), k;
     ui.menu_row[t] = (uint8_t)(ui.menu_sel - mtab_first(t));
-    t = (t + (s > 0 ? 1u : MTAB_COUNT - 1u)) % MTAB_COUNT;
+    {                                                   /* (a tab a detent: Guru-600 1.6.0) */
+        uint32_t a = (uint32_t)(s < 0 ? -s : s) % MTAB_COUNT;
+        t = (t + (s > 0 ? a : MTAB_COUNT - a)) % MTAB_COUNT;
+    }
     k = ui.menu_row[t] < mtab_rows(t) ? ui.menu_row[t] : 0u;
     ui.menu_sel = (uint8_t)(mtab_first(t) + k);
 }
@@ -584,8 +589,13 @@ static void menu_input(uint32_t oct)                  /* oct: ui_input.c oct_tap
         /* a step (OCT+ the next value, OCT- the previous); COLOR previews the palette, STYLE is drawn so from the next
          * frame (FX LATCH: the latched effects are off while the menu is up) */
         s += (int32_t)up - (int32_t)dn;
-        if (s)
+        if (s && ui.menu_sel == MI_TUNE)
             menu_put(ui.menu_sel, menu_step(ui.menu_sel, s));
+        else if (s) {                                   /* (Guru-600 1.6.0: a value a detent, not one for a fast turn) */
+            int32_t i = s < 0 ? -s : s;
+            for (i = i > 16 ? 16 : i; i > 0; i--)
+                menu_put(ui.menu_sel, menu_step(ui.menu_sel, s < 0 ? -1 : 1));
+        }
     } else if (up) {
         if (ui.menu_sel == MI_LCLEAR) {                 /* LEARN CLEAR (1.5): every learned CC; no dialog (the menu has
                                                          * none: every other row's change is undone the same way) */

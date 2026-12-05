@@ -293,7 +293,7 @@ uint32_t upper_power_of_two(uint32_t v) {
         float green = ((m_draw_parameters->bg_color >> 8) & 0xff) * 1.0f / 255.0f;
         float blue = ((m_draw_parameters->bg_color >> 0) & 0xff) * 1.0f / 255.0f;
 
-        renderPassDescriptor.colorAttachments[0].clearColor = MTLClearColorMake(red, green, blue, 1.0);
+        renderPassDescriptor.colorAttachments[0].clearColor = MTLClearColorMake(red, green, blue, m_draw_parameters->transparent ? 0.0 : 1.0);
 
         // Create a render command encoder so we can render into something
         id<MTLRenderCommandEncoder> renderEncoder =

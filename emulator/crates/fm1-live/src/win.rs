@@ -10,7 +10,7 @@ use std::path::PathBuf;
 use std::process::Command;
 
 /// the version shown in Help > About
-pub const VERSION: &str = "1.5.0";
+pub const VERSION: &str = "1.6.0";
 
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
@@ -30,6 +30,79 @@ extern "system" {
 #[link(name = "user32")]
 extern "system" {
     fn MessageBoxW(hwnd: *mut core::ffi::c_void, text: *const u16, caption: *const u16, kind: u32) -> i32;
+}
+
+#[repr(C)]
+#[derive(Clone, Copy, Default)]
+struct Rect { l: i32, t: i32, r: i32, b: i32 }
+#[repr(C)]
+#[derive(Default)]
+struct MonitorInfo { size: u32, monitor: Rect, work: Rect, flags: u32 }
+#[link(name = "user32")]
+extern "system" {
+    fn GetWindowLongPtrW(h: *mut core::ffi::c_void, idx: i32) -> isize;
+    fn SetWindowLongPtrW(h: *mut core::ffi::c_void, idx: i32, v: isize) -> isize;
+    fn SetWindowPos(h: *mut core::ffi::c_void, after: *mut core::ffi::c_void, x: i32, y: i32, cx: i32, cy: i32, flags: u32) -> i32;
+    fn GetWindowRect(h: *mut core::ffi::c_void, r: *mut Rect) -> i32;
+    fn GetClientRect(h: *mut core::ffi::c_void, r: *mut Rect) -> i32;
+    fn MonitorFromWindow(h: *mut core::ffi::c_void, flags: u32) -> *mut core::ffi::c_void;
+    fn GetMonitorInfoW(m: *mut core::ffi::c_void, mi: *mut MonitorInfo) -> i32;
+    fn GetMenu(h: *mut core::ffi::c_void) -> *mut core::ffi::c_void;
+    fn SetMenu(h: *mut core::ffi::c_void, m: *mut core::ffi::c_void) -> i32;
+}
+const GWL_STYLE: i32 = -16;
+const WS_OVERLAPPEDWINDOW: isize = 0x00CF_0000;
+const WS_POPUP: isize = 0x8000_0000u32 as i32 as isize;
+const SWP_NOZORDER: u32 = 0x4;
+const SWP_FRAMECHANGED: u32 = 0x20;
+const SWP_NOOWNERZORDER: u32 = 0x200;
+
+fn monitor_of(h: *mut core::ffi::c_void) -> MonitorInfo {
+    let mut mi = MonitorInfo { size: core::mem::size_of::<MonitorInfo>() as u32, ..Default::default() };
+    unsafe { GetMonitorInfoW(MonitorFromWindow(h, 2 /* MONITOR_DEFAULTTONEAREST */), &mut mi) };
+    mi
+}
+
+/// (Guru-600 1.6.0, Marc, 5/12: each start large, in the middle) the window, its proportions kept, at `part` of the
+/// largest the screen's work area (without the taskbar) allows, centred there
+pub fn fit_window(h: *mut core::ffi::c_void, part: f64) {
+    let (mut wr, mut cr) = (Rect::default(), Rect::default());
+    unsafe { GetWindowRect(h, &mut wr); GetClientRect(h, &mut cr); }
+    let (cw, ch) = ((cr.r - cr.l).max(1) as f64, (cr.b - cr.t).max(1) as f64);
+    let (dw, dh) = ((wr.r - wr.l) as f64 - cw, (wr.b - wr.t) as f64 - ch);   // (the frame, the title bar, the menu)
+    let w = monitor_of(h).work;
+    let (aw, ah) = ((w.r - w.l) as f64 - dw, (w.b - w.t) as f64 - dh);
+    let k = (aw / cw).min(ah / ch) * part;
+    let (nw, nh) = ((cw * k).round() + dw, (ch * k).round() + dh);
+    let (x, y) = (w.l as f64 + ((w.r - w.l) as f64 - nw) / 2.0, w.t as f64 + ((w.b - w.t) as f64 - nh) / 2.0);
+    unsafe { SetWindowPos(h, core::ptr::null_mut(), x as i32, y as i32, nw as i32, nh as i32, SWP_NOZORDER | SWP_NOOWNERZORDER) };
+}
+
+static FULL: std::sync::Mutex<Option<(isize, Rect, usize)>> = std::sync::Mutex::new(None);
+/// (Guru-600 1.6.0, Marc: « une option plein écran… le fond devient noir ») on: the window without its frame, title
+/// bar and menu, over the whole screen; off: as it was. Returns the state
+pub fn fullscreen(h: *mut core::ffi::c_void, on: bool) -> bool {
+    let mut full = FULL.lock().unwrap();
+    unsafe {
+        if on && full.is_none() {
+            let style = GetWindowLongPtrW(h, GWL_STYLE);
+            let mut r = Rect::default();
+            GetWindowRect(h, &mut r);
+            let menu = GetMenu(h);
+            *full = Some((style, r, menu as usize));
+            SetMenu(h, core::ptr::null_mut());
+            SetWindowLongPtrW(h, GWL_STYLE, (style & !WS_OVERLAPPEDWINDOW) | WS_POPUP);
+            let m = monitor_of(h).monitor;
+            SetWindowPos(h, core::ptr::null_mut(), m.l, m.t, m.r - m.l, m.b - m.t, SWP_FRAMECHANGED | SWP_NOOWNERZORDER);
+        } else if !on {
+            if let Some((style, r, menu)) = full.take() {
+                SetWindowLongPtrW(h, GWL_STYLE, style);
+                SetMenu(h, menu as *mut core::ffi::c_void);
+                SetWindowPos(h, core::ptr::null_mut(), r.l, r.t, r.r - r.l, r.b - r.t, SWP_FRAMECHANGED | SWP_NOZORDER | SWP_NOOWNERZORDER);
+            }
+        }
+    }
+    full.is_some()
 }
 
 /// Windows' timer at 1 ms for this program (15.6 ms by default): the emulation thread waits 1 ms at a time
@@ -130,6 +203,13 @@ pub fn message(title: &str, text: &str) {
     unsafe {
         MessageBoxW(core::ptr::null_mut(), t.as_ptr(), c.as_ptr(), 0x40 /* MB_ICONINFORMATION */);
     }
+}
+
+/// (Marc, 5/12) a warning with two answers: true for "Yes" (the first, the default)
+pub fn ask(title: &str, text: &str) -> bool {
+    let (t, c) = (wide(text), wide(title));
+    // MB_YESNO | MB_ICONWARNING | MB_TOPMOST; IDYES = 6
+    unsafe { MessageBoxW(core::ptr::null_mut(), t.as_ptr(), c.as_ptr(), 0x04 | 0x30 | 0x0004_0000) == 6 }
 }
 
 /// Help > About

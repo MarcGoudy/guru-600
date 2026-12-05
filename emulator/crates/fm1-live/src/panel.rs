@@ -421,6 +421,111 @@ fn word(buf: &mut [u32], cx: f32, cy: f32, w: &str, color: u32) {
 }
 
 /// The parts that never change: body, trays, screen, printed words.
+/// (Guru-600 1.6.0, 5/12/2026, Marc: the machine « posée directement sur le bureau, avec une ombre portée ») per pixel of
+/// the panel: the body's coverage (its rounded edge antialiased), and the alpha with its shadow on the desk (as base()
+/// draws it on the room: 8 points down, 20 points soft, 55 %); outside both, transparent
+pub fn desk_masks() -> (Vec<u8>, Vec<u8>) {
+    let (bx, by, bw, bh, br) = (M, M, p1(BODY_W), p1(BODY_H), p1(56.0));
+    let (soff, soft) = (p1(8.0), p1(20.0));
+    let sdf = |x: f32, y: f32, oy: f32| {
+        let (qx, qy) = ((x - (bx + bw / 2.0)).abs() - (bw / 2.0 - br), (y - (oy + bh / 2.0)).abs() - (bh / 2.0 - br));
+        let (mx, my) = (qx.max(0.0), qy.max(0.0));
+        (mx * mx + my * my).sqrt() + qx.max(qy).min(0.0) - br
+    };
+    let (mut cov, mut alpha) = (vec![0u8; W * H], vec![0u8; W * H]);
+    for y in 0..H {
+        for x in 0..W {
+            let (fx, fy) = (x as f32 + 0.5, y as f32 + 0.5);
+            let c = (0.5 - sdf(fx, fy, by)).clamp(0.0, 1.0);
+            let k = ((soft * 0.5 - sdf(fx, fy, by + soff)) / soft).clamp(0.0, 1.0);
+            let sh = 0.55 * k * k * (3.0 - 2.0 * k);
+            cov[y * W + x] = (c * 255.0 + 0.5) as u8;
+            alpha[y * W + x] = ((c + (1.0 - c) * sh) * 255.0 + 0.5) as u8;
+        }
+    }
+    (cov, alpha)
+}
+
+/// the panel's picture made see-through around the body (premultiplied, alpha in the top byte): desk_masks()
+pub fn desk(buf: &mut [u32], cov: &[u8], alpha: &[u8]) {
+    for ((p, &c), &a) in buf.iter_mut().zip(cov.iter()).zip(alpha.iter()) {
+        let v = *p;
+        *p = if c == 255 { v | 0xFF00_0000 } else {
+            let k = c as u32;
+            (a as u32) << 24 | (((v >> 16 & 255) * k / 255) << 16) | (((v >> 8 & 255) * k / 255) << 8) | ((v & 255) * k / 255)
+        };
+    }
+}
+
+/// (Guru-600 1.6.0, Marc: « une petite languette qui sort du dessous de l'émulateur dans l'angle ») the resize tab, under
+/// the body's bottom right corner, out at 45°: its axis from under the body to outside, its half width (pixels)
+/// out: 0 at rest (barely out, Marc: « partiellement cachée »), 1 when the pointer comes near (out to be taken)
+/// rect: the thing the tab is under (x, y, w, h, its corners' radius): the body, or the FM-1's screen alone
+pub type Rect = (f32, f32, f32, f32, f32);
+fn tab_geom(out: f32, rect: Rect) -> ((f32, f32), (f32, f32), f32, (f32, f32), f32) {
+    let (bx, by, bw, bh, br) = rect;
+    let d = std::f32::consts::FRAC_1_SQRT_2;
+    let (ex, ey) = (bx + bw - br + br * d, by + bh - br + br * d);   // (the body's edge, on the corner's diagonal)
+    let l = p1(4.0 + 11.0 * out);                                    // (how far the tab's axis goes out of the body)
+    ((ex - p1(30.0) * d, ey - p1(30.0) * d), (ex + l * d, ey + l * d), p1(12.0), (ex, ey), l)
+}
+/// the body's bottom right edge point, on its corner's diagonal (panel pixels): where the pointer comes near
+pub fn tab_corner(rect: Rect) -> (f32, f32) {
+    let ((_, _), (_, _), _, e, _) = tab_geom(0.0, rect);
+    e
+}
+fn tab_sdf(x: f32, y: f32, out: f32, rect: Rect) -> f32 {
+    let ((ax, ay), (bx, by), r, _, _) = tab_geom(out, rect);
+    let (vx, vy, wx, wy) = (bx - ax, by - ay, x - ax, y - ay);
+    let t = ((wx * vx + wy * vy) / (vx * vx + vy * vy)).clamp(0.0, 1.0);
+    ((wx - vx * t).powi(2) + (wy - vy * t).powi(2)).sqrt() - r
+}
+/// the tab drawn under the machine (buf: desk(), premultiplied): dark, three cream strokes across its free end
+pub fn tab_under(buf: &mut [u32], out: f32, rect: Rect) {
+    let ((ax, ay), (bx, by), r, (ex, ey), l) = tab_geom(out, rect);
+    let (x0, y0) = ((ax.min(bx) - r - 2.0) as usize, (ay.min(by) - r - 2.0) as usize);
+    let (x1, y1) = (((ax.max(bx) + r + 2.0) as usize).min(W), ((ay.max(by) + r + 2.0) as usize).min(H));
+    let d = std::f32::consts::FRAC_1_SQRT_2;
+    let _ = (bx, by);
+    for y in y0..y1 {
+        for x in x0..x1 {
+            let (fx, fy) = (x as f32 + 0.5, y as f32 + 0.5);
+            let c = (0.5 - tab_sdf(fx, fy, out, rect)).clamp(0.0, 1.0);
+            if c <= 0.0 { continue; }
+            // the strokes: across the tab, 5, 9 and 13 points out of the body
+            let along = (fx - ex) * d + (fy - ey) * d;
+            let across = (fx - ex) * d - (fy - ey) * d;
+            let mut rgb = (34.0, 32.0, 30.0);
+            for k in [2.5f32, 6.0, 9.5] {                  // (the strokes go out with the tab's end)
+                let g = (p1(0.9) - (along - (l - p1(k))).abs()).clamp(0.0, 1.0) * (p1(6.0) - across.abs()).clamp(0.0, 1.0);
+                rgb = (rgb.0 + (238.0 - rgb.0) * g, rgb.1 + (232.0 - rgb.1) * g, rgb.2 + (216.0 - rgb.2) * g);
+            }
+            let p = buf[y * W + x];
+            let under = 1.0 - (p >> 24) as f32 / 255.0;    // (under what is there: the body, its shadow)
+            let k = c * under;
+            let ch = |sh: u32, v: f32| (((p >> sh) & 255) as f32 + v * k).min(255.0) as u32;
+            buf[y * W + x] = ch(24, 255.0) << 24 | ch(16, rgb.0) << 16 | ch(8, rgb.1) << 8 | ch(0, rgb.2);
+        }
+    }
+}
+/// a point (panel pixels) on the tab's part out of the body: the grip
+pub fn in_tab(x: f32, y: f32, out: f32, rect: Rect) -> bool {
+    let (bx, by, bw, bh, br) = rect;
+    let (qx, qy) = ((x - (bx + bw / 2.0)).abs() - (bw / 2.0 - br), (y - (by + bh / 2.0)).abs() - (bh / 2.0 - br));
+    let body = (qx.max(0.0).powi(2) + qy.max(0.0).powi(2)).sqrt() + qx.max(qy).min(0.0) - br;
+    tab_sdf(x, y, out, rect) <= p1(3.0) && body > -p1(2.0)
+}
+
+/// the screen's glass on the panel (its black rim around the LCD), panel pixels: x, y, w, h, corners' radius
+pub fn screen_glass() -> Rect {
+    (at(LCD_AT.0 - BZ_SIDE), at(LCD_AT.1 - BZ_TOP), p1(LCD_PT + 2.0 * BZ_SIDE), p1(LCD_PT + BZ_TOP + BZ_BOTTOM), p1(28.0))
+}
+
+/// the body's rectangle in the panel's pixels (x, y, w, h) and its corners' radius
+pub fn body_rect() -> (f32, f32, f32, f32, f32) {
+    (M, M, p1(BODY_W), p1(BODY_H), p1(56.0))
+}
+
 pub fn base() -> Vec<u32> {
     canvas(W);
     let c = col();
@@ -620,7 +725,8 @@ pub fn draw(buf: &mut [u32], base: &[u32], st: &State) {
         let (cx, cy) = pad(buf, x, y, w, h, cs(11.0), c.btn, c.tray, down);
         // (Guru-600 24/11/2026, Marc: as on his FM-1, PLAY / STOP lights green, REC red; the others white)
         // (only when really lit: the firmware's faint idle glow stays white, as on the other buttons)
-        let lit = st.leds[id as usize] * 11.0 >= 0.5;   // (the fraction of time lit, x 11 columns: 1 = fully lit)
+        let lit = st.leds[id as usize] * 11.0 >= 0.75;   // (the fraction of time lit, x 11 columns: 1 = fully lit;
+        // 1.6.0: DIM HI's glow is ~0.47 of it, kept white)
         let (glow, glow_ink) = match id {
             12 if lit => (PLAY_GREEN, PLAY_GREEN),
             13 if lit => (REC_RED, REC_RED),

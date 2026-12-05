@@ -35,6 +35,8 @@ zsh $F/p600/windows/make_windows.sh > /dev/null
 rm -rf "$G/2 Application Windows"; mkdir -p "$G/2 Application Windows"
 ditto $F/p600/windows/build/Guru-600 "$G/2 Application Windows/Guru-600"; cp $F/Partage/Guru-600-Windows.zip "$G/2 Application Windows/"
 cmp $FW "$G/2 Application Windows/Guru-600/guru-600.fwsc" || { echo "application Windows : firmware périmé (relancer p600/windows/make_windows.sh)"; exit 1; }
+# (5/12/2026, 1.6.0) Screen fait partie de l'application Guru-600 (mode Screen) : plus d'application Guru-600 Screen à part
+rm -rf "$G/2 Application Mac/Guru-600 Screen.app" "$G/2 Application Mac/Guru-600-Screen-Mac.zip" "$G/2 Application Mac/Guru-600-Screen-Installer-Mac.dmg"
 cp $F/Partage/"Guru-600 - User guide - Notice.pdf" "$G/3 Notice/"
 rm -rf "$G/3 Notice/Notice HTML"; mkdir -p "$G/3 Notice/Notice HTML"; (cd $F/p600/notice && cp index.html "$G/3 Notice/Notice HTML/" && cp -R img shots fonts "$G/3 Notice/Notice HTML/")
 rm -rf "$G/4 Site web"; ditto $F/Partage/site-installation "$G/4 Site web"

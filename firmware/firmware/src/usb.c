@@ -961,6 +961,19 @@ static void ep1_tx(void)
     usb.tx_pkts++;
 }
 
+#if FELUCCA_OTA
+/* Guru-600 1.6.0: while the screen goes to a computer (screen_mirror.c sets usb_tx_fast), EP1 IN is topped up at
+ * 5 kHz and inside the render too (main.c fm1_timer5_irq), as uac_service is: the 2 kHz usb_poll waits out each
+ * render, which held the link to ~60 KB/s. It touches only EP1's TX (INDEX set first) and the consumer side of the
+ * SysEx and MIDI out rings; it runs in TIMER5 like usb_poll, which never nests, so the two never interleave. */
+static volatile uint8_t usb_tx_fast;
+static __attribute__((unused)) void usb_tx_more(void)
+{
+    if (usb_tx_fast && usb.up && usb.config)
+        ep1_tx();
+}
+#endif
+
 #if FELUCCA_CDC
 static void ep3_rx(void)                                /* leaves the packet (NAK) while the ring is full */
 {

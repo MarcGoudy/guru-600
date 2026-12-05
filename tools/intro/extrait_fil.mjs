@@ -1,0 +1,20 @@
+import fs from "node:fs";
+const [port, url, out] = process.argv.slice(2);
+const t = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: "PUT" })).json();
+const ws = new WebSocket(t.webSocketDebuggerUrl); let id = 0; const pend = new Map();
+ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id && pend.has(d.id)) { pend.get(d.id)(d); pend.delete(d.id); } };
+await new Promise((r) => (ws.onopen = r));
+const send = (method, params = {}) => new Promise((r) => { const i = ++id; pend.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
+await send("Page.enable"); await send("Runtime.enable");
+await send("Emulation.setDeviceMetricsOverride", { width: 1400, height: 900, deviceScaleFactor: 1, mobile: false });
+await send("Page.navigate", { url }); await new Promise((s) => setTimeout(s, 5000));
+const expr = `(async()=>{ const src = await (await fetch('vitrine/fil.js?v=43')).text();
+  const mod = src.replace('function construire() {', 'function construire() { window.__B0 = Array.from(fm1());');
+  if (mod === src) return 'motif absent';
+  eval(mod); for (let i = 0; i < 50 && !window.__B0; i++) await new Promise(r => setTimeout(r, 100));
+  return window.__B0 ? JSON.stringify(window.__B0) : 'rien'; })()`;
+const r = await send("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true });
+const v = r.result?.result?.value;
+if (typeof v === "string" && v.startsWith("[")) { fs.writeFileSync(out, v); console.log("ok", JSON.parse(v).length, "nombres"); }
+else console.log("échec", JSON.stringify(r).slice(0, 400));
+await fetch(`http://127.0.0.1:${port}/json/close/${t.id}`); ws.close();

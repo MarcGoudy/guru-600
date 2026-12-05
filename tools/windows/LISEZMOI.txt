@@ -2,7 +2,9 @@ GURU-600 · A Prophet-600 tribute pour le M-VAVE FM-1 — application Windows
 par Marc Massé · d'après Felucca de Leo Kuroshita
 ======================================================================
 
-Guru-600.exe est l'émulateur du FM-1 avec le firmware Guru-600 : le FM-1 à l'écran, le même son.
+Guru-600.exe a deux modes :
+   EMULATOR : l'émulateur du FM-1 avec le firmware Guru-600, le FM-1 à l'écran, le même son ;
+   SCREEN : l'écran de votre FM-1, branché en USB, en grand et net.
 Pour installer le firmware sur un vrai FM-1 : https://guru-600.com
 
 LANCER
@@ -10,19 +12,31 @@ LANCER
    Au premier lancement, Windows peut afficher « Windows a protégé votre ordinateur » (le programme
    n'est pas signé) : cliquez sur « Informations complémentaires », puis « Exécuter quand même ».
    Windows 10 ou 11, 64 bits.
+   À chaque ouverture, choisissez EMULATOR ou SCREEN. Un double-clic sur l'écran passe de l'un à
+   l'autre ; ou le menu Mode. F11 : plein écran ; Échap : en sortir.
+
+AVEC VOTRE FM-1
+   Il faut le Guru-600 1.6.0 ou plus récent sur le FM-1, branché en USB avec un câble de données.
+   L'émulateur prend toute la mémoire du FM-1 et le suit : ce que vous faites sur l'un se fait sur
+   l'autre. Audio : le son du FM-1 ou celui de l'ordinateur.
+   Sous Windows, un seul programme à la fois peut ouvrir le port MIDI du FM-1 : fermez l'éditeur
+   dans le navigateur ou un logiciel de musique s'il ne répond pas.
 
 JOUER
    À la souris : cliquez ou glissez sur les touches et les boutons, glissez ou faites tourner la
-   molette sur les potentiomètres (MASTER = volume).
-   Au clavier : A W S E D F T G Y H U J K O L P = les notes, Z / X = OCT, Espace = PLAY, R = REC,
-   1 à 0 = FX SEL ENV LFO EDIT GLO HOME SAVE ARP SEQ, flèches = SELECT et PRESETS, Échap = quitter.
+   molette sur les boutons rotatifs (MASTER = volume).
+   Au clavier : A W S E D F T G Y H U J K O L P ; ' = les notes, flèches = OCT- / OCT+,
+   Espace = PLAY, R = REC, 1 à 0 = FX SEL ENV LFO EDIT GLO HOME SAVE ARP SEQ, [ ] = SELECT,
+   - = = PRESETS, , . = ALGORITHM. Alt F4 = quitter.
    Un clavier MIDI branché à l'ordinateur joue le synthé.
+   Aide › Raccourcis et gestes : tout cela, dans l'application.
 
 MENUS
+   Mode : EMULATOR, SCREEN, plein écran.
    Sauvegarde : exporter ou importer une sauvegarde, la même que celle de l'éditeur Guru-600
    (d'un FM-1 vers l'application et inversement).
-   Audio : la latence (20, 35 ou 50 ms ; 50 si le son craque).
-   Aide : la notice, et À propos.
+   Audio : le son de l'ordinateur ou du FM-1 ; la latence (20, 35 ou 50 ms ; 50 si le son craque).
+   Aide : la notice, les raccourcis et gestes, et À propos.
 
    Les sons enregistrés et les projets sont gardés d'une fois sur l'autre dans
    %APPDATA%\Guru-600\flash.bin.

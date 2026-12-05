@@ -111,7 +111,8 @@ def lz4_optimal(src):
 def main(font, outdir, header):
     logo = text_direct(font, "guru-600", 54)      # VI Mong Rong (VN-Fonts Team, 1994: free to use and share)
     sub = tracked("A PROPHET-600 TRIBUTE", 13, 800, 1.2)   # la typo des cadres (Inter Tight ExtraBold), espacée
-    ver = tracked("by Marc Massé, v" + VERSION, 11, 450, 0.2)   # Inter Tight aussi, en graisse normale
+    # (5/12/2026, Marc : les images du site, vidéo d'allumage et coloris, sans le numéro : pas à refaire à chaque version)
+    ver = tracked("by Marc Massé" if os.environ.get("GURU_SPLASH_SANS_VERSION") else "by Marc Massé, v" + VERSION, 11, 450, 0.2)
     cred = tracked("based on Felucca by Leo Kuroshita", 9, 400, 0.3)   # le crédit du firmware de base, en petit
     W = 240
     # le halo du reflet (glow, Marc 15/11) : le logo flouté, HM px de marge autour, la lumière qui déborde des lettres
