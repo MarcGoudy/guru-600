@@ -263,6 +263,14 @@ static const param_desc_t P600_XDESC[P_FM4_LEVEL - P_FM1_ATK + 1] = {
 #endif
 
 #if FELUCCA_P600
+/* Guru-600 1.5.0 (eng_p600.c P6_PMD2, P6_SLOPE): POLY MOD > PM D2, POLY-MOD's further destinations (bits as PM DS's),
+ * and EXTRAS 2 > SLOPE, in two track values no P600 sound used (FX, ANALOG's filter TYPE) */
+static const char *const N_P6_PMD2[] = {"OFF", "RES", "FRQ B", "RES+B", "NOISE", "RES+N", "B+NOIS", "ALL"};
+static const char *const N_P6_SLOPE[] = {"24 dB", "12 dB"};
+static const param_desc_t P6_PMD2_DESC = PE("PM D2", N_P6_PMD2, 0);
+static const param_desc_t P6_SLOPE_DESC = PE("SLOPE", N_P6_SLOPE, 0);
+#endif
+#if FELUCCA_P600
 /* Guru-600 1.3.1 (Marc, 17/11): a P600's EXTRAS WHEEL (matrix slot 4, MODW > DEPTH) shown as the LFO the sound plays
  * with the wheel at rest: 0 % none (the wheel opens it all), 100 % all (the wheel does nothing). The value kept is
  * the wheel's share as before (0..63), so every sound sounds the same; the screen shows and turns it the other way */
@@ -273,6 +281,10 @@ static const param_desc_t *track_desc(const track_t *t, uint32_t id)
 #if FELUCCA_P600
     if (id == P_M4AMT && t->eng_req % NENGINES == ENGI_P600)
         return &P6_WHEEL_DESC;
+    if (id == P_ED_FX && t->eng_req % NENGINES == ENGI_P600)
+        return &P6_PMD2_DESC;
+    if (id == P_FTYPE && t->eng_req % NENGINES == ENGI_P600)
+        return &P6_SLOPE_DESC;
     if (id >= P_FM1_ATK && id <= P_FM4_LEVEL && t->eng_req % NENGINES == ENGI_P600 && P600_XDESC[id - P_FM1_ATK].label)
         return &P600_XDESC[id - P_FM1_ATK];
 #endif
@@ -549,7 +561,7 @@ static const page_t PAGES[] = {
 #if FELUCCA_P600
     /* P600 only (ui.c page_visible): the rest of the Prophet-600's panel (params.c P600_XDESC), its EDIT pages in the
      * panel's order, left to right: POLY-MOD, the oscillators (EDIT 1, OSC 2, OSC B), the filter (EDIT 2, FLT ENV) */
-    {"POLY MOD", FAM_EDIT, SC_TRACK, GR_NONE, {P_FM3_ATK, P_FM3_DEC, P_FM3_SUS, 0xFF}, ENGI_P600 + 1u},
+    {"POLY MOD", FAM_EDIT, SC_TRACK, GR_NONE, {P_FM3_ATK, P_FM3_DEC, P_FM3_SUS, P_ED_FX}, ENGI_P600 + 1u},   /* (1.5.0: PM D2) */
 #endif
     {"EDIT 1", FAM_EDIT, SC_ENGINE, GR_NONE, {P_E0, P_E1, P_E2, P_E3}},
 #if FELUCCA_P600
@@ -565,7 +577,7 @@ static const page_t PAGES[] = {
     /* not on the Prophet-600: VINTAGE, the mod wheel's vibrato, velocity to the cutoff, the unison's detune */
     {"EXTRAS", FAM_EDIT, SC_TRACK, GR_NONE, {P_FM4_ATK, P_M4AMT, P_M3AMT, P_DETUNE}, ENGI_P600 + 1u},
     /* Guru-600 1.4.0: what 1982 could not: a high-pass, a sub-oscillator, noise (eng_p600.c EXTRAS 2) */
-    {"EXTRAS 2", FAM_EDIT, SC_TRACK, GR_NONE, {P_FM4_DEC, P_FM4_SUS, P_FM4_REL, 0xFF}, ENGI_P600 + 1u},
+    {"EXTRAS 2", FAM_EDIT, SC_TRACK, GR_NONE, {P_FM4_DEC, P_FM4_SUS, P_FM4_REL, P_FTYPE}, ENGI_P600 + 1u},   /* (1.5.0: SLOPE) */
     /* Guru-600 1.4.0: LFO B, a second LFO (eng_p600.c), on LFO's button after the LFO's own pages */
     {"LFO B", FAM_LFO, SC_TRACK, GR_NONE, {P_FM1_LEVEL, P_FM2_LEVEL, P_FM3_LEVEL, 0xFF}, ENGI_P600 + 1u},
     /* Guru-600: MUTATE (its amount, OCT+), B (a place), MORPH (A to B): ui.c mph_set, mph_mutate */

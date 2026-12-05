@@ -312,8 +312,8 @@
   "fr": "Un court message en bas de la page dit ce qui a été fait, ou pourquoi ce ne l'a pas été (il disparaît de lui-même). Avant tout ce qui remplace ou efface, le navigateur demande confirmation : <b>OK</b> continue, <b>Annuler</b> ne change rien."
  },
  {
-  "en": "The SOUND page shows the sound of the selected track on a panel inspired by the Prophet-600: every knob and switch of the original, plus what the Guru-600 adds (HPF, SUB, NOISE, LFO B, POLY, VOICE, FX SENDS, EXTRAS, MORPH). A change is heard at once on the FM-1. On the right, SOUNDS holds every sound the FM-1 can play, and saves and exchanges the 255 P600 sounds.",
-  "fr": "La page SOUND présente le son de la piste choisie sur une façade inspirée du Prophet-600 : chaque bouton et chaque interrupteur de l'original, plus ce qu'ajoute le Guru-600 (HPF, SUB, NOISE, LFO B, POLY, VOICE, FX SENDS, EXTRAS, MORPH). Un changement s'entend aussitôt sur le FM-1. À droite, SOUNDS contient tous les sons que peut jouer le FM-1, et enregistre et échange les 255 sons P600."
+  "en": "The SOUND page shows the sound of the selected track on a panel inspired by the Prophet-600: every knob and switch of the original, plus what the Guru-600 adds (HPF, SLOPE, SUB, NOISE, the Poly-Mod's second row, LFO B, POLY, VOICE, FX SENDS, EXTRAS, MORPH). A change is heard at once on the FM-1. On the right, SOUNDS holds every sound the FM-1 can play, and saves and exchanges the 255 P600 sounds.",
+  "fr": "La page SOUND présente le son de la piste choisie sur une façade inspirée du Prophet-600 : chaque bouton et chaque interrupteur de l'original, plus ce qu'ajoute le Guru-600 (HPF, SLOPE, SUB, NOISE, la seconde rangée de la Poly-Mod, LFO B, POLY, VOICE, FX SENDS, EXTRAS, MORPH). Un changement s'entend aussitôt sur le FM-1. À droite, SOUNDS contient tous les sons que peut jouer le FM-1, et enregistre et échange les 255 sons P600."
  },
  {
   "en": "The SOUND page.",
@@ -336,8 +336,8 @@
   "fr": "POLY-MOD"
  },
  {
-  "en": "In each voice, two sources modulate oscillator A's pitch, its pulse width and/or the filter.",
-  "fr": "Dans chaque voix, deux sources modulent la hauteur de l'oscillateur A, sa largeur d'impulsion et/ou le filtre."
+  "en": "In each voice, two sources modulate oscillator A's pitch, its pulse width, the filter and, beyond the Prophet-600, the resonance, oscillator B's pitch and the noise.",
+  "fr": "Dans chaque voix, deux sources modulent la hauteur de l'oscillateur A, sa largeur d'impulsion, le filtre et, au-delà du Prophet-600, la résonance, la hauteur de l'oscillateur B et le bruit."
  },
  {
   "en": "Values",
@@ -358,6 +358,10 @@
  {
   "en": "OFF / ON",
   "fr": "OFF / ON"
+ },
+ {
+  "en": "DESTINATION, second row: further destinations, which the Prophet-600 did not have: the filter's resonance, oscillator B's pitch, the noise level (NOISE, in the mixer). Any combination, with the first row's.",
+  "fr": "DESTINATION, seconde rangée : d'autres destinations, que le Prophet-600 n'avait pas : la résonance du filtre, la hauteur de l'oscillateur B, le niveau du bruit (NOISE, dans le mixeur). Toute combinaison, avec celles de la première rangée."
  },
  {
   "en": "LFO",
@@ -498,6 +502,14 @@
  {
   "en": "HIGH-PASS: a 12 dB high-pass filter after the 24 dB filter, from about 30 Hz to 3.5 kHz: it thins the sound from below. 0 %: off.",
   "fr": "HIGH-PASS : un filtre passe-haut 12 dB placé après le filtre 24 dB, d'environ 30 Hz à 3,5 kHz : il allège le son par le bas. 0 % : coupé."
+ },
+ {
+  "en": "The filter's slope: 24 dB (the Prophet-600's, four poles) or 12 dB (two poles): brighter, more open, the resonance still there.",
+  "fr": "La pente du filtre : 24 dB (celle du Prophet-600, quatre pôles) ou 12 dB (deux pôles) : plus brillant, plus ouvert, la résonance toujours là."
+ },
+ {
+  "en": "24 dB, 12 dB",
+  "fr": "24 dB, 12 dB"
  },
  {
   "en": "Higher notes open the filter: OFF, HALF, FULL (the filter follows the keyboard note for note). Click an option.",
@@ -676,8 +688,8 @@
   "fr": "Ce que garde une place"
  },
  {
-  "en": "<b>Saved with the sound</b>: the oscillators, the mixer, the filter and its envelope, the Poly-Mod, the amplifier envelope, the glide, UNI on or off (with its DETUNE), the LFO's rate, shape and destinations, WHEEL and VEL>FLT, and what the Guru-600 adds: HPF, SUB, NOISE, POLY and LFO B. <b>Not saved</b>: VINTAGE (back to 24 at each load), the effect sends (a kept sound plays dry, all sends at 0), the INSERT, MONO and LEG (a kept sound always plays POLY, or UNI if its unison was on), the LFO's PHASE and FADE and the other LFO settings of the MOD page, the ENVELOPE settings of the MOD page, MOD MATRIX slots 1–2, the VOICE settings of the MOD page and SPREAD.",
-  "fr": "<b>Enregistrés avec le son</b> : les oscillateurs, le mixeur, le filtre et son enveloppe, la Poly-Mod, l'enveloppe d'amplitude, le glide, UNI actif ou non (avec son DETUNE), la vitesse, la forme et les destinations du LFO, WHEEL et VEL>FLT, et ce qu'ajoute le Guru-600 : HPF, SUB, NOISE, POLY et LFO B. <b>Non enregistrés</b> : VINTAGE (revient à 24 à chaque chargement), les envois d'effets (un son gardé joue sec, tous les envois à 0), l'INSERT, MONO et LEG (un son gardé joue toujours en POLY, ou en UNI si son unisson était actif), PHASE et FADE du LFO et les autres réglages du LFO de la page MODULATION, les réglages ENVELOPE de la page MODULATION, les emplacements 1 et 2 de MOD MATRIX, les réglages VOICE de la page MODULATION et SPREAD."
+  "en": "<b>Saved with the sound</b>: the oscillators, the mixer, the filter and its envelope, the Poly-Mod, the amplifier envelope, the glide, UNI on or off (with its DETUNE), the LFO's rate, shape and destinations, WHEEL and VEL>FLT, and what the Guru-600 adds: HPF, SLOPE, SUB, NOISE, POLY, LFO B and the Poly-Mod's second row. <b>Not saved</b>: VINTAGE (back to 24 at each load), the effect sends (a kept sound plays dry, all sends at 0), the INSERT, MONO and LEG (a kept sound always plays POLY, or UNI if its unison was on), the LFO's PHASE and FADE and the other LFO settings of the MOD page, the ENVELOPE settings of the MOD page, MOD MATRIX slots 1–2, the VOICE settings of the MOD page and SPREAD.",
+  "fr": "<b>Enregistrés avec le son</b> : les oscillateurs, le mixeur, le filtre et son enveloppe, la Poly-Mod, l'enveloppe d'amplitude, le glide, UNI actif ou non (avec son DETUNE), la vitesse, la forme et les destinations du LFO, WHEEL et VEL>FLT, et ce qu'ajoute le Guru-600 : HPF, SLOPE, SUB, NOISE, POLY, LFO B et la seconde rangée de la Poly-Mod. <b>Non enregistrés</b> : VINTAGE (revient à 24 à chaque chargement), les envois d'effets (un son gardé joue sec, tous les envois à 0), l'INSERT, MONO et LEG (un son gardé joue toujours en POLY, ou en UNI si son unisson était actif), PHASE et FADE du LFO et les autres réglages du LFO de la page MODULATION, les réglages ENVELOPE de la page MODULATION, les emplacements 1 et 2 de MOD MATRIX, les réglages VOICE de la page MODULATION et SPREAD."
  },
  {
   "en": "To keep everything, use STORE THE TRACK'S SOUND on the PROJECTS page (a USER sound), or save the project. The places of your own are 55 at most, shared by the sounds you save and the sounds you import. Beyond: the message <b>The memory of the places is full</b>; free some with BACK TO ORIGINAL.",

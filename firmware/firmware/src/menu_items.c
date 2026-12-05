@@ -33,7 +33,7 @@ enum { MI_COLOR, MI_STYLE, MI_LARGE, MI_ANIM, MI_LEDS, MI_SCROFF, MI_SCRWAKE, MI
                                                         * in MIDI; 1.6.1: 2ND CORE in SYSTEM) */
 #define MI_VALUES MI_PANEL
 #if FELUCCA_CPU2
-#define MI_TEXT(row) ((row) == MI_CPU2)                /* OFF / ON (BETA): its values as words, not a switch (ui_menu.c) */
+#define MI_TEXT(row) ((row) == MI_CPU2)                /* OFF / ON (Guru-600 1.5.0: no longer BETA): its values as words, not a switch (ui_menu.c) */
 #else
 #define MI_TEXT(row) 0
 #endif
@@ -143,7 +143,7 @@ static const menu_flag_t MENU_FLAGS[] = {
     {MI_MKNOBS, PREF_MIDI_KNOBS_OFF, {"ON", "OFF"}},   /* Guru-600: ON (the default), CC16..19 turn KNOB1..4 (midi_control.c) */
     {MI_FXOFF, PREF_FX_OFF, {"ON", "OFF"}},            /* Guru-600 1.4.0: OFF, every part dry (fx.c fx_all_off) */
 #if FELUCCA_CPU2
-    {MI_CPU2, PREF_CPU2_ON, {"OFF", "ON (BETA)"}},     /* 1.6.1: ON, the second core (main.c, from the next power-on) */
+    {MI_CPU2, PREF_CPU2_ON, {"OFF", "ON"}},     /* 1.6.1: ON, the second core (main.c, from the next power-on) */
 #endif
 };
 /* SPEAKER EQ (settings.lowcut, fx.c fx_lowcut): an EQ on the master for the small speaker, not a speaker switch

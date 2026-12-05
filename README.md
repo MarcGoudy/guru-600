@@ -11,7 +11,7 @@
 
 <br>
 
-<p align="center"><b>A Prophet-600 emulator firmware for the M-VAVE FM-1</b><br><a href="https://github.com/MarcGoudy/guru-600/releases/tag/v1.4.3"><b>Version 1.4.3</b></a></p>
+<p align="center"><b>A Prophet-600 emulator firmware for the M-VAVE FM-1</b><br><a href="https://github.com/MarcGoudy/guru-600/releases/tag/v1.5.0"><b>Version 1.5.0</b></a></p>
 <p align="center">255 sounds · MORPH · a full editor · Mac and Windows applications · 7 languages</p>
 
 <br>
@@ -56,7 +56,7 @@ The Guru-600 turns the M-VAVE FM-1 into an emulator of the Sequential Circuits P
 ### What it adds
 
 - **A P600 sound engine** built like the original: two oscillators per voice with sync, a 24 dB filter with its own envelope, Poly-Mod, an LFO, unison and six voices.
-- **What 1982 could not do**: a high-pass filter, a sub-oscillator, white noise, a second LFO, Poly-Mod on oscillator A's pulse width, and eight voices instead of six if you choose. The factory sounds stay as they were made.
+- **What 1982 could not do**: a high-pass filter, a 12 dB filter slope, a sub-oscillator, white noise, a second LFO, Poly-Mod on oscillator A's pulse width, the resonance, oscillator B's pitch and the noise, and eight voices instead of six if you choose. The factory sounds stay as they were made.
 - **255 sounds**: the Prophet-600's 100 factory programs under their real names, 100 free sounds from the Prophet-600 community, and 55 sounds made for the Guru-600.
 - **MORPH and MUTATE**: gradually turn one sound into another, your own USER sounds too, or create a variation of a sound in one gesture.
 - **55 places of your own** for P600 sounds, in addition to the 32 USER places.
@@ -119,7 +119,7 @@ Le Guru-600 transforme le M-VAVE FM-1 en émulateur du Prophet-600 de Sequential
 ### Ce qu'il ajoute
 
 - **Un moteur sonore P600** construit comme l'original : deux oscillateurs par voix avec synchronisation, un filtre 24 dB avec son enveloppe, la Poly-Mod, un LFO, l'unisson et six voix.
-- **Ce que 1982 ne permettait pas** : un filtre passe-haut, un sous-oscillateur, un bruit blanc, un second LFO, la Poly-Mod sur la largeur d'impulsion de l'oscillateur A, et huit voix au lieu de six si vous le choisissez. Les sons d'usine restent tels qu'ils ont été créés.
+- **Ce que 1982 ne permettait pas** : un filtre passe-haut, une pente de filtre 12 dB, un sous-oscillateur, un bruit blanc, un second LFO, la Poly-Mod sur la largeur d'impulsion de l'oscillateur A, la résonance, la hauteur de l'oscillateur B et le bruit, et huit voix au lieu de six si vous le choisissez. Les sons d'usine restent tels qu'ils ont été créés.
 - **255 sons** : les 100 programmes d'usine du Prophet-600 sous leurs vrais noms, 100 sons libres de la communauté du Prophet-600 et 55 sons créés pour le Guru-600.
 - **MORPH et MUTATE** : transformer progressivement un son en un autre, vos sons USER compris, ou créer une variante d'un son en un geste.
 - **55 places à vous** pour les sons P600, en plus des 32 emplacements USER.
@@ -182,7 +182,7 @@ Der Guru-600 verwandelt den M-VAVE FM-1 in einen Emulator des Sequential Circuit
 ### Was er hinzufügt
 
 - **Eine P600-Klangerzeugung**, aufgebaut wie das Original: zwei Oszillatoren pro Stimme mit Sync, ein 24-dB-Filter mit eigener Hüllkurve, Poly-Mod, ein LFO, Unisono und sechs Stimmen.
-- **Was 1982 nicht möglich war**: ein Hochpassfilter, ein Suboszillator, weißes Rauschen, ein zweiter LFO, Poly-Mod auf die Pulsbreite von Oszillator A und, nach Wahl, acht statt sechs Stimmen. Die Werksklänge bleiben, wie sie geschaffen wurden.
+- **Was 1982 nicht möglich war**: ein Hochpassfilter, eine Filtersteilheit von 12 dB, ein Suboszillator, weißes Rauschen, ein zweiter LFO, Poly-Mod auf die Pulsbreite von Oszillator A, die Resonanz, die Tonhöhe von Oszillator B und das Rauschen und, nach Wahl, acht statt sechs Stimmen. Die Werksklänge bleiben, wie sie geschaffen wurden.
 - **255 Sounds**: die 100 Werksprogramme des Prophet-600 unter ihren echten Namen, 100 freie Sounds aus der Prophet-600-Community und 55 für den Guru-600 geschaffene Sounds.
 - **MORPH und MUTATE**: einen Sound schrittweise in einen anderen verwandeln, auch Ihre eigenen USER-Sounds, oder mit einer einzigen Geste eine Variante erzeugen.
 - **55 eigene Plätze** für P600-Sounds, zusätzlich zu den 32 USER-Plätzen.
@@ -245,7 +245,7 @@ El Guru-600 convierte el M-VAVE FM-1 en un emulador del Sequential Circuits Prop
 ### Lo que añade
 
 - **Un motor de sonido P600** construido como el original: dos osciladores por voz con sincronización, un filtro de 24 dB con su propia envolvente, Poly-Mod, un LFO, unísono y seis voces.
-- **Lo que 1982 no permitía**: un filtro paso alto, un suboscilador, un ruido blanco, un segundo LFO, la Poly-Mod sobre el ancho de pulso del oscilador A, y ocho voces en lugar de seis si lo elige. Los sonidos de fábrica siguen tal como se crearon.
+- **Lo que 1982 no permitía**: un filtro paso alto, una pendiente de filtro de 12 dB, un suboscilador, un ruido blanco, un segundo LFO, la Poly-Mod sobre el ancho de pulso del oscilador A, la resonancia, la afinación del oscilador B y el ruido, y ocho voces en lugar de seis si lo elige. Los sonidos de fábrica siguen tal como se crearon.
 - **255 sonidos**: los 100 programas de fábrica del Prophet-600 con sus nombres reales, 100 sonidos libres de la comunidad del Prophet-600 y 55 sonidos creados para el Guru-600.
 - **MORPH y MUTATE**: transformar progresivamente un sonido en otro, también sus propios sonidos USER, o crear una variación de un sonido con un solo gesto.
 - **55 lugares propios** para sonidos P600, además de las 32 posiciones USER.
@@ -308,7 +308,7 @@ Il Guru-600 trasforma l'M-VAVE FM-1 in un emulatore del Sequential Circuits Prop
 ### Cosa aggiunge
 
 - **Un motore sonoro P600** costruito come l'originale: due oscillatori per voce con sync, un filtro da 24 dB con il suo inviluppo, la Poly-Mod, un LFO, l'unisono e sei voci.
-- **Ciò che il 1982 non permetteva**: un filtro passa-alto, un suboscillatore, un rumore bianco, un secondo LFO, la Poly-Mod sulla larghezza d'impulso dell'oscillatore A, e otto voci invece di sei, a scelta. I suoni di fabbrica restano come sono stati creati.
+- **Ciò che il 1982 non permetteva**: un filtro passa-alto, una pendenza del filtro di 12 dB, un suboscillatore, un rumore bianco, un secondo LFO, la Poly-Mod sulla larghezza d'impulso dell'oscillatore A, sulla risonanza, sull'intonazione dell'oscillatore B e sul rumore, e otto voci invece di sei, a scelta. I suoni di fabbrica restano come sono stati creati.
 - **255 suoni**: i 100 programmi di fabbrica del Prophet-600 con i loro veri nomi, 100 suoni liberi della comunità del Prophet-600 e 55 suoni creati per il Guru-600.
 - **MORPH e MUTATE**: trasformare gradualmente un suono in un altro, anche i vostri suoni USER, o creare una variante di un suono con un solo gesto.
 - **55 posti tutti vostri** per i suoni P600, oltre alle 32 posizioni USER.
@@ -371,7 +371,7 @@ Guru-600 将 M-VAVE FM-1 变成 Sequential Circuits Prophet-600（1982 年）的
 ### 新增功能
 
 - **P600 音色引擎**，按原机结构打造：每个声部两个可同步的振荡器、带独立包络的 24 dB 滤波器、Poly-Mod、LFO、齐奏和六个声部。
-- **1982 年做不到的功能**：高通滤波器、副振荡器、白噪声、第二个 LFO、作用于振荡器 A 脉冲宽度的 Poly-Mod，还可选择八个复音而不是六个。出厂音色保持原样。
+- **1982 年做不到的功能**：高通滤波器、12 dB 滤波器斜率、副振荡器、白噪声、第二个 LFO、作用于振荡器 A 脉冲宽度、共振、振荡器 B 音高和噪声的 Poly-Mod，还可选择八个复音而不是六个。出厂音色保持原样。
 - **255 个音色**：Prophet-600 的 100 个出厂程序（沿用原名）、Prophet-600 社区的 100 个免费音色，以及为 Guru-600 制作的 55 个音色。
 - **MORPH 与 MUTATE**：将一个音色逐渐变为另一个音色（包括您自己的 USER 音色），或一个动作就生成某个音色的变体。
 - **55 个属于您的位置**，用于存放 P600 音色，另有 32 个 USER 位置。
@@ -434,7 +434,7 @@ Guru-600 は、M-VAVE FM-1 を、MIDI を搭載した最初期のシンセサイ
 ### 追加される機能
 
 - **P600 サウンド・エンジン**：オリジナルと同じ構成で、ボイスごとにシンク可能な 2 つのオシレーター、専用エンベロープ付きの 24 dB フィルター、Poly-Mod、LFO、ユニゾン、6 ボイスを備えています。
-- **1982 年にはできなかったこと**：ハイパス・フィルター、サブ・オシレーター、ホワイト・ノイズ、2 つ目の LFO、オシレーター A のパルス幅への Poly-Mod、そして選べば 6 ボイスではなく 8 ボイス。ファクトリー・サウンドは作られたときのままです。
+- **1982 年にはできなかったこと**：ハイパス・フィルター、12 dB のフィルター・スロープ、サブ・オシレーター、ホワイト・ノイズ、2 つ目の LFO、オシレーター A のパルス幅、レゾナンス、オシレーター B のピッチ、ノイズへの Poly-Mod、そして選べば 6 ボイスではなく 8 ボイス。ファクトリー・サウンドは作られたときのままです。
 - **255 のサウンド**：Prophet-600 の 100 のファクトリー・プログラムを本来の名前のまま収録し、さらに Prophet-600 コミュニティによる無料サウンド 100 種と、Guru-600 のために作られた 55 種を加えています。
 - **MORPH と MUTATE**：あるサウンドを別のサウンドへ徐々に変化させたり（自分の USER サウンドも使えます）、ワン・アクションでサウンドのバリエーションを作ったりできます。
 - **P600 サウンド用の自分の枠 55**。USER 枠 32 とは別にあります。

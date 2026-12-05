@@ -1560,8 +1560,8 @@
   "fr": "EDIT, page 1 sur 12."
  },
  {
-  "en": "In each voice, two sources modulate oscillator A's pitch, its pulse width and/or the filter.",
-  "fr": "Dans chaque voix, deux sources modulent la hauteur de l'oscillateur A, sa largeur d'impulsion et/ou le filtre."
+  "en": "In each voice, two sources modulate oscillator A's pitch, its pulse width, the filter and, beyond the Prophet-600, the resonance, oscillator B's pitch and the noise.",
+  "fr": "Dans chaque voix, deux sources modulent la hauteur de l'oscillateur A, sa largeur d'impulsion, le filtre et, au-delà du Prophet-600, la résonance, la hauteur de l'oscillateur B et le bruit."
  },
  {
   "en": "FILTER ENV: how much the filter envelope modulates the destination.",
@@ -1580,8 +1580,12 @@
   "fr": "8 choix"
  },
  {
-  "en": "<b>Nothing happens?</b> DEST is OFF, or both amounts are at 0 %.",
-  "fr": "<b>Rien ne se passe ?</b> DEST est sur OFF, ou les deux quantités sont à 0 %."
+  "en": "DEST 2: further destinations, which the Prophet-600 did not have, added to DEST's: OFF, RES (the filter's resonance), FRQ B (oscillator B's pitch), RES+B, NOISE (the noise level, EXTRAS 2), RES+N, B+NOIS, ALL (all three).",
+  "fr": "DEST 2 : d'autres destinations, que le Prophet-600 n'avait pas, en plus de celles de DEST : OFF, RES (la résonance du filtre), FRQ B (la hauteur de l'oscillateur B), RES+B, NOISE (le niveau du bruit, EXTRAS 2), RES+N, B+NOIS, ALL (les trois)."
+ },
+ {
+  "en": "<b>Nothing happens?</b> DEST and DEST 2 are OFF, or both amounts are at 0 %.",
+  "fr": "<b>Rien ne se passe ?</b> DEST et DEST 2 sont sur OFF, ou les deux quantités sont à 0 %."
  },
  {
   "en": "FILTER ENV to FRQ A sweeps oscillator A's pitch at each note, up to five octaves: a sync sweep when SYNC is on (page 3), a zap or a drop otherwise.",
@@ -1594,6 +1598,10 @@
  {
   "en": "OSC B modulates even when mixed out (MIXER at 0 %) or set to OFF (it then acts as a triangle): use it purely as a modulator.",
   "fr": "OSC B module même hors du mixage (MIXER à 0 %) ou sur OFF (il agit alors comme un triangle) : utilisez-le uniquement comme modulateur."
+ },
+ {
+  "en": "DEST 2: FILTER ENV to RES makes the filter sing at the start of each note; OSC B to FRQ B makes oscillator B modulate its own pitch: a rougher, noisier tone as the amount rises; FILTER ENV to NOISE adds a burst of breath at each attack, even with NOISE at 0 %.",
+  "fr": "DEST 2 : FILTER ENV vers RES fait chanter le filtre au début de chaque note ; avec OSC B vers FRQ B, l'oscillateur B module sa propre hauteur : un son de plus en plus rugueux et bruité à mesure que la quantité monte ; FILTER ENV vers NOISE ajoute un souffle à chaque attaque, même avec NOISE à 0 %."
  },
  {
   "en": "2/12 · OSC",
@@ -1860,8 +1868,8 @@
   "fr": "EDIT, page 8 sur 12."
  },
  {
-  "en": "More of what 1982 could not do: a high-pass filter, a sub-oscillator and noise, set per sound.",
-  "fr": "Encore ce que 1982 ne permettait pas : un filtre passe-haut, un sous-oscillateur et du bruit, réglés par chaque son."
+  "en": "More of what 1982 could not do: a high-pass filter, a sub-oscillator, noise and a second filter slope, set per sound.",
+  "fr": "Encore ce que 1982 ne permettait pas : un filtre passe-haut, un sous-oscillateur, du bruit et une seconde pente de filtre, réglés par chaque son."
  },
  {
   "en": "HIGH-PASS: a 12 dB high-pass filter after the 24 dB filter, from about 30 Hz to 3.5 kHz: it thins the sound from below. 0 %: off.",
@@ -1876,8 +1884,16 @@
   "fr": "Un bruit blanc, ajouté au mixage avant le filtre : souffle, vent, percussions. 0 % : aucun."
  },
  {
-  "en": "The factory sounds load with all three at 0 %, as they were made: nothing changes until you turn them. Your places keep them (chapter {ch:keep}).",
-  "fr": "Les sons d'usine se chargent avec les trois à 0 %, tels qu'ils ont été créés : rien ne change tant que vous ne les tournez pas. Vos places les gardent (chapitre {ch:keep})."
+  "en": "The filter's slope: 24 dB (the Prophet-600's, four poles) or 12 dB (two poles): brighter, more open, the resonance still there.",
+  "fr": "La pente du filtre : 24 dB (celle du Prophet-600, quatre pôles) ou 12 dB (deux pôles) : plus brillant, plus ouvert, la résonance toujours là."
+ },
+ {
+  "en": "24 dB, 12 dB",
+  "fr": "24 dB, 12 dB"
+ },
+ {
+  "en": "The factory sounds load with HPF, SUB and NOISE at 0 % and SLOPE at 24 dB, as they were made: nothing changes until you turn them. Your places keep them (chapter {ch:keep}).",
+  "fr": "Les sons d'usine se chargent avec HPF, SUB et NOISE à 0 % et SLOPE sur 24 dB, tels qu'ils ont été créés : rien ne change tant que vous ne les tournez pas. Vos places les gardent (chapitre {ch:keep})."
  },
  {
   "en": "NOISE alone (both oscillators OFF, page 2) with the filter and its envelope gives snares, hi-hats and wind; with high RESONANCE, a whistling wind.",
@@ -1996,8 +2012,8 @@
   "fr": "Ce que contient un son P600"
  },
  {
-  "en": "Each of the 255 P600 sounds sets the pages above, plus the amplifier envelope (ENV), the LFO (rate, shape, destinations and amount) and the track's effect sends (FX). Loading a sound resets all of these, and also the INSERT, the MOD slots, ENV DEST, LFO 2 and the VOICE settings; VINTAGE goes back to 24. What the Guru-600 adds (EXTRAS 2, POLY, LFO B) comes back off, with six voices, unless the sound is one of your places, which keeps them. What stays unchanged: the track's level, pan and mute, the scale and the chord keys (SCL), the arpeggiator (ARP), the SLICER, and the sequence with its length and swing. Chapter {ch:panel} shows where each knob of the real Prophet-600 is on the Guru-600.",
-  "fr": "Chacun des 255 sons P600 règle les pages ci-dessus, plus l'enveloppe d'amplitude (ENV), le LFO (vitesse, forme, destinations et quantité) et les envois d'effets de la piste (FX). Charger un son redéfinit tout cela, ainsi que l'INSERT, les emplacements de MOD, ENV DEST, LFO 2 et les réglages VOICE ; VINTAGE revient à 24. Ce qu'ajoute le Guru-600 (EXTRAS 2, POLY, LFO B) revient coupé, en six voix, sauf si le son est l'une de vos places, qui les garde. Ce qui reste tel quel : le niveau, le panoramique et la sourdine de la piste, la gamme et les accords (SCL), l'arpégiateur (ARP), le SLICER, et la séquence avec sa longueur et son swing. Le chapitre {ch:panel} montre où se trouve chaque bouton du vrai Prophet-600 sur le Guru-600."
+  "en": "Each of the 255 P600 sounds sets the pages above, plus the amplifier envelope (ENV), the LFO (rate, shape, destinations and amount) and the track's effect sends (FX). Loading a sound resets all of these, and also the INSERT, the MOD slots, ENV DEST, LFO 2 and the VOICE settings; VINTAGE goes back to 24. What the Guru-600 adds (EXTRAS 2, POLY, LFO B, DEST 2) comes back off, with six voices, unless the sound is one of your places, which keeps them. What stays unchanged: the track's level, pan and mute, the scale and the chord keys (SEL), the arpeggiator (ARP), the SLICER, and the sequence with its length and swing. Chapter {ch:panel} shows where each knob of the real Prophet-600 is on the Guru-600.",
+  "fr": "Chacun des 255 sons P600 règle les pages ci-dessus, plus l'enveloppe d'amplitude (ENV), le LFO (vitesse, forme, destinations et quantité) et les envois d'effets de la piste (FX). Charger un son redéfinit tout cela, ainsi que l'INSERT, les emplacements de MOD, ENV DEST, LFO 2 et les réglages VOICE ; VINTAGE revient à 24. Ce qu'ajoute le Guru-600 (EXTRAS 2, POLY, LFO B, DEST 2) revient coupé, en six voix, sauf si le son est l'une de vos places, qui les garde. Ce qui reste tel quel : le niveau, le panoramique et la sourdine de la piste, la gamme et les accords (SEL), l'arpégiateur (ARP), le SLICER, et la séquence avec sa longueur et son swing. Le chapitre {ch:panel} montre où se trouve chaque bouton du vrai Prophet-600 sur le Guru-600."
  },
  {
   "en": "To start from scratch: hold EDIT and press the CLEAN key (G5), then OCT+ to confirm CLEAN INIT SOUND?. You get the plain P600 voice: two sawtooths, no effects and no modulation (chapter {ch:layers}). The INIT key (F5) loads the engine's first sound instead.",
@@ -3532,8 +3548,8 @@
   "fr": "Les crédits et licences de Felucca, avec un QR code vers son site ; PRESETS fait défiler. OCT− pour revenir."
  },
  {
-  "en": "<b>2ND CORE</b>: the FM-1's chip has two cores; since version 1.4.0, the Guru-600 uses both. With 2ND CORE ON, part of the tracks' work moves to the second, and the load drops (measured on the FM-1 with four tracks, effects and a big chord: from 72 % to 60 %). It leaves room, so the sound stays clean when everything plays at once (four tracks, both INSERTs, heavy sounds), and it is what makes room for the P600's eight voices (MIXER › POLY). It is still a trial option (BETA): if anything goes wrong, it switches itself off and everything carries on.",
-  "fr": "<b>2ND CORE</b> : la puce du FM-1 a deux cœurs ; depuis la version 1.4.0, le Guru-600 utilise les deux. Avec 2ND CORE sur ON, une partie du calcul des pistes passe sur le second, et la charge baisse (mesurée sur le FM-1 avec quatre pistes, des effets et un gros accord : de 72 % à 60 %). Il laisse de la marge, pour que le son reste propre quand tout joue en même temps (quatre pistes, les deux INSERT, des sons lourds), et c'est lui qui fait de la place aux huit voix du P600 (MIXER › POLY). C'est encore une option en essai (BETA) : en cas de souci, elle se désactive d'elle-même et tout continue."
+  "en": "<b>2ND CORE</b>: the FM-1's chip has two cores; since version 1.4.0, the Guru-600 uses both. With 2ND CORE ON, part of the tracks' work moves to the second, and the load drops (measured on the FM-1 with four tracks, effects and a big chord: from 72 % to 60 %). It leaves room, so the sound stays clean when everything plays at once (four tracks, both INSERTs, heavy sounds), and it is what makes room for the P600's eight voices (MIXER › POLY). If anything goes wrong, it switches itself off and everything carries on.",
+  "fr": "<b>2ND CORE</b> : la puce du FM-1 a deux cœurs ; depuis la version 1.4.0, le Guru-600 utilise les deux. Avec 2ND CORE sur ON, une partie du calcul des pistes passe sur le second, et la charge baisse (mesurée sur le FM-1 avec quatre pistes, des effets et un gros accord : de 72 % à 60 %). Il laisse de la marge, pour que le son reste propre quand tout joue en même temps (quatre pistes, les deux INSERT, des sons lourds), et c'est lui qui fait de la place aux huit voix du P600 (MIXER › POLY). En cas de souci, il se désactive de lui-même et tout continue."
  },
  {
   "en": "<b>Felucca</b> · Felucca's menu page describes the menu of the original firmware. Details: <a href=\"https://github.com/hugelton/Felucca/wiki/Menu\">github.com/hugelton/Felucca/wiki/Menu</a> (in English).",

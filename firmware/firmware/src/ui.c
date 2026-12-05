@@ -82,7 +82,7 @@ static uint32_t up_gen;                      /* bumped on every user bank change
 #define PREF_SEL_PAGE (0x10u << 16)
 #define PREF_WAKE_PANEL (0x20u << 16)
 #define PREF_SEL_HI (0x40u << 16)
-#define PREF_CPU2_ON (0x80u << 16)              /* MENU > SYSTEM > 2ND CORE ON (BETA): the second core from the next
+#define PREF_CPU2_ON (0x80u << 16)              /* MENU > SYSTEM > 2ND CORE ON (Guru-600 1.5.0: no longer BETA): the second core from the next
                                                  * power-on (main.c); clear = OFF, one core as 1.6 (every older setting:
                                                  * 1.6 never set bit 7). It turns itself OFF when core 1 misreads
                                                  * (hal/fm1_cpu1.h). (The 1.6.1 dual-core beta build had it the other
@@ -1688,7 +1688,8 @@ static void mph_mutate(void)
     static const uint8_t MUT[] = {P_E0, P_E0 + 1, P_E0 + 2, P_E0 + 3, P_E0 + 4, P_E0 + 5, P_E0 + 6, P_E0 + 7,
                                   P_FM1_ATK, P_FM1_DEC, P_FM1_SUS, P_FM1_REL, P_FM2_ATK, P_FM2_DEC, P_FM2_SUS,
                                   P_FM2_REL, P_FM3_ATK, P_FM3_DEC, P_FM3_SUS, P_ATK, P_DEC, P_SUS, P_REL, P_LRATE,
-                                  P_FM4_DEC, P_FM4_SUS, P_FM4_REL, P_FM1_LEVEL, P_FM2_LEVEL};   /* (1.4.0: HPF SUB NOISE,
+                                  P_FM4_DEC, P_FM4_SUS, P_FM4_REL, P_FM1_LEVEL, P_FM2_LEVEL,
+                                  P_ED_FX, P_FTYPE};   /* (1.5.0: PM D2, SLOPE, switches; 1.4.0: HPF SUB NOISE,
                                   * LFO B's RATE and DEPTH; not POLY nor LFO B's DEST: a variant keeps its voices, turns no
                                   * LFO on) */
     track_t *t = TSEL;

@@ -43,6 +43,12 @@ PW	pulse width
 PM B	poly mod B
 PM DS	poly mod destination
 PM EN	poly mod envelope
+PM D2	poly mod destination 2
+RES+B	resonance and B
+RES+N	resonance and noise
+B+NOIS	B and noise
+FRQ+PW	frequency and pulse width
+FLT+PW	filter and pulse width
 DST	distortion
 DEC	decay
 CLRSQ	clear sequence

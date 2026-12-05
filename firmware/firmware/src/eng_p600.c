@@ -47,6 +47,10 @@ enum { P6_A_WAV, P6_A_FRQ, P6_B_WAV, P6_B_FRQ, P6_CUT, P6_RES, P6_MIX, P6_FENV }
 enum { P6L2_PITCH, P6L2_PWA, P6L2_PWB, P6L2_FILT, P6L2_AMP, P6L2_OFF };
 #define P6_POLY P_FM4_LEVEL      /* MIXER's POLY: 0 = eight voices, anything else six (DIGITAL's OP4 LEVEL, 127 in every
                                   * stored sound: six, as the original; voice.c trk_nvoice) */
+/* Guru-600 1.5.0 (5/12/2026, Marc): POLY-MOD's further destinations and the filter's 12 dB slope, in two track values
+ * no P600 sound used (a preset load sets both to 0, ui.c preset_params: the sound exactly as before) */
+#define P6_PMD2 P_ED_FX          /* POLY MOD > PM D2: bit 0 RES, 1 FRQ B, 2 NOISE (as PM DS's bits) */
+#define P6_SLOPE P_FTYPE         /* EXTRAS 2 > SLOPE: 0 24 dB (the original's), 1 12 dB (the ladder's second stage) */
 
 /* the waves an oscillator sums: bit 0 saw, 1 triangle, 2 pulse */
 static const char *const N_P6_WAVE[] = {"OFF", "SAW", "TRI", "SAW+T", "PLS", "SAW+P", "TRI+P", "ALL"};
@@ -95,8 +99,9 @@ static inline int32_t p6_mul(int32_t q, int32_t a) { return (q * (a >> 3) + 2048
 static inline int32_t p6_mq(int32_t q, int32_t a) { return (q * a + 16384) >> 15; }
 
 /* one sample of the ladder (Zavalishin's zero-delay form, the input through tanh): in about +-16384, the stages
- * within +-65535 (b * 65535 fits 32 bits) */
-static inline int32_t p6_ladder(const p6lad_t *c, int32_t in, int32_t *st)
+ * within +-65535 (b * 65535 fits 32 bits). Its four-pole output; *y2 (Guru-600 1.5.0: SLOPE 12 dB) the second
+ * stage's, the feedback still from the fourth (the resonance as at 24 dB) */
+static inline int32_t p6_ladder(const p6lad_t *c, int32_t in, int32_t *st, int32_t *y2)
 {
     int32_t g = c->g, b = c->b, y, x, sig;
     sig = p6_mul(b, st[3] + p6_mul(g, st[2] + p6_mul(g, st[1] + p6_mul(g, st[0]))));
@@ -106,10 +111,12 @@ static inline int32_t p6_ladder(const p6lad_t *c, int32_t in, int32_t *st)
     st[0] = clamp(2 * y - st[0], -65535, 65535);
     y = p6_mq(g, y) + p6_mq(b, st[1]);
     st[1] = clamp(2 * y - st[1], -65535, 65535);
+    sig = y;                                          /* (the second stage's output) */
     y = p6_mq(g, y) + p6_mq(b, st[2]);
     st[2] = clamp(2 * y - st[2], -65535, 65535);
     y = p6_mq(g, y) + p6_mq(b, st[3]);
     st[3] = clamp(2 * y - st[3], -65535, 65535);
+    *y2 = sig;
     return y;
 }
 
@@ -236,7 +243,8 @@ static void p600_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const 
     int32_t pa = m->pitch16 + (p[P_E0 + P6_A_FRQ] - 24) * 16;
     int32_t pb = m->pitch16 + (p[P_E0 + P6_B_FRQ] - 24) * 16;
     int32_t pmenv = (fenv * p[P6_PMENV]) >> 7;        /* Q15 */
-    int32_t pmb = p[P6_PMB] * (dst ? 1 : 0);
+    uint32_t d2 = (uint32_t)p[P6_PMD2] & 7u, two = p[P6_SLOPE] == 1;   /* (1.5.0: PM D2, SLOPE) */
+    int32_t pmb = p[P6_PMB] * (dst | d2 ? 1 : 0);
     int32_t kbd = ((kq >> 4) * (v->pitch16 - 36 * 16) * 150) >> 8;   /* FULL: 1.17 cutoff steps a semitone */
     int32_t cut = (p[P_E0 + P6_CUT] << 8) + m->cutoff + kbd + ((fenv * p[P_E0 + P6_FENV]) >> 7) + cdrift;
     int32_t k = p[P_E0 + P6_RES] * 23406 / 127;      /* 0 .. 5.7 (Q12): self-oscillation past 7 of 10 (k 4), as the
@@ -252,11 +260,20 @@ static void p600_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const 
     p6x_t *x = p6x_of(t, v);
     int32_t hg = p[P6_HPF] ? p6_g(p[P6_HPF] * 96 / 127 << 8) : 0;   /* (Q15; 0: no high-pass, nothing computed) */
     int32_t sub = (127 - clamp(p[P6_SUB], 0, 127)) * 129, nzl = p[P6_NOIS] * 129;   /* 0..16383 */
+    int32_t pbq = 0, bfx = 0, nzb = nzl;              /* (1.5.0, PM D2 > FRQ B from OSC B: B's pitch, its fine factor) */
     p6_tables();
     if (dst & 1u)
         pa += (((pmenv * 960) >> 15) * wf) >> 8;      /* PM ENV -> FRQ A: up to 5 octaves */
     if (dst & 2u)
         cut += (pmenv * wt) >> 8;                     /* PM ENV -> FILT */
+    if (d2) {                                         /* Guru-600 1.5.0, PM D2: what 1982's POLY-MOD could not reach */
+        if (d2 & 1u)                                  /* PM ENV -> RES: up to the whole knob */
+            k = clamp(k + ((pmenv * 23406) >> 15), 0, 23406), comp = 4096 + (k >> 2);
+        if (d2 & 2u)                                  /* PM ENV -> FRQ B: up to 5 octaves, as FRQ A */
+            pb += (pmenv * 960) >> 15;
+        if (d2 & 4u)                                  /* PM ENV -> NOISE: the noise's level up to full */
+            nzl = clamp(nzl + (pmenv >> 1), 0, 16383), nzb = nzl;
+    }
     int32_t pwq = (int32_t)(pwa >> 16);               /* PW A, Q16 of the cycle */
     int32_t l2d = t->p[P6_L2DST] < P6L2_OFF ? t->p[P6_L2DST] : P6L2_OFF;
     int32_t l2 = l2d < P6L2_OFF ? (p6mem_of(t)->l2 * (127 - clamp(t->p[P6_L2AMT], 0, 127))) >> 7 : 0;   /* +-32767 */
@@ -283,27 +300,44 @@ static void p600_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const 
 
     inca += (uint32_t)((int32_t)(inca >> 12) * (m->fine + drift));
     incb += (uint32_t)((int32_t)(incb >> 12) * (m->fine - drift));
+    if ((d2 & 2u) && pmb) {                           /* (1.5.0: FRQ B from OSC B, a sample's own: cents_inc in two parts) */
+        int32_t ct = p[P6_BFIN] * 100 / 127, d16 = ct * 16 / 100;
+        pbq = pb + d16;
+        bfx = (ct * 16 - d16 * 100) * 2367 / 16000 + m->fine - drift;
+    }
     p6_coef(&c, cut, k);
+    uint32_t was = ((uint32_t)x->sub >> 1) & 1u, xf = was != two;   /* (1.5.0: SLOPE's fade, Q15 a sample) */
+    int32_t xs = n ? 32768 / (int32_t)n : 0, xg = 0;
     for (i = 0; i < n; i++) {
         int32_t b = p6_osc_m(wb, wb1, mk, ph1, incb, pwb), a, s;
-        uint32_t ia = inca;
+        uint32_t ia = inca, ib = incb;
         if (pmb) {                                    /* POLY-MOD from OSC B at audio rate */
             int32_t src = wb ? b : osc_tri(ph1);
             int32_t d = (src * pmb) >> 7;             /* +-32767 at full */
             if (dst & 1u)
                 ia = pitch_inc(clamp(pa + ((((d * 768) >> 15) * wf) >> 8), 0, 2047));   /* up to +-4 octaves */
-            if ((dst & 2u) && !(i & 3u))              /* the cutoff every 4 samples (11 kHz): a divide less */
-                p6_coef(&c, cut + (((d >> 1) * wt) >> 8), k);
+            if (!(i & 3u)) {                          /* the cutoff every 4 samples (11 kHz): a divide less */
+                if (d2 & 1u)                          /* (1.5.0: RES from OSC B, +-half the knob) */
+                    p6_coef(&c, cut + (dst & 2u ? ((d >> 1) * wt) >> 8 : 0), clamp(k + ((d * 11703) >> 15), 0, 23406));
+                else if (dst & 2u)
+                    p6_coef(&c, cut + (((d >> 1) * wt) >> 8), k);
+            }
             if (dst & 4u)                             /* PW A from OSC B: +-45 % of the cycle */
                 pwa = (uint32_t)clamp(pwq + ((((d * 29491) >> 15) * wp) >> 8), 1311, 64225) << 16;
+            if (d2 & 2u) {                            /* (1.5.0: FRQ B from OSC B itself: its own FM, up to +-4 octaves) */
+                ib = pitch_inc(clamp(pbq + ((d * 768) >> 15), 0, 2047));
+                ib += (uint32_t)((int32_t)(ib >> 12) * bfx);
+            }
+            if (d2 & 4u)                              /* (1.5.0: NOISE from OSC B: its level follows B, up to full) */
+                nzl = clamp(nzb + (d >> 1), 0, 16383);
         }
         a = p6_osc_m(wa, wa1, mk, ph0, ia, pwa);
         ph0 += ia;
         if (ph0 < ia)                                 /* (OSC A wrapped: the sub-oscillator's half period ends) */
-            x->sub = !x->sub;
-        ph1 += incb;
-        if (sync && ph1 < incb) {                     /* OSC B wrapped: OSC A restarts with it */
-            uint32_t to = (ph1 / ((incb >> 16) | 1u)) * (ia >> 16);
+            x->sub ^= 1;                              /* (bit 0; bit 1: the slope the last block ended on) */
+        ph1 += ib;
+        if (sync && ph1 < ib) {                       /* OSC B wrapped: OSC A restarts with it */
+            uint32_t to = (ph1 / ((ib >> 16) | 1u)) * (ia >> 16);
             ph0 = ks >= 256 ? to : ph0 + (uint32_t)((((int32_t)(to - ph0)) >> 8) * ks);   /* (MORPH: part way) */
         }
         {
@@ -311,11 +345,21 @@ static void p600_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const 
             s = mulq15(a, ma) + mulq15(b, mb) + (int32_t)(r >> 24) - 128;   /* the circuit's hiss:
                                                                      * what a self-oscillating filter starts from */
             if (sub)                                  /* EXTRAS 2: SUB and NOISE into the mixer */
-                s += x->sub ? sub : -sub;
+                s += x->sub & 1 ? sub : -sub;
             if (nzl)
                 s += ((int32_t)r >> 16) * nzl >> 15;
         }
-        s = (p6_ladder(&c, s >> 1, st) * comp) >> 11;   /* (x2: the level of the other engines) */
+        {
+            int32_t y2, y4 = p6_ladder(&c, s >> 1, st, &y2);
+            if (xf) {                                 /* (1.5.0: SLOPE changed: from the old output to the new over
+                                                         * this block, no click) */
+                int32_t a0 = was ? y2 : y4, a1 = two ? y2 : y4;
+                xg += xs;
+                s = a0 + (((a1 - a0) >> 2) * xg >> 13);
+            } else
+                s = two ? y2 : y4;
+        }
+        s = (s * comp) >> 11;                         /* (x2: the level of the other engines) */
         if (l2amp < 32767)                            /* LFO B > AMP */
             s = mulq15(s, l2amp);
         if (hg) {                                     /* EXTRAS 2: HPF, two one-pole high-passes (zero-delay form) */
@@ -329,6 +373,7 @@ static void p600_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const 
         out[i] += voice_amp(soft_knee(s, 16000), m, i) << 2;   /* (x4: +6 dB over the other engines, as loud as the
                                                              * loudest firmwares; the master limiter holds the chords) */
     }
+    x->sub = (x->sub & 1) | (int32_t)(two << 1);      /* (1.5.0: the slope this block ended on) */
     v->ph[0] = ph0;
     v->ph[1] = ph1;
     v->s[3] = nz;
@@ -741,6 +786,7 @@ static uint32_t p600_rename(uint32_t dest, const uint8_t *s, uint32_t n)
     if (at < 0)
         return 3u;
     m = p6_imp[at];
+    p6_put_x2 = p6st.x2[at];                           /* (1.5.0: its new values kept: a rename made them neutral) */
     for (i = 0; i < 16u; i++)
         m.name[i] = i < n && i < 11u ? (char)(s[i] >= 0x20u && s[i] < 0x7Fu ? s[i] : '?') : 0;
     return (p6_put(dest, &m) & 0xF00u) == P6SX_KEPT ? 0u : 1u;
@@ -757,7 +803,8 @@ static uint32_t p600_store_track(const track_t *t, uint32_t dest)
         const int16_t *p = t->p;
         p6_put_x2.hpf = (uint8_t)p[P6_HPF]; p6_put_x2.sub = (uint8_t)p[P6_SUB]; p6_put_x2.nois = (uint8_t)p[P6_NOIS];
         p6_put_x2.poly = (uint8_t)(p[P6_POLY] != 0); p6_put_x2.l2rate = (uint8_t)p[P6_L2RATE];
-        p6_put_x2.l2amt = (uint8_t)p[P6_L2AMT]; p6_put_x2.l2dst = (uint8_t)p[P6_L2DST]; p6_put_x2.rsv = 0;
+        p6_put_x2.l2amt = (uint8_t)p[P6_L2AMT]; p6_put_x2.l2dst = (uint8_t)p[P6_L2DST];
+        p6_put_x2.rsv = (uint8_t)(((uint32_t)p[P6_PMD2] & 7u) | ((uint32_t)(p[P6_SLOPE] == 1) << 3));   /* (1.5.0) */
     }
     p6_bare_name(src < 255u ? src : dest, m.name);
     if (!m.name[0] || str_eq(m.name, "EMPTY"))
@@ -915,10 +962,14 @@ static void p600_preset(int16_t *p, uint32_t pi)      /* (Guru-600: an array, a 
     p[P6_L2AMT] = 127;
     p[P6_L2DST] = P6L2_OFF;
     p[P6_POLY] = 1;                                   /* six voices, as the original (Marc: eight only when chosen) */
+    p[P6_PMD2] = 0;                                   /* 1.5.0: no further POLY-MOD destination, the 24 dB slope */
+    p[P6_SLOPE] = 0;
     if (at >= 0) {                                    /* a kept place: its own new values (1.4.0; version 1: neutral) */
         const p6x2_t *y = &p6st.x2[at];
         p[P6_HPF] = y->hpf; p[P6_SUB] = y->sub; p[P6_NOIS] = y->nois; p[P6_POLY] = y->poly;
         p[P6_L2RATE] = y->l2rate; p[P6_L2AMT] = y->l2amt; p[P6_L2DST] = y->l2dst;
+        p[P6_PMD2] = y->rsv & 7u;                     /* (1.5.0: rsv bits 0..2 PM D2, bit 3 SLOPE; 0 before 1.5.0) */
+        p[P6_SLOPE] = (y->rsv >> 3) & 1u;
     }
     p[P_LRATE] = x->lfo[0];
     p[P_LWAVE] = x->lfo[1];

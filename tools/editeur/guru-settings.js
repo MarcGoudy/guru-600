@@ -18,7 +18,7 @@ let menuItems = [
   [21, 0, 0, "MIDI IN", 3, "CH1-4|SEL|CH5-8|CH9-12|CH13-16|TRACK"], [22, 1, 0, "TUNE", 2, "ct"], [34, 0, 0, "EFFECTS", 2, "ON|OFF"],   // (Guru-600 1.4.0: OFF, every effect off) [24, 0, 0, "HELP", 4, "OFF|ON"],
   [25, 0, 0, "SELECT", 1, "BPM|PAGE|MODW|VEL"], [26, 0, 0, "T1 CHANNEL", 3, N_CH.join("|")], [27, 0, 1, "T2 CHANNEL", 3, N_CH.join("|")],
   [28, 0, 2, "T3 CHANNEL", 3, N_CH.join("|")], [29, 0, 3, "T4 CHANNEL", 3, N_CH.join("|")], [30, 0, 0, "AUTO SELECT", 3, "OFF|ON"],
-  [32, 0, 1, "2ND CORE", 4, "OFF|ON (BETA)"],   // (1.4.0: ON, the firmware switches it on once)
+  [32, 0, 1, "2ND CORE", 4, "OFF|ON"],   // (1.4.0: ON, the firmware switches it on once)
   [33, 0, 0, "MIDI KNOBS", 3, "ON|OFF"],   // (Guru-600 1.1.0: the KeyStep's knobs turn KNOB 1..4)
 ].map(([id, kind, v, name, tab, n]) => ({ id, kind, v, lo: kind ? -50 : 0, hi: kind ? 50 : n.split("|").length - 1, name, tab,
   tabn: ["DISPLAY", "CONTROL", "AUDIO", "MIDI", "SYSTEM"][tab], names: n.split("|") }));

@@ -124,6 +124,19 @@ body.flat #bpm.b1 { background: color-mix(in srgb, var(--trk) 45%, transparent);
 .grp > .gt { font: 600 16px/1.1 "Barlow C"; text-align: center; height: var(--gth, 26px); display: flex; align-items: center; justify-content: center; white-space: pre; }
 .grp > .gt:empty { height: 0; }
 .grp > .items { display: flex; justify-content: space-evenly; align-items: flex-start; width: 100%; }
+.grp > .items.r2 { margin-top: 5px; }   /* (Guru-600 1.5.0: a group's second row, its switches lower) */
+.grp.two { padding-top: 15px; }
+.radio.h { flex-direction: row; gap: 14px; }   /* (1.5.0: a choice on one line) */
+.item.line { flex-direction: row; align-items: center; gap: 14px; }
+.item.line > .tl { height: auto; }
+#flt .grp > .items.r2 { margin-top: 8px; padding-top: 7px; border-top: var(--rule-w) solid var(--c); }   /* (Marc 5/12: a rule above KEYBOARD) */
+.sec > .ttl.hd { display: flex; align-items: center; justify-content: space-between; }   /* (1.5.0: a choice in the title bar) */
+.ttl.hd .item { flex-direction: row; }
+.ttl.hd .radio.h { flex-direction: row; gap: 14px; margin: 0 4px 0 0; }
+.ttl.hd .radio > div { text-transform: none; color: #f1efe8; }
+.grp.two .sw { height: 30px; margin-top: 3px; }
+.item > .sl.nc { text-transform: none; }   /* (1.5.0: "12 dB" as written) */
+.grp.two .item > .sl { font-size: 14px; margin-top: 3px; }
 .item { display: flex; flex-direction: column; align-items: center; }
 .item > .tl { font: 600 16px/1.1 "Barlow C"; height: var(--tlh, 26px); display: flex; align-items: center; text-align: center; white-space: pre; }
 .item > .sl { font: 600 var(--slf, 17px)/1 "Barlow C"; margin-top: 6px; white-space: nowrap; }
@@ -638,15 +651,15 @@ body.flat .fdr i { box-shadow: none; }
 </head>
 <body>
 <div id="stage"></div>
-<script src="guru-families.js?v=1.4.3"></script>
-<script src="guru-link.js?v=1.4.3"></script>
+<script src="guru-families.js?v=1.5.0"></script>
+<script src="guru-link.js?v=1.5.0"></script>
 <script>
 "use strict";
 /* ------------------------------------------------------------------ the parameters (core.h P_*, params.c) --- */
 const PE0 = 108;   // P_E0 (INFO says it; 103 since 1.5, 108 with INSERT 2: Guru-600 10/11)
 const P = { LEVEL: 0, DIST: 33, CHOR: 34, DLY: 35, REV: 36, PAN: 39, SPRD: 95, ATK: 1, DEC: 2, SUS: 3, REL: 4, LRATE: 9, LWAVE: 10, LD_PIT: 13, LD_FLT: 14, LD_SHP: 15, VOICE: 37, GLIDE: 38, DETUNE: 44,
   VEL: 57, WHEEL: 60, FATK: 61, FDEC: 62, FSUS: 63, FREL: 64, APW: 66, BPW: 67, BFIN: 68, SYNC: 69, PMENV: 71, PMB: 72, PMDST: 73,
-  KBD: 74, L2RATE: 65, L2AMT: 70, L2DST: 75, VINT: 76, HPF: 77, SUB: 78, NOIS: 79, POLY: 80, AWAV: PE0, AFRQ: PE0 + 1, BWAV: PE0 + 2, BFRQ: PE0 + 3, CUT: PE0 + 4, RES: PE0 + 5, MIX: PE0 + 6, FENV: PE0 + 7 };
+  KBD: 74, PMD2: 8, SLOPE: 101, L2RATE: 65, L2AMT: 70, L2DST: 75, VINT: 76, HPF: 77, SUB: 78, NOIS: 79, POLY: 80, AWAV: PE0, AFRQ: PE0 + 1, BWAV: PE0 + 2, BFRQ: PE0 + 3, CUT: PE0 + 4, RES: PE0 + 5, MIX: PE0 + 6, FENV: PE0 + 7 };
 const F = { INT: 0, PCT: 1, BIPCT: 2, TIME: 3, LFOHZ: 4, CUTOFF: 5, DB: 6, ENUM: 8, ONOFF: 11, PAN: 100 };
 const D = {};   // descriptors: {fmt, min, max, def, unit}
 const dsc = (fmt, min, max, def, unit = "") => ({ fmt, min, max, def, unit });
@@ -663,6 +676,8 @@ Object.assign(D, {
   [P.FENV]: dsc(F.PCT, 0, 127, 40),
   // Guru-600 1.4.0, EXTRAS 2 (firmware eng_p600.c): SUB stored 127 - level (127: none); POLY 1 = six voices, 0 = eight
   [P.HPF]: dsc(F.PCT, 0, 127, 0), [P.SUB]: dsc(F.PCT, 0, 127, 127), [P.NOIS]: dsc(F.PCT, 0, 127, 0),
+  // Guru-600 1.5.0 (firmware eng_p600.c P6_PMD2, P6_SLOPE): POLY-MOD's further destinations (bits RES, FREQ B, NOISE), the filter's slope
+  [P.PMD2]: dsc(F.ENUM, 0, 7, 0), [P.SLOPE]: Object.assign(dsc(F.ENUM, 0, 1, 0), { names: ["24 dB", "12 dB"] }),
   [P.POLY]: Object.assign(dsc(F.ENUM, 0, 1, 1), { names: ["8", "6"], order: [1, 0] }),   // (shown 6 then 8: a turn right = 8)
   // LFO B (1.4.0): its DEPTH stored 127 - depth, its DEST past the names (127, older sounds) = OFF
   [P.L2RATE]: dsc(F.LFOHZ, 0, 127, 60), [P.L2AMT]: dsc(F.PCT, 0, 127, 127),
@@ -713,7 +728,8 @@ const S = (id, bit, o = {}) => ({ k: "sw", id, bit, ...o });   // a switch: bit 
 const SECTIONS = [
   { id: "pm", t: "POLY-MOD", c: "pm", box: [12, 155, 386, 332], groups: [
     { t: "SOURCE AMOUNT", items: [K(P.PMENV, { sl: "FIL ENV", slv: 1 }), K(P.PMB, { sl: "OSC B", slv: 1 })], gtDy: -17, dy: 0 },   // (Marc 24/11: the titles near the top, as in VOICE; the knobs stay)
-    { t: "DESTINATION", items: [S(P.PMDST, 1, { sl: "FREQ A" }), S(P.PMDST, 2, { sl: "FILTER" }), S(P.PMDST, 4, { sl: "PW A" })], gtDy: -17, dy: 13 }] },   // (Guru-600 1.4.0: PW A, bit 2)   // (Marc 11/11 : le titre et les interrupteurs à la hauteur de ceux d'OSCILLATOR A)
+    { t: "DESTINATION", items: [S(P.PMDST, 1, { sl: "FREQ A" }), S(P.PMDST, 2, { sl: "FILTER" }), S(P.PMDST, 4, { sl: "PW A" })],
+      items2: [S(P.PMD2, 1, { sl: "RES" }), S(P.PMD2, 2, { sl: "FREQ B" }), S(P.PMD2, 4, { sl: "NOISE" })], gtDy: -17, two: 1 }] },   // (1.5.0: a second row, PM D2)   // (Guru-600 1.4.0: PW A, bit 2)   // (Marc 11/11 : le titre et les interrupteurs à la hauteur de ceux d'OSCILLATOR A)
   { id: "lfo", t: "LFO", c: "lfo", box: [12, 340, 386, 569], groups: [
     { t: "FREQUENCY", items: [K(P.LRATE)] }, { t: "SHAPE", items: [{ k: "shape" }] },
     // (INITIAL AMOUNT removed, Marc 17/11: the same value as EXTRAS WHEEL, which now reads the same way, 0 nothing, 100 all)
@@ -728,11 +744,12 @@ const SECTIONS = [
     { t: "", items: [S(P.BWAV, 1, { tl: "SAW" }), S(P.BWAV, 2, { tl: "TRI" }), S(P.BWAV, 4, { tl: "PULSE" })], waves: 1 },
     { t: "PULSE WIDTH", items: [K(P.BPW)], flat: 1 }] },
   { id: "mixer", t: "MIXER", c: "osc", box: [754, 155, 852, 648], mixer: 1 },
-  { id: "flt", t: "FILTER", c: "flt", box: [860, 155, 1206, 332], groups: [
-    { t: "", items: [K(P.CUT, { tl: "CUTOFF" }), K(P.RES, { tl: "RESONANCE" }), K(P.FENV, { tl: "ENVELOPE<br>AMOUNT" }), K(P.HPF, { tl: "HPF" })] },   // (1.4.0: HPF)
-    { t: "KEYBOARD", items: [{ k: "radio", id: P.KBD, names: ["OFF", "HALF", "FULL"] }], narrow: 1 }] },
-  { id: "fenv", t: "FILTER ENVELOPE", c: "env", box: [860, 339, 1206, 491], adsr: [P.FATK, P.FDEC, P.FSUS, P.FREL] },
-  { id: "amp", t: "AMPLIFIER", c: "env", box: [860, 498, 1206, 648], adsr: [P.ATK, P.DEC, P.SUS, P.REL] },
+  { id: "flt", t: "FILTER", c: "flt", box: [860, 155, 1206, 344], groups: [   // (Marc 5/12: the envelopes lower, the filter takes the room; was 332)
+    { t: "", items: [K(P.CUT, { tl: "CUTOFF" }), K(P.RES, { tl: "RESONANCE" }), K(P.FENV, { tl: "ENVELOPE AMOUNT" }), K(P.HPF, { tl: "HPF" })],   // (1.4.0: HPF)
+      items2: [{ k: "radio", id: P.KBD, names: ["OFF", "HALF", "FULL"], horiz: 1, tl: "KEYBOARD", line: 1 }] }],   // (Marc 5/12: KEYBOARD on one line under the knobs)
+    head: { k: "radio", id: P.SLOPE, names: ["24 dB", "12 dB"], horiz: 1 } },   // (1.5.0, Marc 5/12: SLOPE in the title bar, room in every language)
+  { id: "fenv", t: "FILTER ENVELOPE", c: "env", box: [860, 351, 1206, 496], adsr: [P.FATK, P.FDEC, P.FSUS, P.FREL] },   // (Marc 5/12: lower; was 339..491)
+  { id: "amp", t: "AMPLIFIER", c: "env", box: [860, 503, 1206, 648], adsr: [P.ATK, P.DEC, P.SUS, P.REL] },   // (Marc 5/12: lower; was 498..648)
   { id: "vce", t: "VOICE", c: "vce", box: [12, 577, 336, 648], row: [[P.LEVEL, "LEVEL"], [P.PAN, "PAN"], [P.SPRD, "SPREAD"]] },
   { id: "fxs", t: "FX<br>SENDS", c: "fx", box: [344, 577, 746, 648], row: [[P.DIST, "DIST"], [P.CHOR, "CHORUS"], [P.DLY, "DELAY"], [P.REV, "REVERB"]] },
   { id: "ext", t: "EXTRAS", c: "ext", box: [1214, 155, 1314, 773], col: [[P.VINT, "VINTAGE"], [P.WHEEL, "WHEEL", { inv: true }], [P.VEL, "VEL &gt; FLT"], [P.DETUNE, "DETUNE"], [P.POLY, "POLY"]] },   // (1.4.0, Marc: down to MORPH's foot, one knob more)
@@ -783,7 +800,7 @@ function drawKnob(svg, f, bip = false) {   // f 0..1; bip: the arc from the top 
 }
 
 function makeItem(it) {
-  const e = h("div", "item");
+  const e = h("div", "item" + (it.line ? " line" : ""));
   if (it.tl) e.appendChild(h("div", "tl", it.tl));
   if (it.k === "knob") {
     const s = knobSvg(); e.appendChild(s);
@@ -793,10 +810,10 @@ function makeItem(it) {
     ctl.push({ kind: "knob", id: it.id, svg: s, v, inv: it.inv, bip: it.bip });
   } else if (it.k === "sw") {
     const s = h("div", "sw"); e.appendChild(s);
-    if (it.sl) e.appendChild(h("div", "sl", it.sl));
+    if (it.sl) e.appendChild(h("div", "sl" + (/dB/.test(it.sl) ? " nc" : ""), it.sl));
     ctl.push({ kind: "sw", id: it.id, bit: it.bit, el: s, lfo: it.lfo });
   } else if (it.k === "radio") {
-    const r = h("div", "radio");
+    const r = h("div", "radio" + (it.horiz ? " h" : ""));
     it.names.forEach((n, i) => { const o = h("div", "", "<i></i>" + n); r.appendChild(o); ctl.push({ kind: "radio", id: it.id, v: i, el: o }); });
     e.appendChild(r);
   } else if (it.k === "shape") {
@@ -812,11 +829,17 @@ function makeItem(it) {
   return e;
 }
 function makeGroup(g) {
-  const e = h("div", "grp" + (g.flat ? " flat" : ""));
+  const e = h("div", "grp" + (g.flat ? " flat" : "") + (g.two ? " two" : ""));
   e.appendChild(h("div", "gt", g.t));
   const its = h("div", "items");
   g.items.forEach((it) => its.appendChild(makeItem(it)));
   e.appendChild(its);
+  if (g.items2) {   // (Guru-600 1.5.0) a second row under the first (t2: its own title)
+    if (g.t2) e.appendChild(h("div", "gt g2", g.t2));
+    const i2 = h("div", "items r2");
+    g.items2.forEach((it) => i2.appendChild(makeItem(it)));
+    e.appendChild(i2);
+  }
   if (g.waves) { e.style.flex = "0 0 auto"; e.style.paddingLeft = e.style.paddingRight = "10px"; its.style.gap = "10px"; }   // (SAW TRI PULSE on the titles' line)
   if (g.narrow) { e.style.flex = "0 0 auto"; e.style.paddingLeft = e.style.paddingRight = "16px"; }
   if (g.gtDy) e.firstChild.style.marginTop = g.gtDy + "px";
@@ -825,12 +848,13 @@ function makeGroup(g) {
 }
 const METRICS = {   // per section: knob size, space above, title heights (the mockup's)
   pm: { kn: 68, gth: 26, pt: 22 }, lfo: { kn: 50, gth: 20, slf: 13, pt: 9 }, osca: { kn: 62, gth: 24, tlh: 24 },
-  oscb: { kn: 62, gth: 24, tlh: 24 }, mixer: { kn: 42 }, flt: { kn: 50, gth: 34, tlh: 36 },   // (1.4.0: mixer 50 and flt 50, were 62 and 58: SUB NOISE, HPF)
-  fenv: { kn: 56, tlh: 22 }, amp: { kn: 56, tlh: 22 }, ext: { kn: 54, tlh: 20 } };
+  oscb: { kn: 62, gth: 24, tlh: 24 }, mixer: { kn: 42 }, flt: { kn: 46, gth: 34, tlh: 36, ctr: 12 },   // (1.4.0: mixer 50 and flt 50, were 62 and 58: SUB NOISE, HPF)
+  fenv: { kn: 42, tlh: 22, ctr: 10 }, amp: { kn: 42, tlh: 22, ctr: 10 }, ext: { kn: 54, tlh: 20 } };   // (fenv, amp: Marc 5/12, as small as SUB and NOISE; were 56)
 function makeSection(s) {
   const e = h("div", "sec"); e.style.setProperty("--c", `var(--${s.c})`);
   for (const [k, v] of Object.entries(METRICS[s.id] || {})) e.style.setProperty("--" + k, v + "px");
   e.appendChild(h("div", "ttl", s.t));
+  if (s.head) { const t = e.lastChild; t.classList.add("hd"); t.appendChild(makeItem(s.head)); }
   const bd = h("div", "bd"); e.appendChild(bd);
   if (s.groups) s.groups.forEach((g) => bd.appendChild(makeGroup(g)));
   if (s.band2) {   // (Guru-600 1.4.0) a second band under the groups: its title on its left, its knobs in a row
@@ -1047,8 +1071,17 @@ function layout() {
     const bd = sec.querySelector(".bd"), gs = !bd ? [] : [...bd.children].filter((g) => g.classList.contains("grp"));
     if (!gs.length || sec.id === "morph" || (METRICS[sec.id] || {}).pt != null) continue;   // (pt: the mockup's place)
     sec.style.setProperty("--pt", "0px");
-    const hmax = Math.max(...gs.map((g) => [...g.children].reduce((n, c) => n + c.offsetHeight, 0)));
-    sec.style.setProperty("--pt", Math.max(4, (bd.clientHeight - hmax) / 2) + "px");
+    if ((METRICS[sec.id] || {}).ctr)   // (Marc 5/12) the labels of a row as high as the tallest of them in this language
+      for (const it of sec.querySelectorAll(".items")) {
+        const tls = [...it.querySelectorAll(":scope > .item:not(.line) > .tl")];
+        tls.forEach((t) => { t.style.height = "auto"; });
+        const m = Math.max(0, ...tls.map((t) => t.offsetHeight));
+        tls.forEach((t) => { t.style.height = m + "px"; });
+      }
+    const hmax = (METRICS[sec.id] || {}).ctr   // (Marc 5/12: FILTER and its envelopes, what is drawn, margins too, centred)
+      ? Math.max(...gs.map((g) => g.lastElementChild.getBoundingClientRect().bottom - g.getBoundingClientRect().top)) / (bd.getBoundingClientRect().height / bd.clientHeight || 1)
+      : Math.max(...gs.map((g) => [...g.children].reduce((n, c) => n + c.offsetHeight, 0)));
+    sec.style.setProperty("--pt", ((METRICS[sec.id] || {}).ctr ? METRICS[sec.id].ctr : Math.max(4, (bd.clientHeight - hmax) / 2)) + "px");   // (ctr, Marc 5/12: the same room under the title in FILTER and its envelopes)
   }
   const kb = document.getElementById("kbd"), slot = Math.max(50, Math.min(130, kb.clientHeight - 112));
   for (const e of kb.querySelectorAll(".slot")) e.style.height = slot + "px";
@@ -1066,27 +1099,27 @@ document.fonts.ready.then(layout);
 layout();
 addEventListener("resize", layout);
 </script>
-<script src="guru-dialog.js?v=1.4.3"></script>
-<script src="guru-app.js?v=1.4.3"></script>
-<script src="guru-seq.js?v=1.4.3"></script>
-<script src="guru-song.js?v=1.4.3"></script>
-<script src="guru-arp.js?v=1.4.3"></script>
-<script src="guru-fx.js?v=1.4.3"></script>
-<script src="guru-mod.js?v=1.4.3"></script>
-<script src="guru-tracks.js?v=1.4.3"></script>
-<script src="guru-projects.js?v=1.4.3"></script>
-<script src="guru-allsounds.js?v=1.4.3"></script>
-<script src="guru-sampleio.js?v=1.4.3"></script>
-<script src="guru-samples.js?v=1.4.3"></script>
-<script src="guru-backupio.js?v=1.4.3"></script>
-<script src="guru-backup.js?v=1.4.3"></script>
-<script src="guru-settings.js?v=1.4.3"></script>
-<script src="guru-tx.js?v=1.4.3"></script>
-<script src="guru-guide-ch.js?v=1.4.3"></script>
-<script src="guru-tips.js?v=1.4.3"></script>
-<script src="guru-gloss.js?v=1.4.3"></script>
-<script src="guru-labels.js?v=1.4.0b"></script>
-<script src="guru-i18n.js?v=1.4.3"></script>
+<script src="guru-dialog.js?v=1.5.0"></script>
+<script src="guru-app.js?v=1.5.0"></script>
+<script src="guru-seq.js?v=1.5.0"></script>
+<script src="guru-song.js?v=1.5.0"></script>
+<script src="guru-arp.js?v=1.5.0"></script>
+<script src="guru-fx.js?v=1.5.0"></script>
+<script src="guru-mod.js?v=1.5.0"></script>
+<script src="guru-tracks.js?v=1.5.0"></script>
+<script src="guru-projects.js?v=1.5.0"></script>
+<script src="guru-allsounds.js?v=1.5.0"></script>
+<script src="guru-sampleio.js?v=1.5.0"></script>
+<script src="guru-samples.js?v=1.5.0"></script>
+<script src="guru-backupio.js?v=1.5.0"></script>
+<script src="guru-backup.js?v=1.5.0"></script>
+<script src="guru-settings.js?v=1.5.0"></script>
+<script src="guru-tx.js?v=1.5.0"></script>
+<script src="guru-guide-ch.js?v=1.5.0"></script>
+<script src="guru-tips.js?v=1.5.0"></script>
+<script src="guru-gloss.js?v=1.5.0"></script>
+<script src="guru-labels.js?v=1.5.0"></script>
+<script src="guru-i18n.js?v=1.5.0"></script>
 <script>showPage(new URLSearchParams(location.search).get("tab") || "sound");   // (?tab=seq: a page at once)</script>
 <script>   // (16/11/2026) an installable application that also works offline: the worker at the site's root (site/sw.js)
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("../sw.js", { scope: "../" }).catch(() => {});</script>

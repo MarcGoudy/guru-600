@@ -18,10 +18,10 @@ def P6R(label, page, key):                  # a row of the notice's: the editor'
 TIME_V = ("1 ms … 10 s", "1 ms … 10 s")
 CH("sound", "SOUND: a panel inspired by the Prophet-600", "SOUND : une façade inspirée du Prophet-600",
  P2("The SOUND page shows the sound of the selected track on a panel inspired by the Prophet-600: every knob and switch of the "
-    "original, plus what the Guru-600 adds (HPF, SUB, NOISE, LFO B, POLY, VOICE, FX SENDS, EXTRAS, MORPH). A change is heard at once on the FM-1. "
+    "original, plus what the Guru-600 adds (HPF, SLOPE, SUB, NOISE, the Poly-Mod's second row, LFO B, POLY, VOICE, FX SENDS, EXTRAS, MORPH). A change is heard at once on the FM-1. "
     "On the right, SOUNDS holds every sound the FM-1 can play, and saves and exchanges the 255 P600 sounds.",
     "La page SOUND présente le son de la piste choisie sur une façade inspirée du Prophet-600 : chaque bouton et chaque "
-    "interrupteur de l'original, plus ce qu'ajoute le Guru-600 (HPF, SUB, NOISE, LFO B, POLY, VOICE, FX SENDS, EXTRAS, MORPH). Un changement s'entend "
+    "interrupteur de l'original, plus ce qu'ajoute le Guru-600 (HPF, SLOPE, SUB, NOISE, la seconde rangée de la Poly-Mod, LFO B, POLY, VOICE, FX SENDS, EXTRAS, MORPH). Un changement s'entend "
     "aussitôt sur le FM-1. À droite, SOUNDS contient tous les sons que peut jouer le FM-1, et enregistre et échange les 255 sons P600.") +
  SHOT("sound", "The SOUND page.", "La page SOUND.") +
  BOX("note", ("A change affects the track's sound, not the saved sound. To keep it: SAVE TO THIS PLACE (below), or STORE THE TRACK'S SOUND on the PROJECTS page (chapter {ch:projects}).",
@@ -30,10 +30,12 @@ CH("sound", "SOUND: a panel inspired by the Prophet-600", "SOUND : une façade i
  P2("When the track plays a sound of the FM-1 (another engine than P600), the panel, MORPH and MUTATE dim and stay still, and a message says which engine the track plays: they set the Guru-600 sounds only. Click a Guru-600 sound (1 to 255) in SOUNDS: the track switches to P600 and plays it. The keyboard still shows the keys played on the FM-1, and the other pages work with every engine.",
     "Quand la piste joue un son du FM-1 (un autre moteur que P600), la façade, MORPH et MUTATE s'assombrissent et restent inactifs, et un message indique le moteur que joue la piste : ils ne règlent que les sons Guru-600. Cliquez sur un son Guru-600 (1 à 255) dans SOUNDS : la piste passe en P600 et le joue. Le clavier montre toujours les touches jouées sur le FM-1, et les autres pages fonctionnent avec tous les moteurs.") +
  H3("POLY-MOD", "POLY-MOD", FAM["pm"]) +
- P2("In each voice, two sources modulate oscillator A's pitch, its pulse width and/or the filter.", "Dans chaque voix, deux sources modulent la hauteur de l'oscillateur A, sa largeur d'impulsion et/ou le filtre.") +
+ P2("In each voice, two sources modulate oscillator A's pitch, its pulse width, the filter and, beyond the Prophet-600, the resonance, oscillator B's pitch and the noise.", "Dans chaque voix, deux sources modulent la hauteur de l'oscillateur A, sa largeur d'impulsion, le filtre et, au-delà du Prophet-600, la résonance, la hauteur de l'oscillateur B et le bruit.") +
  CTL3([P6R("FIL ENV", "POLY MOD", "PM EN"), P6R("OSC B", "POLY MOD", "PM B"),
        ("FREQ A, FILTER, PW A", "DESTINATION: where the modulation goes: oscillator A's pitch, the filter, oscillator A's pulse width (which the Prophet-600 could not do). Any combination; all unlit: nowhere.",
-        "DESTINATION : où va la modulation : la hauteur de l'oscillateur A, le filtre, la largeur d'impulsion de l'oscillateur A (ce que le Prophet-600 ne faisait pas). Toute combinaison ; tous éteints : nulle part.", "OFF / ON", "OFF / ON")]) +
+        "DESTINATION : où va la modulation : la hauteur de l'oscillateur A, le filtre, la largeur d'impulsion de l'oscillateur A (ce que le Prophet-600 ne faisait pas). Toute combinaison ; tous éteints : nulle part.", "OFF / ON", "OFF / ON"),
+       ("RES, FREQ B, NOISE", "DESTINATION, second row: further destinations, which the Prophet-600 did not have: the filter's resonance, oscillator B's pitch, the noise level (NOISE, in the mixer). Any combination, with the first row's.",
+        "DESTINATION, seconde rangée : d'autres destinations, que le Prophet-600 n'avait pas : la résonance du filtre, la hauteur de l'oscillateur B, le niveau du bruit (NOISE, dans le mixeur). Toute combinaison, avec celles de la première rangée.", "OFF / ON", "OFF / ON")]) +
  H3("LFO", "LFO", FAM["lfo"]) +
  CTL3([("FREQUENCY", "The LFO's speed.", "La vitesse du LFO.", "0.1 … 40 Hz", "0,1 … 40 Hz"),
        ("SHAPE", "Click to choose the triangle wave (top left) or the square wave (bottom right); the shape chosen glows. Unlit: a shape the Prophet-600 does not have, set on the FM-1.",
@@ -59,6 +61,7 @@ CH("sound", "SOUND: a panel inspired by the Prophet-600", "SOUND : une façade i
        P6R("SUB", "EXTRAS 2", "SUB"), P6R("NOISE", "EXTRAS 2", "NOISE")]) +
  H3("FILTER, FILTER ENVELOPE", "FILTER, FILTER ENVELOPE", FAM["flt"]) +
  CTL3([P6R("CUTOFF", "FILTER", "CUT"), P6R("RESONANCE", "FILTER", "RES"), P6R("ENVELOPE AMOUNT", "FILTER", "FENV"), P6R("HPF", "EXTRAS 2", "HPF"),
+       P6R("24 dB, 12 dB", "EXTRAS 2", "SLOPE"),
        ("KEYBOARD", "Higher notes open the filter: OFF, HALF, FULL (the filter follows the keyboard note for note). Click an option.",
         "Les notes aiguës ouvrent le filtre : OFF, HALF, FULL (le filtre suit le clavier note pour note). Cliquez sur une option.", "OFF, HALF, FULL", "OFF, HALF, FULL"),
        P6R("ATTACK", "FLT ENV", "ATK"), P6R("DECAY", "FLT ENV", "DEC"), P6R("SUSTAIN", "FLT ENV", "SUS"), P6R("RELEASE", "FLT ENV", "REL")]) +
@@ -109,10 +112,10 @@ CH("sound", "SOUND: a panel inspired by the Prophet-600", "SOUND : une façade i
  P2("SAVE TO THIS PLACE, BACK TO ORIGINAL and EXPORT .SYX act on a Guru-600 sound: they are grey while the track plays a sound of the FM-1.",
     "SAVE TO THIS PLACE, BACK TO ORIGINAL et EXPORT .SYX agissent sur un son Guru-600 : ils sont gris quand la piste joue un son du FM-1.") +
  H3("What a place keeps", "Ce que garde une place", EDC["sound"]) +
- P2("<b>Saved with the sound</b>: the oscillators, the mixer, the filter and its envelope, the Poly-Mod, the amplifier envelope, the glide, UNI on or off (with its DETUNE), the LFO's rate, shape and destinations, WHEEL and VEL>FLT, and what the Guru-600 adds: HPF, SUB, NOISE, POLY and LFO B. "
+ P2("<b>Saved with the sound</b>: the oscillators, the mixer, the filter and its envelope, the Poly-Mod, the amplifier envelope, the glide, UNI on or off (with its DETUNE), the LFO's rate, shape and destinations, WHEEL and VEL>FLT, and what the Guru-600 adds: HPF, SLOPE, SUB, NOISE, POLY, LFO B and the Poly-Mod's second row. "
     "<b>Not saved</b>: VINTAGE (back to 24 at each load), the effect sends (a kept sound plays dry, all sends at 0), the INSERT, MONO and LEG (a kept sound always plays POLY, or UNI if its unison was on), "
     "the LFO's PHASE and FADE and the other LFO settings of the MOD page, the ENVELOPE settings of the MOD page, MOD MATRIX slots 1–2, the VOICE settings of the MOD page and SPREAD.",
-    "<b>Enregistrés avec le son</b> : les oscillateurs, le mixeur, le filtre et son enveloppe, la Poly-Mod, l'enveloppe d'amplitude, le glide, UNI actif ou non (avec son DETUNE), la vitesse, la forme et les destinations du LFO, WHEEL et VEL>FLT, et ce qu'ajoute le Guru-600 : HPF, SUB, NOISE, POLY et LFO B. "
+    "<b>Enregistrés avec le son</b> : les oscillateurs, le mixeur, le filtre et son enveloppe, la Poly-Mod, l'enveloppe d'amplitude, le glide, UNI actif ou non (avec son DETUNE), la vitesse, la forme et les destinations du LFO, WHEEL et VEL>FLT, et ce qu'ajoute le Guru-600 : HPF, SLOPE, SUB, NOISE, POLY, LFO B et la seconde rangée de la Poly-Mod. "
     "<b>Non enregistrés</b> : VINTAGE (revient à 24 à chaque chargement), les envois d'effets (un son gardé joue sec, tous les envois à 0), l'INSERT, MONO et LEG (un son gardé joue toujours en POLY, ou en UNI si son unisson était actif), "
     "PHASE et FADE du LFO et les autres réglages du LFO de la page MODULATION, les réglages ENVELOPE de la page MODULATION, les emplacements 1 et 2 de MOD MATRIX, les réglages VOICE de la page MODULATION et SPREAD.") +
  P2("To keep everything, use STORE THE TRACK'S SOUND on the PROJECTS page (a USER sound), or save the project. "
