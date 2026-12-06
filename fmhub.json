@@ -1,5 +1,5 @@
 {
-  "what": "FM-1 becomes Prophet-600: 255 sounds, HPF, 12 dB slope, sub-osc, noise, 2nd LFO, wider Poly-Mod, unison, 8 voices. MORPH, MUTATE. 4 tracks: sequencer, arp, 2 inserts each. .syx import. Chord memory. MIDI knobs. 7-language web editor. Mac/PC app, web: emulator linked to FM-1, big screen.",
+  "what": "FM-1 becomes Prophet-600: 255 sounds, HPF, 12 dB slope, sub-osc, noise, 2nd LFO, wider Poly-Mod, unison, 8 voices. MORPH, MUTATE. 4 tracks: sequencer, arp, 2 inserts each. Chord memory. MIDI knobs. Full backup. 7-language web editor. Mac/PC app, web: emulator linked to FM-1, big screen.",
   "author": "Marc Massé",
   "kinds": [
     "synth"
