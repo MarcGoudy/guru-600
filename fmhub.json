@@ -1,5 +1,5 @@
 {
-  "what": "FM-1 becomes Prophet-600: 255 sounds, high-pass filter, 12 dB slope, sub-oscillator, noise, 8 voices. MORPH and MUTATE between sounds. Sounds sent as .syx. Screen reader for blind players. Web editor in 7 languages. Mac/PC app and web: emulator linked to your FM-1, its screen large.",
+  "what": "FM-1 becomes Prophet-600: 255 sounds, HPF, 12 dB slope, sub-osc, noise, 8 voices. MORPH, MUTATE. .syx import. Chord memory. MIDI knobs. Full backup. Screen reader for blind players. 7-language web editor. Mac/PC app and web: emulator linked to your FM-1, its screen large.",
   "author": "Marc Massé",
   "kinds": [
     "synth"
