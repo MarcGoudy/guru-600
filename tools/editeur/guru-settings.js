@@ -25,8 +25,8 @@ let menuItems = [
 const SET_SECS = [["DISPLAY", "osc", 0], ["CONTROL", "lfo", 1], ["AUDIO", "fx", 2], ["MIDI", "vce", 3], ["SYSTEM", "pm", 4], ["EDITOR", "snd", 5]];
 // three columns: DISPLAY over SYSTEM, CONTROL over EDITOR, AUDIO over MIDI (each as tall as its settings)
 // (heights in proportion to their rows: the same pitch in the two boxes of a column; the rows spread over each box)
-const SET_BOX = (k) => [[12, 155, 512, 559], [520, 155, 1016, 572], [1024, 155, 1524, 441], [1024, 449, 1524, 773], [12, 567, 512, 773], [520, 580, 1016, 773]][k];
-document.head.insertAdjacentHTML("beforeend", "<style>.setsec .sbd { justify-content: space-evenly; gap: 0; }.setr .nm { font-size: 17px; } .setr .chs .btn.ch { height: 36px; font-size: 16px; } .setr .fldw .field { height: 36px; line-height: 32px; }.sethint { margin-top: 0; text-align: center; font-size: 14px; color: #8d8a82; }.setr { grid-template-columns: 120px 290px; justify-content: center; column-gap: 34px; } .setr .chs { width: 100%; } .setr .fldw { justify-self: stretch; display: flex; align-items: center; margin: 0 -24px; } .setr .fldw .field { flex: 1; width: auto; }</style>");
+const SET_BOX = (k) => [[12, 155, 512, 541], [520, 155, 1016, 572], [1024, 155, 1524, 459], [1024, 467, 1524, 773], [12, 549, 512, 773], [520, 580, 1016, 773]][k];   // (1.7: SYSTEM 18 px taller, for its FM-1 row)
+document.head.insertAdjacentHTML("beforeend", "<style>.setsec .sbd { justify-content: space-evenly; gap: 0; }.setr .nm { font-size: 17px; } .setr .chs .btn.ch { height: 30px; font-size: 16px; } .setr .fldw .field { height: 30px; line-height: 26px; }.setsec .sbd { padding-top: 8px; padding-bottom: 8px; }.sethint { margin-top: 0; text-align: center; font-size: 14px; color: #8d8a82; }.setr { grid-template-columns: 120px 290px; justify-content: center; column-gap: 34px; } .setr .chs { width: 100%; } .setr .fldw { justify-self: stretch; display: flex; align-items: center; margin: 0 -24px; } .setr .fldw .field { flex: 1; width: auto; }.setr #b-factory { margin-top: 0; }</style>");
 
 (function buildSettings() {
   SET_SECS.forEach(([t, c], k) => {
@@ -61,7 +61,8 @@ function drawSettings() {
   setSecs.forEach((e, k) => {
     const b = e.querySelector(".sbd");
     if (k < 5) { b.innerHTML = (menuItems.filter((it) => it.tab === k).map(setRow).join("") || `<div class="hint">—</div>`) +
-      (k === 4 ? `<div class="setr" data-ed="factory"><div class="nm">FACTORY</div><div class="btn red" id="b-factory">RESET GURU-600</div></div>` : ""); return; }   // (Guru-600 10/11: MENU > SYSTEM > RESET GURU-600)
+      (k === 4 ? `<div class="setr" data-ed="factory"><div class="nm">FM-1</div><div class="chs" style="grid-template-columns:repeat(2, 1fr)">` +
+        `<div class="btn ch" id="b-wifi">WI-FI &amp; LINK</div><div class="btn ch red" id="b-factory">RESET</div></div></div>` : ""); return; }   // (Guru-600 10/11: MENU > SYSTEM > RESET GURU-600; 1.7: WI-FI & LINK, guru-net.js, on its row: the box holds no more)
     const flat = document.body.classList.contains("flat");
     b.innerHTML = `<div class="setr" data-ed="glow"><div class="nm">LIGHTING</div><div class="chs" style="grid-template-columns:repeat(2, 1fr)">` +
       `<div class="btn ch${flat ? "" : " on"}" data-v="1">LIT</div><div class="btn ch${flat ? " on" : ""}" data-v="0">FLAT</div></div></div>` +
@@ -83,7 +84,7 @@ async function menuSet(it, v) {
 }
 stage.addEventListener("pointerdown", (ev) => {
   const r = ev.target.closest(".setsec .setr"); if (!r) return;
-  if (r.dataset.ed === "factory") { if (ev.target.closest("#b-factory")) factoryReset(); return; }
+  if (r.dataset.ed === "factory") { if (ev.target.closest("#b-wifi")) netOpen(); else if (ev.target.closest("#b-factory")) factoryReset(); return; }
   if (r.dataset.ed === "glow") { const b = ev.target.closest(".ch"); if (b) { setGlow(b.dataset.v === "1"); drawSettings(); } return; }
   if (r.dataset.ed === "lang") {   // (AUTO and the seven; the page reloads in the one chosen)
     const k = ev.target.classList.contains("l") ? -1 : ev.target.classList.contains("r") ? 1 : 0; if (!k) return;
@@ -130,7 +131,7 @@ async function menuRead_(quiet) {
   if (!quiet || !same) drawSettings();   // (quiet: redrawn only when a value moved)
 }
 // (Guru-600 1.4.0, Marc 24/11: a setting changed on the FM-1 shows here too: read again while the page is shown)
-setInterval(() => { if (dev && page === "settings" && !document.hidden) menuRead(true).catch(() => {}); }, 2000);
+setInterval(() => { if (dev && page === "settings" && !document.hidden && !window.netPause) menuRead(true).catch(() => {}); }, 2000);
 pageOpen.settings = () => { drawSettings(); if (dev) menuRead().catch((e) => console.warn(e)); };
 Object.assign(TX.en, { setno: "This FM-1 does not have that setting.", setram: "Set, but the FM-1 could not keep it: it is lost at power-off.",
   setlater: "Set: the FM-1 keeps it once the music stops." });

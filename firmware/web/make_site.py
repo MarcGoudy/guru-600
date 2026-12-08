@@ -36,7 +36,7 @@ def product_of(raw):
     return "".join(chr((m - i - 1) & 0xFF) for i in range(BLOCKS) if (m := raw[i * BLK + KEEP]) != 0x7D)
 
 
-def main(pkg, version, out):
+def main(pkg, version, out, bridge=None, boot=None):
     pkg, out = Path(pkg), Path(out)
     raw = pkg.read_bytes()
     product = product_of(raw)
@@ -50,7 +50,19 @@ def main(pkg, version, out):
         strip_module((HERE / "fm1ota.js").read_text(encoding="utf-8")) + "\n" + \
         strip_module((HERE / "fm1backup.js").read_text(encoding="utf-8"))
     name = f"felucca-{re.sub(r'[^A-Za-z0-9.-]', '-', version)}.fwsc"
-    meta = json.dumps({"version": version, "product": product, "pkg": "../../firmware/" + name})
+    meta = {"version": version, "product": product, "pkg": "../../firmware/" + name}
+    extra = []
+    if bridge and boot:   # (Guru-600 1.7) an older FM-1 goes through the 1.6.1 bridge and m-bootloader first (index_pkg.html)
+        braw, mraw = Path(bridge).read_bytes(), Path(boot).read_bytes()
+        if b"FELUCCA-LOADER-1" not in braw:
+            raise SystemExit(f"{bridge}: no Felucca loader in it")
+        if product_of(mraw) != "FM-1_099":
+            raise SystemExit(f"{boot}: not m-bootloader's installer (FM-1_099)")
+        bname, mname = "bridge-" + Path(bridge).name, "m-bootloader.fwsc"
+        meta["bridge"] = {"pkg": "../../firmware/" + bname, "product": product_of(braw)}
+        meta["boot"] = {"pkg": "../../firmware/" + mname, "product": "FM-1_099"}
+        extra = [(braw, bname), (mraw, mname)]
+    meta = json.dumps(meta)
     for mark in ("/*LIB*/", "/*META*/"):
         if html.count(mark) != 1:
             raise SystemExit(f"index_pkg.html must contain {mark} once; update make_site.py")
@@ -62,6 +74,8 @@ def main(pkg, version, out):
         old.unlink()
     (inst / "index.html").write_text(html, encoding="utf-8")
     shutil.copy(pkg, fw / name)
+    for raw_x, name_x in extra:
+        (fw / name_x).write_bytes(raw_x)
     lic = HERE.parent / "LICENSES"                  # the package holds JieLi SDK files (Apache-2.0): their
     (fw / "LICENSES").mkdir(exist_ok=True)          # licence travels next to it, with Felucca's own
     names = sorted(f.name for f in lic.glob("*.txt"))
@@ -86,6 +100,6 @@ def main(pkg, version, out):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 4:
+    if len(sys.argv) not in (4, 6):
         sys.exit(__doc__)
-    main(*sys.argv[1:4])
+    main(*sys.argv[1:6])

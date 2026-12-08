@@ -1,0 +1,170 @@
+<p align="center">
+<a href="README.md">English</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <b>Español</b> · <a href="README.it.md">Italiano</a> · <a href="README.zh.md">中文</a> · <a href="README.ja.md">日本語</a>
+</p>
+
+<br>
+
+<p align="center"><img src="media/banner-es.png" alt="Guru-600, a Prophet-600 tribute" width="100%"></p>
+
+<h3 align="center">El Prophet-600 renace en un sintetizador de bolsillo.</h3>
+
+<p align="center">Un firmware gratuito que convierte el M-VAVE FM-1 en un emulador del Prophet-600,<br>con 255 sonidos, MORPH, un editor completo y aplicaciones para cada pantalla.</p>
+
+<p align="center">
+<a href="https://github.com/MarcGoudy/guru-600/releases/latest"><img src="https://img.shields.io/github/v/release/MarcGoudy/guru-600?style=flat-square&label=version&color=d65440" alt="Version"></a>
+<a href="https://github.com/MarcGoudy/guru-600/releases"><img src="https://img.shields.io/github/downloads/MarcGoudy/guru-600/total?style=flat-square&label=downloads&color=2e9e5b" alt="Downloads"></a>
+<a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-3a8fd9?style=flat-square" alt="GPL-3.0"></a>
+<a href="https://github.com/MarcGoudy/guru-600/stargazers"><img src="https://img.shields.io/github/stars/MarcGoudy/guru-600?style=flat-square&color=e0a526" alt="Stars"></a>
+<img src="https://img.shields.io/badge/languages-7-8b5cf6?style=flat-square" alt="7 languages">
+</p>
+
+<p align="center"><b>Nuevo en 1.7: Bluetooth MIDI, Wi-Fi, Ableton Link y m-bootloader integrado de serie.</b> Toca el FM-1 sin cables desde un iPad, un teléfono o un ordenador, y a tempo con Ableton Live y todas las apps Link.</p>
+
+<br>
+
+<p align="center"><img src="media/fm1-guru-600.webp" alt="El M-VAVE FM-1 con el Guru-600" width="760"></p>
+
+<br>
+
+<p align="center">
+<a href="https://marcgoudy.github.io/guru-600/"><img src="media/btn-install-es.png" alt="Instalar en tu navegador" width="200"></a>&nbsp;
+<a href="https://guru-600.com/editor/"><img src="media/btn-editor-es.png" alt="Abrir el editor" width="200"></a>&nbsp;
+<a href="https://guru-600.com/app/"><img src="media/btn-try-es.png" alt="Pruébalo sin un FM-1" width="200"></a>&nbsp;
+<a href="https://github.com/MarcGoudy/guru-600/releases/latest"><img src="media/btn-download-es.png" alt="Descargar las aplicaciones y las guías" width="200"></a>
+</p>
+
+<br>
+
+## Nuevo en 1.7: sin cables
+
+<table>
+<tr>
+<td width="33%" valign="top" align="center"><img src="media/n-bluetooth.webp" width="240" alt="Bluetooth MIDI"><br><br><b>Bluetooth MIDI</b><br><sub>El FM-1 aparece como un teclado MIDI inalámbrico en un móvil, una tableta o un ordenador: una app toca sus sonidos y sus teclas tocan una app.</sub></td>
+<td width="33%" valign="top" align="center"><img src="media/n-wifi.webp" width="240" alt="Wi-Fi"><br><br><b>Wi-Fi</b><br><sub>Conéctate a la red de tu casa, o deja que el FM-1 cree la suya en el escenario, sin router. Elige la red en el editor: el FM-1 muestra las que detecta.</sub></td>
+<td width="33%" valign="top" align="center"><img src="media/n-link.webp" width="240" alt="Ableton Link"><br><br><b>Ableton Link</b><br><sub>Pon CLK en LINK: el tempo, el inicio y la parada se comparten con Ableton Live y todas las apps Link, y el FM-1 arranca en el siguiente compás.</sub></td>
+</tr>
+</table>
+
+<p align="center"><sub>Los iconos de Wi-Fi y Bluetooth muestran su estado en la parte superior de la pantalla, como en un móvil.</sub></p>
+
+<p align="center"><b>Rescate integrado: m-bootloader</b><br>Se instala con el Guru-600 y vigila el FM-1 desde el encendido. Mantén <b>PLAY</b> al encender para un menú de rescate, o <b>REC</b> para el modo de actualización: se puede reinstalar un firmware aunque el FM-1 ya no arranque.</p>
+
+<br>
+
+## ¿Para qué sirve?
+
+Un instrumento de verdad en tus manos, con sus sonidos, sus mandos y su secuenciador, que se une al resto de tu equipo sin un solo cable:
+
+- **En directo o en el ensayo**<br>Ableton Live en el ordenador toca la batería y los pads, el FM-1 toca el bajo o los solos. Con Link, todo mantiene el mismo tempo y arranca a la vez.
+- **Con amigos**<br>Un amigo con una app Link en el iPad, tú con el FM-1, en la misma red o en el punto de acceso del propio FM-1: vais a tempo sin ajustar nada.
+- **Para componer**<br>Graba en Logic o GarageBand lo que tocas en las teclas del FM-1, sin cables, desde el sofá.
+- **Para ir más lejos**<br>Una caja de ritmos o un secuenciador en el iPad, más completo que el del FM-1, toca sus sonidos.
+
+<br>
+
+## Lo más destacado
+
+<table>
+<tr>
+<td width="33%" valign="top" align="center"><img src="media/f-p600.webp" width="240" alt="Una auténtica voz de P600"><br><br><b>Una auténtica voz de P600</b><br><sub>Dos osciladores con sync, un filtro de 24 dB con su propia envolvente, Poly-Mod, LFO, unísono. Y lo que en 1982 no era posible: paso alto, pendiente de 12 dB, suboscilador, ruido, un segundo LFO.</sub></td>
+<td width="33%" valign="top" align="center"><img src="media/f-sounds.webp" width="240" alt="255 sonidos"><br><br><b>255 sonidos</b><br><sub>Los 100 programas de fábrica del Prophet-600 con sus nombres reales, 100 sonidos de la comunidad y 55 creados para el Guru-600. Mantén pulsado ENV y gira PRESETS: diez sonidos por muesca.</sub></td>
+<td width="33%" valign="top" align="center"><img src="media/f-morph.webp" width="240" alt="MORPH y MUTATE"><br><br><b>MORPH y MUTATE</b><br><sub>Pasa de un sonido a otro con un solo mando, o crea una nueva variación de un sonido con un solo gesto. Guarda el resultado en una de tus 55 posiciones.</sub></td>
+</tr>
+<tr>
+<td width="33%" valign="top" align="center"><img src="media/f-chords.webp" width="240" alt="Acordes, escalas y un secuenciador"><br><br><b>Acordes, escalas y un secuenciador</b><br><sub>Una memoria de acordes, escalas, un arpegiador y un secuenciador de 64 pasos en cuatro pistas, con canciones y proyectos.</sub></td>
+<td width="33%" valign="top" align="center"><img src="media/f-big.webp" width="240" alt="Legible desde el otro lado de la sala"><br><br><b>Legible desde el otro lado de la sala</b><br><sub>El valor que giras aparece en letra grande. Un lector de pantalla da voz al FM-1 para músicos ciegos o con baja visión.</sub></td>
+<td width="33%" valign="top" align="center"><img src="media/f-mixer.webp" width="240" alt="Un estudio completo"><br><br><b>Un estudio completo</b><br><sub>Cuatro pistas, trece motores de sonido más, un mezclador, un ecualizador por sonido, efectos. Los mandos de tu teclado MIDI funcionan al instante.</sub></td>
+</tr>
+</table>
+
+<br>
+
+## Cada página cobra vida
+
+<p align="center"><img src="media/pages-wall.webp" alt="Doce páginas del Guru-600, cada una con su propia animación" width="100%"></p>
+
+<p align="center"><sub>Cada página dibuja lo que estás moldeando: la envolvente, el LFO, el filtro, la reverb, el espectro de lo que tocas.</sub></p>
+
+<br>
+
+## El editor
+
+<p align="center"><img src="media/editor.webp" alt="El editor del Guru-600" width="820"></p>
+
+Todo el FM-1 en la pantalla de tu ordenador, como un panel inspirado en el Prophet-600, con teclado: los sonidos, el secuenciador, la canción, los efectos, la mezcla, los proyectos, las muestras, una copia de seguridad completa, el Wi-Fi y todos los ajustes. Funciona en el navegador o como aplicación para Mac y Windows, en 7 idiomas.
+
+<b>¿Aún no tienes un FM-1?</b> El Guru-600 también funciona por sí solo, en un Mac, un PC, una tableta o un móvil: <a href="https://guru-600.com/app/">guru-600.com/app</a>.
+
+<br>
+
+## Empieza en 3 pasos
+
+<table>
+<tr>
+<td width="33%" align="center"><h1>1</h1><b>Conecta</b><br><sub>Conecta el FM-1 al ordenador con un cable USB de <b>datos</b>.</sub></td>
+<td width="33%" align="center"><h1>2</h1><b>Abre</b><br><sub>Abre <a href="https://marcgoudy.github.io/guru-600/">la página de instalación</a> en Chrome, Edge, Brave u Opera.</sub></td>
+<td width="33%" align="center"><h1>3</h1><b>Instala</b><br><sub>Pulsa <b>Instalar</b> y deja el cable conectado: la página se encarga de los uno, dos o tres pasos que necesita tu FM-1.</sub></td>
+</tr>
+</table>
+
+<p align="center"><sub>La guía de usuario (PDF, 7 idiomas), el editor y las aplicaciones para Mac y Windows están en la <a href="https://github.com/MarcGoudy/guru-600/releases/latest">última versión</a>.</sub></p>
+
+<br>
+
+## Preguntas
+
+<details>
+<summary><b>¿Puedo volver al firmware oficial?</b></summary>
+<br>
+Sí, en cualquier momento: vuelve a instalar el firmware de M-VAVE con el actualizador de M-VAVE. Antes, haz una copia de seguridad en la página BACKUP del editor: cuando vuelvas al Guru-600, encontrarás el FM-1 exactamente como lo dejaste.
+</details>
+
+<details>
+<summary><b>¿Perderé mi música al actualizar?</b></summary>
+<br>
+No: una nueva versión conserva tus sonidos, proyectos y ajustes. El editor te avisa cuando sale una nueva versión y la instala directamente.
+</details>
+
+<details>
+<summary><b>¿Qué redes Wi-Fi funcionan?</b></summary>
+<br>
+Redes de 2,4 GHz con WPA2, o mixtas WPA2/WPA3: la mayoría de los routers domésticos ofrecen una. Una red solo de 5 o 6 GHz es invisible para el FM-1. La contraseña se escribe en el editor y se envía por USB; el FM-1 solo guarda la clave generada a partir de ella.
+</details>
+
+<details>
+<summary><b>¿Funciona el editor sin cable?</b></summary>
+<br>
+Todavía no: el editor habla con el FM-1 por USB. El Bluetooth lleva las notas, los mandos y el reloj; el Wi-Fi lleva Ableton Link. El editor sin cable está previsto para una próxima actualización.
+</details>
+
+<details>
+<summary><b>¿Qué navegadores funcionan?</b></summary>
+<br>
+Chrome, Edge, Brave, Opera y otros navegadores basados en Chrome. Safari no puede comunicarse con el FM-1.
+</details>
+
+<details>
+<summary><b>¿Funciona con mi teclado MIDI?</b></summary>
+<br>
+Sí, por USB, por la toma MIDI o por Bluetooth. Un Arturia KeyStep funciona nada más sacarlo de la caja: sus mandos controlan los del FM-1, el filtro, la envolvente y un mezclador de cuatro pistas.
+</details>
+
+<details>
+<summary><b>¿Es seguro?</b></summary>
+<br>
+El Guru-600 está probado en el FM-1 y hasta la fecha no se conoce ningún fallo. Como todo software libre, se ofrece sin garantía: el autor no asume ninguna responsabilidad si tu FM-1 resulta dañado o funciona mal. Y si alguna vez se interrumpe una instalación, el m-bootloader integrado permite volver a poner un firmware: mantén REC al encender.
+</details>
+
+<br>
+
+## ¿Un error, una idea?
+
+Cuéntanoslo en los <a href="https://github.com/MarcGoudy/guru-600/issues">Issues</a> (errores) o en las <a href="https://github.com/MarcGoudy/guru-600/discussions">Discussions</a> (ideas). Sin cuenta de GitHub: guru600fm1@gmail.com.
+
+<br>
+
+## Créditos y licencia
+
+El Guru-600 es obra de Marc Massé, sobre <a href="https://github.com/hugelton/Felucca">Felucca</a> de Leo Kuroshita, del que conserva las cuatro pistas, los motores de sonido, el secuenciador y los efectos. Sus funciones inalámbricas proceden de <a href="https://github.com/charlesvestal/fm1-base">fm1-base</a> (Charles Vestal), la pila de radio Optimist (Henri David) y Arctic Scream (PolarPatch); arranca con <a href="https://github.com/jvitkauskas/m-bootloader">m-bootloader</a> (Julius Vitkauskas). Es software libre bajo la <b>GNU GPL-3.0</b>: este repositorio contiene su código fuente completo, sus herramientas y el emulador del FM-1. Para compilar el firmware, consulta <a href="firmware/BUILDING.md">firmware/BUILDING.md</a>.
+
+<sub>Prophet-600 es una marca de su propietario; el Guru-600 no está afiliado a Sequential. M-VAVE y FM-1 son marcas de sus respectivos propietarios. Ableton Link es una marca de Ableton.</sub>

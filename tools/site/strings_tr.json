@@ -44,7 +44,15 @@
    "title": "Installer Guru-600 sur le M-VAVE FM-1",
    "credit": "Guru-600 par Marc Massé, d’après Felucca de Leo Kuroshita.",
    "feedback": "Le Guru-600 est un projet libre, qui peut toujours évoluer. Une idée de fonctionnalité ou d'amélioration, ou un bug : écrivez-nous à guru600fm1@gmail.com ou sur GitHub (« Issues » pour les bugs, « Discussions » pour les idées) :",
-   "geditor": "Éditeur Guru-600 : tout le FM-1 sur l'ordinateur, sons P600 compris (son guide est accessible depuis l'éditeur)"
+   "geditor": "Éditeur Guru-600 : tout le FM-1 sur l'ordinateur, sons P600 compris (son guide est accessible depuis l'éditeur)",
+   "stage": "Étape %1 sur %2",
+   "stagedone": "Étape terminée, la suivante enchaîne",
+   "stages": "Ce FM-1 est mis à jour en %1 étapes (une passerelle 1.6.1, puis le Guru-600 lui-même). Il redémarre entre les deux : ne le débranchez pas avant la fin. Continuer ?",
+   "cancelled": "Rien n’a été fait.",
+   "bootstart": "Installation de m-bootloader",
+   "bootwrite": "Installation de m-bootloader : le FM-1 redémarre tout seul",
+   "bootdone": "m-bootloader installé",
+   "bootrefused": "m-bootloader n’a pas pu être installé : rien n’a été écrit. Cliquez à nouveau sur Installer."
   },
   "sender": {
    "sub": "Envoyez des sons Prophet-600 (.syx) à votre FM-1 équipé de Guru-600. Ils restent dans le FM-1, même après extinction.",
@@ -129,7 +137,15 @@
    "title": "Guru-600 auf dem M-VAVE FM-1 installieren",
    "credit": "Guru-600 von Marc Massé, basierend auf Felucca von Leo Kuroshita.",
    "feedback": "Der Guru-600 ist ein freies Projekt und kann sich immer weiterentwickeln. Eine Idee für eine Funktion oder Verbesserung, oder ein Fehler: Schreiben Sie uns an guru600fm1@gmail.com oder auf GitHub (Issues für Fehler, Discussions für Ideen):",
-   "geditor": "Guru-600-Editor: der ganze FM-1 am Computer, die P600-Klänge inbegriffen (sein Handbuch ist darin verlinkt)"
+   "geditor": "Guru-600-Editor: der ganze FM-1 am Computer, die P600-Klänge inbegriffen (sein Handbuch ist darin verlinkt)",
+   "stage": "Schritt %1 von %2",
+   "stagedone": "Schritt fertig, der nächste folgt",
+   "stages": "Dieses FM-1 wird in %1 Schritten aktualisiert (eine Brücke 1.6.1, dann Guru-600 selbst). Dazwischen startet es neu: bis zum Ende nicht abziehen. Fortfahren?",
+   "cancelled": "Es wurde nichts geändert.",
+   "bootstart": "m-bootloader wird installiert",
+   "bootwrite": "m-bootloader wird installiert: das FM-1 startet von selbst neu",
+   "bootdone": "m-bootloader installiert",
+   "bootrefused": "m-bootloader konnte nicht installiert werden: nichts wurde geschrieben. Erneut auf Installieren klicken."
   },
   "sender": {
    "sub": "Senden Sie Prophet-600-Sounds (.syx) an Ihren FM-1 mit Guru-600. Sie bleiben im FM-1 gespeichert, auch nach dem Ausschalten.",
@@ -214,7 +230,15 @@
    "title": "Instalar Guru-600 en el M-VAVE FM-1",
    "credit": "Guru-600 de Marc Massé, basado en Felucca de Leo Kuroshita.",
    "feedback": "El Guru-600 es un proyecto libre, que siempre puede evolucionar. Una idea de función o de mejora, o un error: escríbanos a guru600fm1@gmail.com o en GitHub (Issues para los errores, Discussions para las ideas):",
-   "geditor": "Editor Guru-600: todo el FM-1 en el ordenador, sonidos P600 incluidos (su guía se abre desde el editor)"
+   "geditor": "Editor Guru-600: todo el FM-1 en el ordenador, sonidos P600 incluidos (su guía se abre desde el editor)",
+   "stage": "Paso %1 de %2",
+   "stagedone": "Paso terminado, sigue el siguiente",
+   "stages": "Este FM-1 se actualiza en %1 pasos (un puente 1.6.1 y luego el propio Guru-600). Se reinicia entre ellos: no lo desconecte hasta el final. ¿Continuar?",
+   "cancelled": "No se ha hecho nada.",
+   "bootstart": "Instalando m-bootloader",
+   "bootwrite": "Instalando m-bootloader: el FM-1 se reinicia solo",
+   "bootdone": "m-bootloader instalado",
+   "bootrefused": "No se pudo instalar m-bootloader: no se escribió nada. Pulse Instalar de nuevo."
   },
   "sender": {
    "sub": "Envíe sonidos de Prophet-600 (.syx) a su FM-1 con Guru-600. Permanecen en el FM-1, incluso después de apagarlo.",
@@ -299,7 +323,15 @@
    "title": "Installare Guru-600 su M-VAVE FM-1",
    "credit": "Guru-600 di Marc Massé, basato su Felucca di Leo Kuroshita.",
    "feedback": "Il Guru-600 è un progetto libero, che può sempre evolvere. Un'idea per una funzione o un miglioramento, o un bug: scriveteci a guru600fm1@gmail.com o su GitHub (Issues per i bug, Discussions per le idee):",
-   "geditor": "Editor Guru-600: tutto l'FM-1 sul computer, suoni P600 compresi (la sua guida si apre dall'editor)"
+   "geditor": "Editor Guru-600: tutto l'FM-1 sul computer, suoni P600 compresi (la sua guida si apre dall'editor)",
+   "stage": "Passo %1 di %2",
+   "stagedone": "Passo completato, segue il prossimo",
+   "stages": "Questo FM-1 viene aggiornato in %1 passi (un ponte 1.6.1, poi Guru-600 stesso). Si riavvia tra un passo e l’altro: non scollegarlo fino alla fine. Continuare?",
+   "cancelled": "Non è stato fatto nulla.",
+   "bootstart": "Installazione di m-bootloader",
+   "bootwrite": "Installazione di m-bootloader: l’FM-1 si riavvia da solo",
+   "bootdone": "m-bootloader installato",
+   "bootrefused": "Impossibile installare m-bootloader: non è stato scritto nulla. Premi di nuovo Installa."
   },
   "sender": {
    "sub": "Invii suoni Prophet-600 (.syx) al suo FM-1 con Guru-600. Restano nell’FM-1, anche dopo lo spegnimento.",
@@ -384,7 +416,15 @@
    "title": "在 M-VAVE FM-1 上安装 Guru-600",
    "credit": "Guru-600 由 Marc Massé 开发，基于 Leo Kuroshita 的 Felucca。",
    "feedback": "Guru-600 是一个自由项目，并将持续改进。如有功能或改进建议，或发现 bug，请发送邮件至 guru600fm1@gmail.com，或在 GitHub 上留言（bug 请提交到 Issues，建议请发到 Discussions）：",
-   "geditor": "Guru-600 编辑器：在电脑上管理整台 FM-1，包括 P600 音色（编辑器中附有其使用指南的链接）"
+   "geditor": "Guru-600 编辑器：在电脑上管理整台 FM-1，包括 P600 音色（编辑器中附有其使用指南的链接）",
+   "stage": "第 %1 步，共 %2 步",
+   "stagedone": "此步完成，继续下一步",
+   "stages": "此 FM-1 将分 %1 步更新（1.6.1 过渡版本，然后是 Guru-600 本身）。期间会重启：完成前请勿拔线。继续吗？",
+   "cancelled": "未做任何更改。",
+   "bootstart": "正在安装 m-bootloader",
+   "bootwrite": "正在安装 m-bootloader：FM-1 会自动重启",
+   "bootdone": "m-bootloader 已安装",
+   "bootrefused": "无法安装 m-bootloader：未写入任何内容。请再次点击安装。"
   },
   "sender": {
    "sub": "将 Prophet-600 音色（.syx）发送到运行 Guru-600 的 FM-1。即使关机，音色也会保留在 FM-1 中。",
@@ -469,7 +509,15 @@
    "title": "M-VAVE FM-1 に Guru-600 をインストール",
    "credit": "Guru-600：Marc Massé 作。Leo Kuroshita の Felucca をベースにしています。",
    "feedback": "Guru-600 はフリーのプロジェクトで、これからも進化していきます。機能や改善のアイデア、またはバグがありましたら、guru600fm1@gmail.com または GitHub（バグは Issues、アイデアは Discussions）までお寄せください：",
-   "geditor": "Guru-600 エディター：P600 サウンドを含め、FM-1 のすべてをコンピューターで操作できます（ガイドへのリンクはエディター内にあります）"
+   "geditor": "Guru-600 エディター：P600 サウンドを含め、FM-1 のすべてをコンピューターで操作できます（ガイドへのリンクはエディター内にあります）",
+   "stage": "ステップ %1/%2",
+   "stagedone": "このステップは完了。次に進みます",
+   "stages": "この FM-1 は %1 段階で更新します（1.6.1 ブリッジ、そして Guru-600 本体）。途中で再起動します。最後まで USB を抜かないでください。続けますか？",
+   "cancelled": "何も変更していません。",
+   "bootstart": "m-bootloader を書き込み中",
+   "bootwrite": "m-bootloader を書き込み中。FM-1 は自動で再起動します",
+   "bootdone": "m-bootloader を書き込みました",
+   "bootrefused": "m-bootloader を書き込めませんでした。何も変更されていません。もう一度インストールを押してください。"
   },
   "sender": {
    "sub": "Guru-600 を搭載した FM-1 に Prophet-600 のサウンド（.syx）を送信します。サウンドは電源を切っても FM-1 に残ります。",

@@ -35,7 +35,7 @@ static inline void *fl_far(void *p) { void *volatile q = p; return q; }
 #define T4_CNT          REG32(0x10804u)            /* TIMER4, 24 MHz free-running */
 
 #define FL_XIP(off)     FM1_XIP(off)              /* fm1_xip.h */
-#define FL_DATA_LO      0x00097000u                /* Felucca main store */
+#define FL_DATA_LO      0x000A0000u                /* Felucca main store (Guru-600 1.7: from the app area's end, 0xA0000) */
 #define FL_DATA_HI      0x000E0000u
 #define FL_GLOB_LO      0x000FC000u                /* Felucca superblock / globals */
 #define FL_GLOB_HI      0x000FF000u
@@ -45,13 +45,21 @@ static inline void *fl_far(void *p) { void *volatile q = p; return q; }
 #define FL_AUTO_HI      0x000E7000u                /* the OTA staging */
 #define FL_VBANK_LO     0x000E7000u                /* 1.4.1: the FM6 voice bank (fm6_vbank.c), the sector above */
 #define FL_VBANK_HI     0x000E8000u                /* (below the stock OTA's VM backup, 0xE8000: never written) */
+/* Guru-600 1.6.1 (7/12/2026): the projects and the user presets' FM6 patches (copy A) moved here, into the stock firmware's
+ * factory voice area, out of [0x97000, 0xA0000), which the app area takes from 1.7 (Bluetooth, Wi-Fi). M-VAVE's V16 writes
+ * its factory voices again by itself when it finds the area empty (tried 7/12/2026); the BT data sector 0xE9000 below
+ * it is never written. [0xF3000, 0xFC000): the radio's records (1.7) */
+#define FL_EXT_LO       0x000EA000u
+#define FL_EXT_HI       0x000FC000u
+#define FL_APP_END      0x000A0000u                /* Guru-600 1.7: the app area [0x4000, 0xA0000) (1.6.1 moved the projects
+                                                    * out of [0x97000, 0xA0000): st_migrate, gone in 1.7) */
 /* [off, off + n) inside [lo, hi), without wrapping: off + n can overflow, and
  * the 1 MiB part ignores the high address bits, so a wrapped range lands low. */
 #define FL_IN(off, n, lo, hi) ((uint32_t)(off) >= (lo) && (uint32_t)(off) <= (hi) && \
                                (uint32_t)(n) <= (hi) - (uint32_t)(off))
 /* Felucca's own store (projects, user samples; settings; the autosave and the FM6 voice bank: one range) */
 #define FL_STORE_OK(off, n) (FL_IN(off, n, FL_DATA_LO, FL_DATA_HI) || FL_IN(off, n, FL_GLOB_LO, FL_GLOB_HI) || \
-                             FL_IN(off, n, FL_AUTO_LO, FL_VBANK_HI))
+                             FL_IN(off, n, FL_AUTO_LO, FL_VBANK_HI) || FL_IN(off, n, FL_EXT_LO, FL_EXT_HI))
 /* Where the RAM driver may erase / program. The app build allows only its own
  * data regions; the update loader (firmware/loader) defines its own window. */
 #ifndef FL_RANGE_OK
@@ -168,6 +176,22 @@ static RAMFN uint32_t fl_status_ram(void)                /* SR1 | SR2 << 8 */
     return v;
 }
 
+/* Guru-600 1.7 (the radio: its Bluetooth address and name digits, plat_chip_uid): the flash's unique ID, 0x4B and
+ * four dummy bytes, 16 bytes into dst (RAM); as Arctic Scream's. Only with FL_UID defined */
+#ifdef FL_UID
+static RAMFN int fl_uid_ram(uint8_t *dst)
+{
+    fl_saved_t s; uint32_t i;
+    { int rc = fl_enter(&s); if (rc) return rc; }
+    fl_cs(0);
+    for (i = 0; i < 5u; i++) fl_tx(i ? 0 : 0x4B);
+    for (i = 0; i < 16u; i++) dst[i] = fl_rx();
+    fl_cs(1);
+    fl_exit(&s);
+    return 0;
+}
+#endif
+
 static RAMFN int fl_erase4k_ram(uint32_t off, uint32_t *took_us)
 {
     fl_saved_t s; int rc;
@@ -222,16 +246,32 @@ static RAMFN int fl_read_ram(uint32_t off, uint8_t *dst, uint32_t n)   /* 0x0B f
 static void fl_plain_window_init(void)
 {
     SFCENC_CON &= (uint8_t)~2u;
-    SFCENC_UNENC_L = FL_XIP(0x93000u);            /* 0x0208F000 */
+    SFCENC_UNENC_L = FL_XIP(FL_APP_END);          /* Guru-600 1.7: from the app area's end */
     SFCENC_UNENC_H = 0x07FFFFFFu;
     SFCENC_CON |= 2u;
     __asm__ volatile("cli" ::: "memory");
-    fl_inval(0x93000u, 0x100000u - 0x93000u);     /* drop any decrypted lines */
+    fl_inval(FL_APP_END, 0x100000u - FL_APP_END); /* drop any decrypted lines */
     __asm__ volatile("csync\n\tsti" ::: "memory");
 }
 
-static inline uint32_t irq_save(void) { __asm__ volatile("cli" ::: "memory"); return 0; }
-static inline void irq_restore(uint32_t f) { (void)f; __asm__ volatile("csync\n\tsti" ::: "memory"); }
+/* Guru-600 1.7 (the radio): it nests, as Arctic Scream's 2.1.9 and fm1-base's (felucca-bsp fm1_flash_access.h): the
+ * caller's ICFG is kept and given back, so a save inside an interrupt, or where they are already off, leaves them off
+ * (before, irq_restore always ran sti: the radio's stacks lock inside interrupts). Both global enables go off, bit 9
+ * (cli's) and bit 8 (the SDK's local_irq_save's), which also holds the radio's priority-7 interrupts away from the
+ * flash while it is switched off */
+static inline uint32_t irq_save(void)
+{
+    uint32_t f;
+    __asm__ volatile("%0 = icfg" : "=r"(f));
+    __asm__ volatile("icfg = %0" ::"r"(f & ~0x300u) : "memory");
+    __asm__ volatile("csync" ::: "memory");
+    return f;
+}
+static inline void irq_restore(uint32_t f)
+{
+    __asm__ volatile("csync" ::: "memory");
+    __asm__ volatile("icfg = %0" ::"r"(f) : "memory");
+}
 
 static int fl_erase4k(uint32_t off, uint32_t *took_us)
 {

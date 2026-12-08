@@ -14,11 +14,13 @@
  * 0x01C7FD50.. is reserved: boot_info, boot-state mailbox, vector table. */
 MEMORY
 {
-    XIP    (rx)  : ORIGIN = 0x02000120, LENGTH = 0x8DFBC
+    XIP    (rx)  : ORIGIN = 0x02000120, LENGTH = 0x9AFBC   /* Guru-600 1.7: the app area to 0xA0000 (fm1pkg_make app_slot) */
     RAMTEXT (rwx): ORIGIN = 0x01C00000, LENGTH = 0x6000
-    RAM    (rwx) : ORIGIN = 0x01C08000, LENGTH = 72K
-    POOL   (rw)  : ORIGIN = 0x01C1A000, LENGTH = 0x5A000
+    RAM    (rwx) : ORIGIN = 0x01C08000, LENGTH = 82K       /* Guru-600 1.7: +10 KiB from the main stack, for the radio */
+    POOL   (rw)  : ORIGIN = 0x01C1C800, LENGTH = 0x5A600   /* (1.7: moved up, as big; ends at _guard0) */
     NOINIT (rw)  : ORIGIN = 0x01C7C000, LENGTH = 0x3D50
+    DBG    (rw)  : ORIGIN = 0x01C06000, LENGTH = 0x1F00    /* Guru-600 1.7: the old RAM-run debug room (0x01C07F00: crt0's
+                                                        * STATUS stays): the radio's log and breadcrumb (.noinit.ble) */
 }
 SECTIONS
 {
@@ -32,8 +34,12 @@ SECTIONS
     _data_load = LOADADDR(.data);
     .bss (NOLOAD) : { _bss_start = .; *(.bss*) *(.sbss*) *(COMMON) . = ALIGN(4); _bss_end = .; } > RAM
     .pool (NOLOAD) : { _pool_start = .; *(.pool*) . = ALIGN(4); _pool_end = .; } > POOL
+    .noinit_ble (NOLOAD) : { *(.noinit.ble*) } > DBG   /* (before .noinit: the first match takes them) */
     .noinit (NOLOAD) : { *(.noinit*) } > NOINIT
-    _guard0 = 0x01C74000; _ustack_lo = 0x01C74100; _ustack_top = 0x01C7A000;
-    _guard1 = 0x01C7A000; _sstack_lo = 0x01C7A100; _sstack_top = 0x01C7C000;
+    /* Guru-600 1.7: the stacks measured in the emulator (7/12: main 5.7 KiB at most, interrupts 0.7 KiB, over play,
+     * pages, menus, SAVE, presets, editor SysEx): main 24 -> 14 KiB, interrupts 8 -> 6 KiB, each still behind its
+     * guard band (fm1_guard.h: a write there stops the unit) */
+    _guard0 = 0x01C76E00; _ustack_lo = 0x01C76F00; _ustack_top = 0x01C7A700;
+    _guard1 = 0x01C7A700; _sstack_lo = 0x01C7A800; _sstack_top = 0x01C7C000;
     /DISCARD/ : { *(.comment) *(.note*) }
 }

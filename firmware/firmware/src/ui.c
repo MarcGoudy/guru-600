@@ -108,6 +108,8 @@ static uint32_t sel_mode(void) { return ((ui_prefs2 >> 4) & 1u) | ((ui_prefs2 >>
  * keeps its position and takes none back) */
 #define PREF_Y 0xFF000000u                     /* (menu_items.c MENU_FLAGS: a bit of ui_prefs3, << 24) */
 #define PREF_MIDI_KNOBS_OFF (0x02u << 24)   /* (set = OFF: 0, every setting so far, = ON, the default) */
+#define PREF_BT_OFF (0x08u << 24)          /* Guru-600 1.7: MENU > NETWORK > BLUETOOTH OFF (set; 0 = ON, the default) */
+#define PREF_BT_ASKED (0x10u << 24)        /* Guru-600 1.7: the power-on question asked once (radio_guru.c nw_ask) */
 #define PREF_FX_OFF (0x04u << 24)          /* Guru-600 1.4.0: MENU > AUDIO > EFFECTS OFF (set; 0 = ON, the default): fx.c
                                             * fx_all_off, every part dry */
 static uint8_t *const mknob_pref = &favorites.factory[15][13];   /* (midi_control.c midi_knob_cc: ui_prefs3) */
@@ -187,7 +189,7 @@ static struct {
     uint8_t hot_col, hot_t;      /* column whose knob was just turned (drawn white) */
     uint8_t menu;                /* 0 off, 1 list, 2 about + credits, 3 info (1.2) (HOME held) */
     uint8_t menu_sel;            /* MENU: the row (menu_items.c MI_*; its tab MI_TAB), kept while the device runs */
-    uint8_t menu_row[5];         /* MENU: the row last picked in each tab, from its first (ALGORITHM comes back to it) */
+    uint8_t menu_row[6];         /* MENU: the row last picked in each tab, from its first (ALGORITHM comes back to it) */
     uint16_t menu_scroll;        /* continuous ABOUT + CREDITS position, pixels */
     uint32_t menu_sig, home_t0;  /* HOME press time (btn_hold) */
     uint8_t force;               /* full redraw pending */
@@ -277,7 +279,7 @@ static void big_knob(uint32_t k) { if (BIG_MS) { big.kms[k & 3u] = fm1_ms; big.k
 
 enum { CF_NONE, CF_CLEAR_SEQ, CF_CLEAR_TRK, CF_OVR_PROJ, CF_OVR_USER, CF_LOAD_PAT,
        CF_DEL_ROW, CF_CLEAR_SONG, CF_INIT_SOUND, CF_CLEAR_MOTION, CF_ERASE_USER, CF_ERASE_PROJ, CF_CLEAN_SOUND,
-       CF_P6_SAVE, CF_P6_ORIG, CF_FACTORY };  /* (Guru-600: SAVE > PLACE's SAVE and ORIG; MENU > RESET GURU-600) */
+       CF_P6_SAVE, CF_P6_ORIG, CF_FACTORY, CF_BT };   /* (1.7: CF_BT, TURN ON BLUETOOTH? once, radio_guru.c) */  /* (Guru-600: SAVE > PLACE's SAVE and ORIG; MENU > RESET GURU-600) */
                                   /* ui.confirm: TOOLS' clears; SAVE over a used slot; a pattern over the user's steps;
                                    * USER ERASE; PROJECT ERASE (1.5.5, #199); CLEAN INIT (1.5.5, #190) */
 

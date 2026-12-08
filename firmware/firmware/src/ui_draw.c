@@ -303,18 +303,40 @@ static int head_slot(char *b)
     return 1;
 }
 /* the octave, or the song row while a song plays, its right end at HEAD_GRP_R */
-static void head_group(void)
+/* (Guru-600 1.7) the radio's icons left of the battery, as a phone's: Wi-Fi joined (its arcs as the signal) or the
+ * hotspot up (full), Bluetooth MIDI connected (its rune, drawn). Returns where they begin (the octave / song row ends
+ * there) */
+static int32_t head_net(uint32_t n)
+{
+    int32_t x = HEAD_GRP_R + 4, cx, t = H_HEAD / 2 - 6;   /* (Marc: close to the battery, as a phone's) */
+    if (n & 8u) {                                   /* the Bluetooth rune: 12 px high, its two arrows */
+        cx = x - 5;
+        cv_line_t(cx, t, cx, t + 12, T_THEME, 2);
+        cv_line_t(cx, t, cx + 4, t + 3, T_THEME, 2);
+        cv_line_t(cx + 4, t + 3, cx - 4, t + 9, T_THEME, 2);
+        cv_line_t(cx - 4, t + 3, cx + 4, t + 9, T_THEME, 2);
+        cv_line_t(cx + 4, t + 9, cx, t + 12, T_THEME, 2);
+        x -= 12;
+    }
+    if (n & 7u) {
+        static const uint16_t W[4] = {ICON_X_WIFI1, ICON_X_WIFI1, ICON_X_WIFI2, ICON_X_WIFI};
+        x -= 16;
+        cv_icon_mid(x, H_HEAD / 2, 16, W[(n & 7u) > 3u ? 3u : n & 3u], T_THEME, T_BG);
+    }
+    return x;
+}
+static void head_group(int32_t r)
 {
     char b[8];
     int32_t x;
     if (chain.running) {
         fmt_int(b, (int32_t)chain.row + 1);
-        x = HEAD_GRP_R - (16 + 4 + text_w(&AF_M, b));
+        x = r - (16 + 4 + text_w(&AF_M, b));
         x += cv_icon_mid(x, H_HEAD / 2, 16, ICON_X_SONG, T_MID, T_BG);   /* SONG: the disc */
     } else {
         str_cpy(b, song.octave > 0 ? "+" : "", sizeof b);
         fmt_int(b + str_len(b), song.octave);
-        x = HEAD_GRP_R - (text_w(&AF_S, "OCT") + 4 + text_w(&AF_M, b));
+        x = r - (text_w(&AF_S, "OCT") + 4 + text_w(&AF_M, b));
         GFX_HOOK_ALIGN(0, 0, 0, H_HEAD, AL_V, "header text on its middle");
         x = cv_text(x, HEAD_SY, &AF_S, "OCT", T_MID);
     }
@@ -337,7 +359,8 @@ static void draw_head(void)
                    (ui.layer * 7919u + (uint32_t)layer_locked() * 3u) + (uint32_t)song.g[G_BPM] * 101u + (ui.bpm_t != 0) * 31u +
                    (uint32_t)seq_counting() * 7u + (ui_prefs & PREF_BPM_LOCK) * 4099u +
                    (uint32_t)batt_shown() * 7777u + (chain.running ? (chain.row + 1u) * 104729u : 0u) +
-                   (slot ? str_hash(11u, sl) : 0u) + (uint32_t)midi_lit(song.sel) * 15485863u;   /* (1.5.5) */
+                   (slot ? str_hash(11u, sl) : 0u) + (uint32_t)midi_lit(song.sel) * 15485863u +   /* (1.5.5) */
+                   nw_head() * 2654435761u;                    /* (1.7: the radio's icons) */
     int msg = ui.layer != 0;                           /* (Guru-600: no message here: draw_banner) */
     int centre = !msg || ui.bpm_t || ui.layer == LAYER_GLO;   /* the BPM being changed: it stays, the message right */
     int32_t rx = HEAD_REC_X;
@@ -408,8 +431,10 @@ static void draw_head(void)
     } else {
         head_msg(-1, HEAD_MSG_W);
     }
-    if (!msg && (chain.running || song.octave))
-        head_group();
+    if (!msg && (chain.running || song.octave))        /* (1.7: the octave or the song's row first: the radio's icons */
+        head_group(HEAD_GRP_R);                        /* stand aside meanwhile, the room is not there for both) */
+    else if (!msg)
+        (void)head_net(nw_head());
     if (!(msg && centre))
         draw_battery(HEAD_BAT_X);
     cv_blit(0, Y_HEAD);
@@ -2091,6 +2116,10 @@ static void confirm_text(char *a, char *b)
     case CF_INIT_SOUND:
         str_cpy(a, "INITIALIZE SOUND?", 24);
         break;
+    case CF_BT:                                      /* Guru-600 1.7: once, at the first power-on (radio_guru.c) */
+        str_cpy(a, "TURN ON BLUETOOTH?", 24);
+        str_cpy(b, "MENU > NETWORK LATER", 24);
+        break;
     case CF_FACTORY:                                 /* Guru-600: the factory reset */
         str_cpy(a, "ARE YOU SURE?", 24);
         str_cpy(b, "ALL WILL BE ERASED", 24);
@@ -2157,7 +2186,7 @@ static void draw_confirm(void)
     cv_rrect(!!ux.style, !!ux.style, DLG_W - 2 * !!ux.style, DLG_H - 2 * !!ux.style, 8 - !!ux.style, T_SURF,
              ux.style ? T_RULE : T_BG);
     GFX_HOOK_ALIGN(0, 0, DLG_W, 0, AL_H, "dialog icon centred");
-    cv_icon_in(0, 12, DLG_W, 0, 16, ui.confirm == CF_CLEAR_MOTION ? ICON_X_MOTION_DEL : ICON_X_WARN, T_ACCENT, T_SURF);
+    cv_icon_in(0, 12, DLG_W, 0, 16, ui.confirm == CF_CLEAR_MOTION ? ICON_X_MOTION_DEL : ui.confirm == CF_BT ? ICON_X_WIFI : ICON_X_WARN, T_ACCENT, T_SURF);
     if (text_w(tf, a) > DLG_W - 16)
         tf = &AF_S;
     GFX_HOOK_ALIGN(0, 0, DLG_W, 0, AL_H, "dialog question centred");

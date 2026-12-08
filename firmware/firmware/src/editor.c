@@ -1128,6 +1128,8 @@ static void ed_service(void)
     uint32_t n;
     if (ota_frame_get(&p, &n) && ann_frame(p, n, fm1_ms)) /* Guru-600 1.1: the screen reader's (ui_announce.c) */
         ota_frame_done();
+    if (ota_frame_get(&p, &n) && nw_frame(p, n))           /* Guru-600 1.7: the network (radio_guru.c; it frees the frame) */
+        return;
     ann_tick(fm1_ms);
 #ifdef GURU_MIRROR
     if (ota_frame_get(&p, &n) && n >= 5u && p[0] == 0x7Du && p[1] == 0x47u && p[2] == 0x36u && (p[3] == 48u || p[3] == 49u || p[3] == 50u)) {

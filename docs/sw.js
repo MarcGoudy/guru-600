@@ -2,7 +2,7 @@
 // At the site's root so that it covers editor/ and guide/ (the editor's ? opens ../guide/); nothing else on the site is touched.
 // Online: always the network (the latest editor), and the copy kept up to date; offline: the copy.
 // make_site_guru.py fills FILES and VERSION (a hash of the files: a new editor installs a new worker, and its files at once).
-const VERSION = "7877b283d258995b";
+const VERSION = "cdca02f55ca9bab0";
 const FILES = [
 "editor/",
 "guide/",
@@ -28,6 +28,7 @@ const FILES = [
 "editor/guru-labels.js",
 "editor/guru-link.js",
 "editor/guru-mod.js",
+"editor/guru-net.js",
 "editor/guru-projects.js",
 "editor/guru-sampleio.js",
 "editor/guru-samples.js",
@@ -65,6 +66,7 @@ const FILES = [
 "guide/shots/de/sound.jpg",
 "guide/shots/de/sounds.jpg",
 "guide/shots/de/tracks.jpg",
+"guide/shots/de/wifi.jpg",
 "guide/shots/en/arp.jpg",
 "guide/shots/en/backup.jpg",
 "guide/shots/en/cover.jpg",
@@ -81,6 +83,7 @@ const FILES = [
 "guide/shots/en/sound.jpg",
 "guide/shots/en/sounds.jpg",
 "guide/shots/en/tracks.jpg",
+"guide/shots/en/wifi.jpg",
 "guide/shots/es/arp.jpg",
 "guide/shots/es/backup.jpg",
 "guide/shots/es/cover.jpg",
@@ -97,6 +100,7 @@ const FILES = [
 "guide/shots/es/sound.jpg",
 "guide/shots/es/sounds.jpg",
 "guide/shots/es/tracks.jpg",
+"guide/shots/es/wifi.jpg",
 "guide/shots/fr/arp.jpg",
 "guide/shots/fr/backup.jpg",
 "guide/shots/fr/cover.jpg",
@@ -113,6 +117,7 @@ const FILES = [
 "guide/shots/fr/sound.jpg",
 "guide/shots/fr/sounds.jpg",
 "guide/shots/fr/tracks.jpg",
+"guide/shots/fr/wifi.jpg",
 "guide/shots/it/arp.jpg",
 "guide/shots/it/backup.jpg",
 "guide/shots/it/cover.jpg",
@@ -129,6 +134,7 @@ const FILES = [
 "guide/shots/it/sound.jpg",
 "guide/shots/it/sounds.jpg",
 "guide/shots/it/tracks.jpg",
+"guide/shots/it/wifi.jpg",
 "guide/shots/ja/arp.jpg",
 "guide/shots/ja/backup.jpg",
 "guide/shots/ja/cover.jpg",
@@ -145,6 +151,7 @@ const FILES = [
 "guide/shots/ja/sound.jpg",
 "guide/shots/ja/sounds.jpg",
 "guide/shots/ja/tracks.jpg",
+"guide/shots/ja/wifi.jpg",
 "guide/shots/zh/arp.jpg",
 "guide/shots/zh/backup.jpg",
 "guide/shots/zh/cover.jpg",
@@ -160,7 +167,8 @@ const FILES = [
 "guide/shots/zh/song.jpg",
 "guide/shots/zh/sound.jpg",
 "guide/shots/zh/sounds.jpg",
-"guide/shots/zh/tracks.jpg"
+"guide/shots/zh/tracks.jpg",
+"guide/shots/zh/wifi.jpg"
 ];
 const CACHE = "guru600-editor-" + VERSION;
 const PATHS = ["editor/", "guide/"];

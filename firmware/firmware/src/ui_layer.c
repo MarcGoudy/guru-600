@@ -392,7 +392,7 @@ static void edit_load(uint32_t e, int32_t step)
 static void glo_tap(void)
 {
     uint32_t n = lys.ntap, i;
-    if (song.g[G_CLOCK]) {
+    if (song.g[G_CLOCK] && song.g[G_CLOCK] != CK_LINK) {   /* (1.7: in LINK the tempo is ours too, the session's) */
         ui_message("TAP: CLK IS EXT");
         return;
     }
@@ -1042,7 +1042,7 @@ static void layer_glo(void)
     n[0] = 'E';
     lcell(LC_X(2), 50, LC_H, n, ICON_STEPS, 0, "FILL", seq_fill ? LS_HELD : LS_OFF, 1);   /* (FILL while held, 1.5.5) */
     n[0] = 'F';
-    lcell(LC_X(3), 50, LC_H, n, ICON_TEMPO, 0, "TAP", song.g[G_CLOCK] ? LS_DIM : LS_OFF, 0);
+    lcell(LC_X(3), 50, LC_H, n, ICON_TEMPO, 0, "TAP", song.g[G_CLOCK] && song.g[G_CLOCK] != CK_LINK ? LS_DIM : LS_OFF, 0);
     for (e = 0; e < NTRK; e++) {                        /* the black keys 1..4: MUTE, latched */
         bnote(n, e);
         lcell(LC_X(e), LM_Y, LM_H, n, ICON_MUTE, trk_icon(e, 0), 0, trk[e].p[P_MUTE] ? LS_MUTE : LS_OFF, 0);

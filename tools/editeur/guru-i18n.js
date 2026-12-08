@@ -38,6 +38,7 @@ const I18N_WORDS = [
   ["SECTIONS", "SECTIONS", "ABSCHNITTE", "SECCIONES", "SEZIONI", "段落", "セクション"],
   ["REPEAT", "RÉPÉT.", "WIEDERH.", "REPET.", "RIPET.", "重复", "リピート"],
   ["RESET GURU-600", "RÉINITIALISER LE GURU-600", "GURU-600 ZURÜCKSETZEN", "RESTABLECER GURU-600", "REIMPOSTA GURU-600", "重置 GURU-600", "GURU-600 をリセット"],
+  ["RESET", "RÉINITIALISER", "ZURÜCKSETZEN", "RESTABLECER", "REIMPOSTA", "重置", "リセット"],   // (1.7: SETTINGS > SYSTEM > FM-1, beside WI-FI & LINK)
   ["FACTORY", "USINE", "WERKSEINST.", "FÁBRICA", "FABBRICA", "出厂", "初期化"],
   ["▶ PLAY SONG", "▶ JOUER", "▶ ABSPIELEN", "▶ REPRODUCIR", "▶ SUONA", "▶ 播放乐曲", "▶ ソング再生"],
   ["■ STOP", "■ ARRÊT", "■ STOPP", "■ PARAR", "■ STOP", "■ 停止", "■ 停止"],

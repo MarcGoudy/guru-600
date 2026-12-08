@@ -1332,7 +1332,8 @@ static void settings_save(void)
 static void factory_reset(void)
 {
 #if FELUCCA_FLASH && defined(FM1_P3_PR_PWR)              /* (the device: not the host tests) */
-    static const uint32_t SPAN[3][2] = {{FL_DATA_LO, FL_DATA_HI}, {FL_AUTO_LO, FL_VBANK_HI}, {FL_GLOB_LO, FL_GLOB_HI}};
+    static const uint32_t SPAN[4][2] = {{FL_DATA_LO, FL_DATA_HI}, {FL_AUTO_LO, FL_VBANK_HI}, {FL_GLOB_LO, FL_GLOB_HI},
+                                        {FL_EXT_LO, FL_EXT_HI}};   /* (1.6.1: the projects' new place) */
     persist_t p;
     uint32_t r, off;
     lcd_fill(0, 0, 240, 240, T_BG);
@@ -1343,7 +1344,7 @@ static void factory_reset(void)
         p.magic = PERSIST_MAGIC;
         p.palette = palette_to_stored(FELUCCA_P600 ? UI_NPALETTES - 1u : UI_GREY_INDEX);   /* (panel.c settings_init) */
         p.panel = panel;
-        for (r = 0; r < 3u; r++)
+        for (r = 0; r < 4u; r++)
             for (off = SPAN[r][0]; off < SPAN[r][1]; off += ST_SECTOR) {
                 (void)st_erase(off);
                 fm1_wdt_feed();

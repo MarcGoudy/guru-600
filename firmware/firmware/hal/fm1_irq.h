@@ -94,6 +94,8 @@ static void fm1_irq_enable_all(void)
 /* called from fm1_fatal_common (fm1_vec.S) with the saved frame:
  * f[0..15] r0..r15, f[16] reti, f[17] rete, f[18] retx, f[19] stub+6,
  * f[20] psr, f[21] icfg, f[22] usp, f[23] ssp, f[24] sp, f[25] interrupted rets */
+static void fm1_irq_unmask(uint32_t n) { FM1_ICFG(n) |= 1u << ((n & 7u) * 4u); }   /* (1.7, felucca-bsp's: the radio's start) */
+static inline uint32_t fm1_uptime_ms(void) { return *(volatile uint32_t *)0x10804u / 24000u; }   /* (TIMER4, as the fault record) */
 #if FM1_CPU1_USED
 extern uint32_t _c1_ustack[], _c1_sstack_top[];  /* fm1_cpu1.S */
 #endif

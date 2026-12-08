@@ -139,7 +139,7 @@ static uint32_t oct_leds(void)
     if (ui.menu && !ui.confirm)
         return ui.menu >= 2u ? 1u :                    /* (INFO, ABOUT: OCT- back, lit) */
                ui.menu_sel == MI_LCLEAR ? (ml_count() ? OCT_BREATH : 0u) :   /* LEARN CLEAR: while CCs are learned */
-               ui.menu_sel >= MI_VALUES ? OCT_BREATH :  /* CALIBRATION / INFO / ABOUT: OCT+ opens */
+               ui.menu_sel >= MI_VALUES && ui.menu_sel < MI_BT ? OCT_BREATH :  /* CALIBRATION / INFO / ABOUT: OCT+ opens */
                (menu_step(ui.menu_sel, -1) != menu_get(ui.menu_sel) ? OCT_BREATH_DN : 0u) |   /* a value: each */
                (menu_step(ui.menu_sel, 1) != menu_get(ui.menu_sel) ? OCT_BREATH : 0u);         /* way it can go */
     if (ui.confirm || act_cols())
@@ -1829,6 +1829,8 @@ static void ui_input(void)
                 }
             } else if (kind == CF_FACTORY) {             /* Guru-600: everything erased, then a restart */
                 factory_reset();
+            } else if (kind == CF_BT) {                  /* Guru-600 1.7: TURN ON BLUETOOTH? YES */
+                nw_bt_answer(1);
             } else if (kind == CF_P6_ORIG) {             /* Guru-600: the place's own sound back */
                 (void)p600_forget(ui.confirm_trk);
                 ui_message("ORIGINAL BACK");
@@ -1849,6 +1851,8 @@ static void ui_input(void)
                 }
             }
         } else if (oct & 1u) {
+            if (ui.confirm == CF_BT)                    /* Guru-600 1.7: TURN ON BLUETOOTH? NO */
+                nw_bt_answer(0);
             ui.confirm = 0;
             ui.force = 1;
         }

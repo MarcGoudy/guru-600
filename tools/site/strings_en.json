@@ -43,7 +43,15 @@
   "title": "Install Guru-600 on the M-VAVE FM-1",
   "credit": "Guru-600 by Marc Massé, based on Felucca by Leo Kuroshita.",
   "feedback": "The Guru-600 is a free project, and it can always evolve. An idea for a feature or an improvement, or a bug: write to us at guru600fm1@gmail.com or on GitHub (Issues for bugs, Discussions for ideas):",
-  "geditor": "Guru-600 editor: the whole FM-1 on the computer, the P600 sounds included (its guide is linked from it)"
+  "geditor": "Guru-600 editor: the whole FM-1 on the computer, the P600 sounds included (its guide is linked from it)",
+  "stage": "Step %1 of %2",
+  "stagedone": "Step done, the next one follows",
+  "stages": "This FM-1 is updated in %1 steps (a 1.6.1 bridge, then Guru-600 itself). It restarts between them: do not unplug it until the end. Continue?",
+  "cancelled": "Nothing was done.",
+  "bootstart": "Installing m-bootloader",
+  "bootwrite": "Installing m-bootloader: the FM-1 restarts by itself",
+  "bootdone": "m-bootloader installed",
+  "bootrefused": "m-bootloader could not be installed: nothing was written. Press Install again."
  },
  "sender": {
   "sub": "Send Prophet-600 sounds (.syx) to your FM-1 running Guru-600. They stay in the FM-1, even after it is switched off.",

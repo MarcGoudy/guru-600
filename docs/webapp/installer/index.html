@@ -523,6 +523,47 @@ class Updater {
     return back.id.text;
   }
 
+  // Guru-600 1.7: m-bootloader (github.com/jvitkauskas/m-bootloader, MIT) put in after an install. The running firmware
+  // (product) reads the package of m-bootloader's installer (FM-1_099, no flash.bin: the 1.6.1 bridge's ota.c, from
+  // felucca-bsp's chip/ota.c, takes any well-made writer) and resets; m-bootloader's installer then writes the boot area
+  // [0, 0x4000) only and starts the firmware again. No update loader appears: we wait for the firmware to come back
+  async installBoot(image, product, onStep) {
+    const step = onStep || (() => {});
+    const dev = await this.waitFor((id) => !IS_OTA(id) && id.text === product, 40000);
+    if (!dev) throw fail("noreturn", "the device did not come back: power-cycle it");
+    step("bootstart");
+    dev.link.send(UPGRADE);
+    await sleep(2000);
+    const s = await this.serve(dev.link, image, 0xE0000000, 8000);
+    dev.link.close();
+    if (!s.finished) throw fail(s.lost ? "lost" : "bootrefused", `m-bootloader: the device stopped after ${s.served} requests: nothing was written`);
+    step("bootwrite");
+    await sleep(4000);
+    const back = await this.waitFor((id) => !IS_OTA(id), 60000);
+    if (!back) throw fail("noreturn", "the device did not come back: power-cycle it");
+    back.link.close();
+    step("bootdone", back.id.text);
+    return back.id.text;
+  }
+
+  // Guru-600 1.7: the Guru-600 version the FM-1 runs ([1, 7, 0]), from the editor's INFO (F0 7D 46 4C 01 F7: its version
+  // string first, "GURU-600 1.7.0 (v1.6.1)"); null: not a Guru-600 (M-VAVE's firmware, Felucca) or no answer
+  async guruVersion(dev) {
+    dev.link.drain();
+    if (!dev.link.send([0xF0, 0x7D, 0x46, 0x4C, 0x01, 0xF7])) return null;
+    const end = Date.now() + 1500;
+    while (Date.now() < end) {
+      const p = await dev.link.read(end - Date.now());
+      if (!p) break;
+      if (p[1] !== 0x7D || p[2] !== 0x46 || p[3] !== 0x4C || p[4] !== 0x01) continue;
+      let s = "";
+      for (let i = 5; i < p.length && p[i] && p[i] !== 0xF7; i++) s += String.fromCharCode(p[i]);
+      const m = /^GURU-600 (\d+)\.(\d+)\.(\d+)/i.exec(s);
+      return m ? [+m[1], +m[2], +m[3]] : null;
+    }
+    return null;
+  }
+
   // step 2 with the loader found by find()/waitFor()
   async write(ota, image, step) {
     ota.link.send(UPGRADE);
@@ -739,7 +780,7 @@ const TEXT = {
  "en": {
   "intro": "Connect the FM-1 by USB, in a MIDI-compatible browser: Chrome, Edge, Brave, Opera…",
   "warn": "Do not unplug the USB cable while writing.",
-  "install": "Install V1.6.0",
+  "install": "Install V1.7.0",
   "editor": "Felucca editor (the original firmware's: sequences, settings and backups)",
   "direct": "Connect the USB cable directly to the computer.",
   "brick": "If an install fails and the FM-1 no longer starts, recovering it needs a Transporter:",
@@ -780,12 +821,20 @@ const TEXT = {
   "title": "Install Guru-600 on the M-VAVE FM-1",
   "credit": "Guru-600 by Marc Massé, based on Felucca by Leo Kuroshita.",
   "feedback": "The Guru-600 is a free project, and it can always evolve. An idea for a feature or an improvement, or a bug: write to us at guru600fm1@gmail.com or on GitHub (Issues for bugs, Discussions for ideas):",
-  "geditor": "Guru-600 editor: the whole FM-1 on the computer, the P600 sounds included (its guide is linked from it)"
+  "geditor": "Guru-600 editor: the whole FM-1 on the computer, the P600 sounds included (its guide is linked from it)",
+  "stage": "Step %1 of %2",
+  "stagedone": "Step done, the next one follows",
+  "stages": "This FM-1 is updated in %1 steps (a 1.6.1 bridge, then Guru-600 itself). It restarts between them: do not unplug it until the end. Continue?",
+  "cancelled": "Nothing was done.",
+  "bootstart": "Installing m-bootloader",
+  "bootwrite": "Installing m-bootloader: the FM-1 restarts by itself",
+  "bootdone": "m-bootloader installed",
+  "bootrefused": "m-bootloader could not be installed: nothing was written. Press Install again."
  },
  "fr": {
   "intro": "Branchez le FM-1 en USB, dans un navigateur compatible MIDI : Chrome, Edge, Brave, Opera…",
   "warn": "Ne débranchez pas le câble USB pendant l’écriture.",
-  "install": "Installer la V1.6.0",
+  "install": "Installer la V1.7.0",
   "editor": "Éditeur Felucca (celui du firmware d'origine : séquences, réglages et sauvegardes)",
   "direct": "Branchez le câble USB directement sur l’ordinateur.",
   "brick": "Si une installation échoue et que le FM-1 ne démarre plus, il faut un Transporter pour le récupérer :",
@@ -826,12 +875,20 @@ const TEXT = {
   "title": "Installer Guru-600 sur le M-VAVE FM-1",
   "credit": "Guru-600 par Marc Massé, d’après Felucca de Leo Kuroshita.",
   "feedback": "Le Guru-600 est un projet libre, qui peut toujours évoluer. Une idée de fonctionnalité ou d'amélioration, ou un bug : écrivez-nous à guru600fm1@gmail.com ou sur GitHub (« Issues » pour les bugs, « Discussions » pour les idées) :",
-  "geditor": "Éditeur Guru-600 : tout le FM-1 sur l'ordinateur, sons P600 compris (son guide est accessible depuis l'éditeur)"
+  "geditor": "Éditeur Guru-600 : tout le FM-1 sur l'ordinateur, sons P600 compris (son guide est accessible depuis l'éditeur)",
+  "stage": "Étape %1 sur %2",
+  "stagedone": "Étape terminée, la suivante enchaîne",
+  "stages": "Ce FM-1 est mis à jour en %1 étapes (une passerelle 1.6.1, puis le Guru-600 lui-même). Il redémarre entre les deux : ne le débranchez pas avant la fin. Continuer ?",
+  "cancelled": "Rien n’a été fait.",
+  "bootstart": "Installation de m-bootloader",
+  "bootwrite": "Installation de m-bootloader : le FM-1 redémarre tout seul",
+  "bootdone": "m-bootloader installé",
+  "bootrefused": "m-bootloader n’a pas pu être installé : rien n’a été écrit. Cliquez à nouveau sur Installer."
  },
  "de": {
   "intro": "Verbinden Sie den FM-1 per USB, in einem MIDI-fähigen Browser: Chrome, Edge, Brave, Opera…",
   "warn": "Ziehen Sie das USB-Kabel während des Schreibens nicht ab.",
-  "install": "V1.6.0 installieren",
+  "install": "V1.7.0 installieren",
   "editor": "Felucca-Editor (der Editor der ursprünglichen Firmware: Sequenzen, Einstellungen und Sicherungen)",
   "direct": "Schließen Sie das USB-Kabel direkt am Computer an.",
   "brick": "Wenn eine Installation fehlschlägt und der FM-1 nicht mehr startet, ist zur Wiederherstellung ein Transporter nötig:",
@@ -872,12 +929,20 @@ const TEXT = {
   "title": "Guru-600 auf dem M-VAVE FM-1 installieren",
   "credit": "Guru-600 von Marc Massé, basierend auf Felucca von Leo Kuroshita.",
   "feedback": "Der Guru-600 ist ein freies Projekt und kann sich immer weiterentwickeln. Eine Idee für eine Funktion oder Verbesserung, oder ein Fehler: Schreiben Sie uns an guru600fm1@gmail.com oder auf GitHub (Issues für Fehler, Discussions für Ideen):",
-  "geditor": "Guru-600-Editor: der ganze FM-1 am Computer, die P600-Klänge inbegriffen (sein Handbuch ist darin verlinkt)"
+  "geditor": "Guru-600-Editor: der ganze FM-1 am Computer, die P600-Klänge inbegriffen (sein Handbuch ist darin verlinkt)",
+  "stage": "Schritt %1 von %2",
+  "stagedone": "Schritt fertig, der nächste folgt",
+  "stages": "Dieses FM-1 wird in %1 Schritten aktualisiert (eine Brücke 1.6.1, dann Guru-600 selbst). Dazwischen startet es neu: bis zum Ende nicht abziehen. Fortfahren?",
+  "cancelled": "Es wurde nichts geändert.",
+  "bootstart": "m-bootloader wird installiert",
+  "bootwrite": "m-bootloader wird installiert: das FM-1 startet von selbst neu",
+  "bootdone": "m-bootloader installiert",
+  "bootrefused": "m-bootloader konnte nicht installiert werden: nichts wurde geschrieben. Erneut auf Installieren klicken."
  },
  "es": {
   "intro": "Conecte el FM-1 por USB, en un navegador compatible con MIDI: Chrome, Edge, Brave, Opera…",
   "warn": "No desconecte el cable USB durante la escritura.",
-  "install": "Instalar la V1.6.0",
+  "install": "Instalar la V1.7.0",
   "editor": "Editor Felucca (el del firmware original: secuencias, ajustes y copias de seguridad)",
   "direct": "Conecte el cable USB directamente al ordenador.",
   "brick": "Si una instalación falla y el FM-1 ya no arranca, para recuperarlo se necesita un Transporter:",
@@ -918,12 +983,20 @@ const TEXT = {
   "title": "Instalar Guru-600 en el M-VAVE FM-1",
   "credit": "Guru-600 de Marc Massé, basado en Felucca de Leo Kuroshita.",
   "feedback": "El Guru-600 es un proyecto libre, que siempre puede evolucionar. Una idea de función o de mejora, o un error: escríbanos a guru600fm1@gmail.com o en GitHub (Issues para los errores, Discussions para las ideas):",
-  "geditor": "Editor Guru-600: todo el FM-1 en el ordenador, sonidos P600 incluidos (su guía se abre desde el editor)"
+  "geditor": "Editor Guru-600: todo el FM-1 en el ordenador, sonidos P600 incluidos (su guía se abre desde el editor)",
+  "stage": "Paso %1 de %2",
+  "stagedone": "Paso terminado, sigue el siguiente",
+  "stages": "Este FM-1 se actualiza en %1 pasos (un puente 1.6.1 y luego el propio Guru-600). Se reinicia entre ellos: no lo desconecte hasta el final. ¿Continuar?",
+  "cancelled": "No se ha hecho nada.",
+  "bootstart": "Instalando m-bootloader",
+  "bootwrite": "Instalando m-bootloader: el FM-1 se reinicia solo",
+  "bootdone": "m-bootloader instalado",
+  "bootrefused": "No se pudo instalar m-bootloader: no se escribió nada. Pulse Instalar de nuevo."
  },
  "it": {
   "intro": "Colleghi l’FM-1 tramite USB, in un browser compatibile MIDI: Chrome, Edge, Brave, Opera…",
   "warn": "Non scolleghi il cavo USB durante la scrittura.",
-  "install": "Installa la V1.6.0",
+  "install": "Installa la V1.7.0",
   "editor": "Editor Felucca (quello del firmware originale: sequenze, impostazioni e backup)",
   "direct": "Colleghi il cavo USB direttamente al computer.",
   "brick": "Se un’installazione non riesce e l’FM-1 non si avvia più, per recuperarlo serve un Transporter:",
@@ -964,12 +1037,20 @@ const TEXT = {
   "title": "Installare Guru-600 su M-VAVE FM-1",
   "credit": "Guru-600 di Marc Massé, basato su Felucca di Leo Kuroshita.",
   "feedback": "Il Guru-600 è un progetto libero, che può sempre evolvere. Un'idea per una funzione o un miglioramento, o un bug: scriveteci a guru600fm1@gmail.com o su GitHub (Issues per i bug, Discussions per le idee):",
-  "geditor": "Editor Guru-600: tutto l'FM-1 sul computer, suoni P600 compresi (la sua guida si apre dall'editor)"
+  "geditor": "Editor Guru-600: tutto l'FM-1 sul computer, suoni P600 compresi (la sua guida si apre dall'editor)",
+  "stage": "Passo %1 di %2",
+  "stagedone": "Passo completato, segue il prossimo",
+  "stages": "Questo FM-1 viene aggiornato in %1 passi (un ponte 1.6.1, poi Guru-600 stesso). Si riavvia tra un passo e l’altro: non scollegarlo fino alla fine. Continuare?",
+  "cancelled": "Non è stato fatto nulla.",
+  "bootstart": "Installazione di m-bootloader",
+  "bootwrite": "Installazione di m-bootloader: l’FM-1 si riavvia da solo",
+  "bootdone": "m-bootloader installato",
+  "bootrefused": "Impossibile installare m-bootloader: non è stato scritto nulla. Premi di nuovo Installa."
  },
  "zh": {
   "intro": "请用 USB 连接 FM-1，并使用支持 MIDI 的浏览器：Chrome、Edge、Brave、Opera…",
   "warn": "写入期间请勿拔下 USB 线。",
-  "install": "安装 V1.6.0",
+  "install": "安装 V1.7.0",
   "editor": "Felucca 编辑器（原版固件的编辑器：音序、设置和备份）",
   "direct": "请将 USB 线直接连接到电脑。",
   "brick": "如果安装失败且 FM-1 无法再启动，需要使用 Transporter 才能恢复：",
@@ -1010,12 +1091,20 @@ const TEXT = {
   "title": "在 M-VAVE FM-1 上安装 Guru-600",
   "credit": "Guru-600 由 Marc Massé 开发，基于 Leo Kuroshita 的 Felucca。",
   "feedback": "Guru-600 是一个自由项目，并将持续改进。如有功能或改进建议，或发现 bug，请发送邮件至 guru600fm1@gmail.com，或在 GitHub 上留言（bug 请提交到 Issues，建议请发到 Discussions）：",
-  "geditor": "Guru-600 编辑器：在电脑上管理整台 FM-1，包括 P600 音色（编辑器中附有其使用指南的链接）"
+  "geditor": "Guru-600 编辑器：在电脑上管理整台 FM-1，包括 P600 音色（编辑器中附有其使用指南的链接）",
+  "stage": "第 %1 步，共 %2 步",
+  "stagedone": "此步完成，继续下一步",
+  "stages": "此 FM-1 将分 %1 步更新（1.6.1 过渡版本，然后是 Guru-600 本身）。期间会重启：完成前请勿拔线。继续吗？",
+  "cancelled": "未做任何更改。",
+  "bootstart": "正在安装 m-bootloader",
+  "bootwrite": "正在安装 m-bootloader：FM-1 会自动重启",
+  "bootdone": "m-bootloader 已安装",
+  "bootrefused": "无法安装 m-bootloader：未写入任何内容。请再次点击安装。"
  },
  "ja": {
   "intro": "FM-1 を USB で接続し、MIDI 対応のブラウザー（Chrome、Edge、Brave、Opera…）を使用してください。",
   "warn": "書き込み中は USB ケーブルを抜かないでください。",
-  "install": "V1.6.0 をインストール",
+  "install": "V1.7.0 をインストール",
   "editor": "Felucca エディター（純正ファームウェア用：シーケンス、設定、バックアップ）",
   "direct": "USB ケーブルはコンピューターに直接接続してください。",
   "brick": "インストールに失敗して FM-1 が起動しなくなった場合、復旧には Transporter が必要です：",
@@ -1056,7 +1145,15 @@ const TEXT = {
   "title": "M-VAVE FM-1 に Guru-600 をインストール",
   "credit": "Guru-600：Marc Massé 作。Leo Kuroshita の Felucca をベースにしています。",
   "feedback": "Guru-600 はフリーのプロジェクトで、これからも進化していきます。機能や改善のアイデア、またはバグがありましたら、guru600fm1@gmail.com または GitHub（バグは Issues、アイデアは Discussions）までお寄せください：",
-  "geditor": "Guru-600 エディター：P600 サウンドを含め、FM-1 のすべてをコンピューターで操作できます（ガイドへのリンクはエディター内にあります）"
+  "geditor": "Guru-600 エディター：P600 サウンドを含め、FM-1 のすべてをコンピューターで操作できます（ガイドへのリンクはエディター内にあります）",
+  "stage": "ステップ %1/%2",
+  "stagedone": "このステップは完了。次に進みます",
+  "stages": "この FM-1 は %1 段階で更新します（1.6.1 ブリッジ、そして Guru-600 本体）。途中で再起動します。最後まで USB を抜かないでください。続けますか？",
+  "cancelled": "何も変更していません。",
+  "bootstart": "m-bootloader を書き込み中",
+  "bootwrite": "m-bootloader を書き込み中。FM-1 は自動で再起動します",
+  "bootdone": "m-bootloader を書き込みました",
+  "bootrefused": "m-bootloader を書き込めませんでした。何も変更されていません。もう一度インストールを押してください。"
  }
 };
 let lang=(function(){try{const s=localStorage.getItem("g6lang");if(s)return s}catch(e){}const n=(navigator.language||"en").slice(0,2);return ["en", "fr", "de", "es", "it", "zh", "ja"].includes(n)?n:"en"})();
@@ -1066,16 +1163,18 @@ function applyLang() {
   document.documentElement.lang = lang;
   document.querySelectorAll("[data-t]").forEach((e) => { e.textContent = t(e.dataset.t); });
   document.querySelectorAll(".langs button").forEach((b) => b.classList.toggle("on", b.dataset.l === lang));
-  if (lastKey) $("status").textContent = t(lastKey) + lastArg;
+  if (lastKey) $("status").textContent = stageTag() + t(lastKey) + lastArg;
 }
 document.querySelectorAll(".langs button").forEach((b) => b.addEventListener("click", () => { lang = b.dataset.l; try { localStorage.setItem("g6lang", lang); } catch (e) {} applyLang(); }));
 applyLang();
-const sayK = (k, arg = "") => { lastKey = k; lastArg = arg; $("status").textContent = t(k) + arg; };
+// (Guru-600 1.7) the install in up to three stages (the 1.6.1 bridge, m-bootloader, the version itself): "Step 1 of 3 · "
+let stageTag = () => "";
+const sayK = (k, arg = "") => { lastKey = k; lastArg = arg; $("status").textContent = stageTag() + t(k) + arg; };
 const say = (txt) => { lastKey = null; $("status").textContent = txt; };
 const log = (t) => { $("log").textContent += t + "\n"; };
 const pct = () => { $("status").textContent += ` · ${Math.round($("bar").value)} %`; };   // (the bar's value, after the step's name)
-let image = null;
-const meta = {"version": "1.6.0", "product": "FM-1_600600", "pkg": "../../firmware/guru-600-1.6.0.fwsc"};
+let image = null, bridgeImage = null, bootImage = null;
+const meta = {"version": "1.7.0", "product": "FM-1_600600", "pkg": "../../firmware/guru-600-1.7.0.fwsc", "bridge": {"pkg": "../../firmware/bridge-guru-600-1.6.1.fwsc", "product": "FM-1_600600"}, "boot": {"pkg": "../../firmware/m-bootloader.fwsc", "product": "FM-1_099"}};
 
 let writing = false, stock = null, stockFileEpoch = 0;
 const lockInstaller = (on) => { writing = on; $("go").disabled = on || !image; $("stock-go").disabled = on || !stock; $("stock-file").disabled = on; $("stock-recovery").disabled = on; };
@@ -1089,6 +1188,12 @@ window.addEventListener("beforeunload", (e) => { if (writing) { e.preventDefault
     const pkg = new Uint8Array(await r.arrayBuffer());
     if (productOf(pkg) !== meta.product) { sayK("badpkg"); return; }
     image = logicalImage(pkg);
+    if (meta.bridge) {   // (Guru-600 1.7: what an older FM-1 goes through first: the 1.6.1 bridge, then m-bootloader)
+      const get = async (u) => { const q = await fetch(u); if (!q.ok) throw new Error(`${u}: HTTP ${q.status}`); return new Uint8Array(await q.arrayBuffer()); };
+      const b = await get(meta.bridge.pkg), m = await get(meta.boot.pkg);
+      if (productOf(b) !== meta.bridge.product || productOf(m) !== meta.boot.product) { sayK("badpkg"); return; }
+      bridgeImage = logicalImage(b); bootImage = logicalImage(m);
+    }
     say("");   // (the version: in the Install button)
     $("go").disabled = false;
   } catch (e) { sayK("loadfail", e.message); }
@@ -1124,15 +1229,51 @@ $("go").addEventListener("click", async () => {
         }
       }
       if (k === "reboot") sayK("reboot");
-      if (k === "done") { $("bar").value = 100; sayK("done"); }
+      if (k === "bootstart" || k === "bootwrite") { sayK(k); $("bar").value = k === "bootwrite" ? 50 : 10; }
+      if (k === "bootdone") { $("bar").value = 100; sayK("bootdone"); }
+      if (k === "done") { $("bar").value = 100; sayK(at < plan.length - 1 ? "stagedone" : "done"); }   /* (1.7: a stage done, the next one coming) */
     };
+    // (Guru-600 1.7) the stages this FM-1 needs: M-VAVE's firmware or a Guru-600 before 1.6.1: the bridge (its ota.c takes
+    // the bigger package and m-bootloader's installer), m-bootloader, then 1.7; the 1.6.1 bridge: m-bootloader, then 1.7;
+    // 1.7 or later: m-bootloader (unchanged if there), then the version. The stage under way is kept (a resume in the loader writes that stage's package)
+    const keep = (v) => { try { if (v) localStorage.setItem("g6stage", v); else localStorage.removeItem("g6stage"); } catch (e) {} };
+    const kept = () => { try { return localStorage.getItem("g6stage") || ""; } catch (e) { return ""; } };
+    const STAGES = ["bridge", "boot", "main"];
+    let plan = ["main"], at = 0;
+    stageTag = () => plan.length > 1 ? t("stage").replace("%1", at + 1).replace("%2", plan.length) + " · " : "";
     const ota = await up.find((id) => /^ota-/i.test(id.model));
-    if (ota) {
+    if (ota) {                                        /* (interrupted while writing: that stage's package, then the rest) */
       ota.link.close();
-      sayK((await up.resume(image, step, meta.product)) ? "done" : "stopped");
-    } else {
-      await up.install(image, meta.product, step);
+      const was = meta.bridge && kept() === "bridge" ? "bridge" : "main";
+      plan = meta.bridge && was === "bridge" ? STAGES : ["main"];
+      if (!(await up.resume(was === "bridge" ? bridgeImage : image, step, was === "bridge" ? meta.bridge.product : meta.product))) { sayK("stopped"); lockInstaller(false); return; }
+      at = plan.indexOf(was) + 1;
+    } else if (meta.bridge) {
+      const dev = await up.find((id) => !/^ota-/i.test(id.model));
+      if (!dev) throw Object.assign(new Error("FM-1 not found"), { code: "notfound" });
+      const v = await up.guruVersion(dev);
+      dev.link.close();
+      const ge = (a, b) => (a[0] - b[0]) || (a[1] - b[1]) || (a[2] - b[2]);
+      // (8/12/2026) the 1.7 installs m-bootloader itself at its first start when the FM-1 has none (ota.c OTA_MB): the
+      // page's own m-bootloader stage is no longer needed. 1.6.1 or later: the version alone; older or M-VAVE's: the
+      // bridge (1.6.0's update code takes only the old size: tried on a FM-1), then the version
+      plan = v && ge(v, [1, 6, 1]) >= 0 ? ["main"] : ["bridge", "main"];
+      if (plan.length > 1 && !confirm(t("stages").replace("%1", plan.length))) { sayK("cancelled"); lockInstaller(false); return; }
     }
+    for (; at < plan.length; at++) {
+      const k = plan[at];
+      keep(k);
+      peak = 0; pass2 = -1; $("bar").value = 0;
+      if (k === "bridge") await up.install(bridgeImage, meta.bridge.product, step);
+      else if (k === "boot") {
+        const dev = await up.waitFor((id) => !/^ota-/i.test(id.model), 40000);
+        if (!dev) throw Object.assign(new Error("no return"), { code: "noreturn" });
+        dev.link.close();
+        await up.installBoot(bootImage, dev.id.text, step);
+      } else await up.install(image, meta.product, step);
+    }
+    keep("");
+    stageTag = () => "";
   } catch (e) {
     if (e && e.code && TEXT[lang][e.code]) sayK(e.code, e.detail || "");
     else sayK("error", e && e.message);

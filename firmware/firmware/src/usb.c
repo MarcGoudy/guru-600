@@ -193,6 +193,7 @@ static int midi_enqueue(uint32_t pkt, uint32_t source)
 
 static void midi_out_event(uint32_t pkt)            /* from the audio ISR */
 {
+    nw_out_tap(pkt);                                /* Guru-600 1.7: to Bluetooth MIDI too (radio_guru.c), USB or not */
     if (usb.config && mo_w - mo_r < MQ) {
         midi_out_q[mo_w % MQ] = pkt;
         RING_PUBLISH();

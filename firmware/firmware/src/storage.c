@@ -70,7 +70,7 @@ static uint32_t st_sector(uint32_t obj, uint32_t copy)  /* flash offset of copy 
     if (obj == OBJ_SETTINGS)
         return 0xFC000u + copy * ST_SECTOR;
     if (obj == OBJ_FM6BANK || obj == OBJ_UPFM6)          /* (the same pair: see the flash map) */
-        return copy ? 0xFE000u : 0x9F000u;
+        return copy ? 0xFE000u : 0xF2000u;            /* Guru-600 1.6.1: copy A from 0x9F000 (st_migrate) */
     if (obj == OBJ_AUTOSAVE)
         return 0xE5000u + copy * ST_SECTOR;
 #if FELUCCA_P600
@@ -79,7 +79,7 @@ static uint32_t st_sector(uint32_t obj, uint32_t copy)  /* flash offset of copy 
 #endif
     if (obj >= OBJ_UPRESET0)
         return 0xDC000u + (obj - OBJ_UPRESET0) * 2u * ST_SECTOR + copy * ST_SECTOR;
-    return 0x97000u + (obj - OBJ_PROJECT0) * 2u * ST_SECTOR + copy * ST_SECTOR;
+    return FL_EXT_LO + (obj - OBJ_PROJECT0) * 2u * ST_SECTOR + copy * ST_SECTOR;   /* 1.6.1: from 0x97000 */
 }
 
 static uint8_t st_buf[ST_PAYLOAD_MAX] __attribute__((aligned(4), section(".pool")));   /* (main loop only) */
@@ -182,3 +182,7 @@ static int st_save_to(uint32_t obj, const void *src, uint32_t len, int to)
 }
 
 static int st_save(uint32_t obj, const void *src, uint32_t len) { return st_save_to(obj, src, len, -1); }
+
+/* (Guru-600 1.6.1's st_migrate moved the projects out of [0x97000, 0xA0000) at power-on: 1.7's app area takes that
+ * range, and 1.7 is only installed over 1.6.1 (the installer's page installs 1.6.1 first), so it has no migration:
+ * reading the old places now would read code) */

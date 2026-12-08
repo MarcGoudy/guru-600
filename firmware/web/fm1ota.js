@@ -199,6 +199,47 @@ export class Updater {
     return back.id.text;
   }
 
+  // Guru-600 1.7: m-bootloader (github.com/jvitkauskas/m-bootloader, MIT) put in after an install. The running firmware
+  // (product) reads the package of m-bootloader's installer (FM-1_099, no flash.bin: the 1.6.1 bridge's ota.c, from
+  // felucca-bsp's chip/ota.c, takes any well-made writer) and resets; m-bootloader's installer then writes the boot area
+  // [0, 0x4000) only and starts the firmware again. No update loader appears: we wait for the firmware to come back
+  async installBoot(image, product, onStep) {
+    const step = onStep || (() => {});
+    const dev = await this.waitFor((id) => !IS_OTA(id) && id.text === product, 40000);
+    if (!dev) throw fail("noreturn", "the device did not come back: power-cycle it");
+    step("bootstart");
+    dev.link.send(UPGRADE);
+    await sleep(2000);
+    const s = await this.serve(dev.link, image, 0xE0000000, 8000);
+    dev.link.close();
+    if (!s.finished) throw fail(s.lost ? "lost" : "bootrefused", `m-bootloader: the device stopped after ${s.served} requests: nothing was written`);
+    step("bootwrite");
+    await sleep(4000);
+    const back = await this.waitFor((id) => !IS_OTA(id), 60000);
+    if (!back) throw fail("noreturn", "the device did not come back: power-cycle it");
+    back.link.close();
+    step("bootdone", back.id.text);
+    return back.id.text;
+  }
+
+  // Guru-600 1.7: the Guru-600 version the FM-1 runs ([1, 7, 0]), from the editor's INFO (F0 7D 46 4C 01 F7: its version
+  // string first, "GURU-600 1.7.0 (v1.6.1)"); null: not a Guru-600 (M-VAVE's firmware, Felucca) or no answer
+  async guruVersion(dev) {
+    dev.link.drain();
+    if (!dev.link.send([0xF0, 0x7D, 0x46, 0x4C, 0x01, 0xF7])) return null;
+    const end = Date.now() + 1500;
+    while (Date.now() < end) {
+      const p = await dev.link.read(end - Date.now());
+      if (!p) break;
+      if (p[1] !== 0x7D || p[2] !== 0x46 || p[3] !== 0x4C || p[4] !== 0x01) continue;
+      let s = "";
+      for (let i = 5; i < p.length && p[i] && p[i] !== 0xF7; i++) s += String.fromCharCode(p[i]);
+      const m = /^GURU-600 (\d+)\.(\d+)\.(\d+)/i.exec(s);
+      return m ? [+m[1], +m[2], +m[3]] : null;
+    }
+    return null;
+  }
+
   // step 2 with the loader found by find()/waitFor()
   async write(ota, image, step) {
     ota.link.send(UPGRADE);

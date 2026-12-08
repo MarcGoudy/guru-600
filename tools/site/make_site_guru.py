@@ -1,16 +1,19 @@
 """La page d'installation du Guru-600 (d'après Felucca/web/make_site.py) et la page d'envoi des sons, en sept langues.
     venv/bin/python p600/site/make_site_guru.py ../Felucca/build/felucca.fwsc ../Partage/site-installation
+    (1.7) GURU_FELUCCA=<arbre 1.7> ... felucca.fwsc SORTIE <passerelle guru-600-1.6.1.fwsc> <fm1-uboot.fwsc>
 Les textes : strings_en.json (anglais) et strings_tr.json (fr, de, es, it, zh, ja)."""
-import hashlib, json, re, shutil, sys
+import hashlib, json, os, re, shutil, sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[1] / "Felucca" / "web"))
+# (1.7) GURU_FELUCCA: the Felucca tree to take the installer and the version from (default ../Felucca)
+TREE = Path(os.environ.get("GURU_FELUCCA") or HERE.parents[1] / "Felucca")
+sys.path.insert(0, str(TREE / "web"))
 import make_site                                             # noqa: E402
 
 LANGS = ["en", "fr", "de", "es", "it", "zh", "ja"]   # (zh, ja: 10/11, Marc: the seven languages of the editor)
 NAMES = {"en": "EN", "fr": "FR", "de": "DE", "es": "ES", "it": "IT", "zh": "中文", "ja": "日本語"}
-VERSION = re.search(r'#define GURU_VERSION "([^"]+)"', (HERE.parents[1] / "Felucca" / "firmware" / "src" /
+VERSION = re.search(r'#define GURU_VERSION "([^"]+)"', (TREE / "firmware" / "src" /
                                                        "guru_version.h").read_text()).group(1)   # (le seul endroit)
 
 
@@ -128,12 +131,14 @@ def editor(out):   # the Guru-600 editor (p600/editeur) and its guide (p600/guid
     (out / "sw.js").write_text(sw, encoding="utf-8")
 
 
-def main(pkg, out):
+def main(pkg, out, bridge=None, boot=None):
     out = Path(out)
-    make_site.main(pkg, VERSION, str(out))
+    # (1.7) with the 1.6.1 bridge and m-bootloader's installer: an older FM-1 goes through them first (index_pkg.html)
+    make_site.main(pkg, VERSION, str(out), bridge, boot) if bridge and boot else make_site.main(pkg, VERSION, str(out))
     fw = out / "firmware"
+    keep = {f"felucca-{VERSION}.fwsc"} | ({"bridge-" + Path(bridge).name, "m-bootloader.fwsc"} if bridge and boot else set())
     for f in fw.glob("*.fwsc"):
-        if f.name != f"felucca-{VERSION}.fwsc":
+        if f.name not in keep:
             f.unlink()
     (fw / f"felucca-{VERSION}.fwsc").rename(fw / f"guru-600-{VERSION}.fwsc")
     inst = out / "webapp" / "installer" / "index.html"
@@ -149,4 +154,4 @@ def main(pkg, out):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:3])
+    main(*sys.argv[1:5])

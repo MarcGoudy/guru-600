@@ -35,7 +35,8 @@ import fm1pkg_make  # noqa: E402
 import lz4blk  # noqa: E402
 
 APP_XIP = 0x02000120                # app.bin offset 0 in the XIP map; the SPL jumps here
-APP_SLOT = fm1pkg_make.APP_SLOT
+APP_END = 0xA0000                   # Guru-600 1.7: the app area [0x4000, 0xA0000) (fm1pkg_make app_end, the loader's FL_APP_END)
+APP_SLOT = fm1pkg_make.app_slot(APP_END)
 LOADER_LOAD = 0x01C0A800
 LOADER_NAME = b"usb_hid_ota.bin"    # the file name the SPL looks for
 DOCKER_IMAGE = os.environ.get("JIELI_DOCKER_IMAGE", "debian:bookworm-slim")
@@ -150,9 +151,12 @@ def ldr_wrap(image):
 
 
 def build_loader():
+    """Guru-600 1.7: felucca-bsp's update loader (bsp/loader, MPL-2.0), which writes a bigger app area
+    (FL_APP_END) and erases an old app's code above its end (LDR_SLOT_SWITCH), as fm1-base builds it"""
     LDR.mkdir(parents=True, exist_ok=True)
-    src = FW / "loader"
-    flags = [*CFLAGS, "-Ifirmware/hal", "-Ifirmware/src"]
+    src = SRC / "bsp" / "loader"
+    flags = [*CFLAGS, "-Ibsp/chip", "-Ibsp/boards/fm1", "-Ifirmware/loader", "-DGURU_LDR_SCREEN=1",   # (Guru-600: its screen)
+             "-DLDR_SLOT_SWITCH=1", f"-DFL_APP_END={APP_END:#x}u"]
     tc_all(("cc", "-c", src / "crt0_ldr.S", "-o", LDR / "crt0_ldr.o"),
            ("cc", *flags, "-c", src / "loader.c", "-o", LDR / "loader.o"))
     elf = LDR / "loader.elf"
@@ -170,6 +174,8 @@ def build_loader():
     image = (LDR / "loader.bin").read_bytes()
     if not image or len(image) > 0x14000:
         raise SystemExit("loader: image empty or too big")
+    if len(image) > 0x5B1C:        # Guru-600 1.7: m-bootloader refuses a staged updater over 23,324 B (its formats.rs UPDATE_MAX)
+        raise SystemExit(f"loader: image {len(image)} B, more than the 23324 B m-bootloader runs")
     ota = ldr_wrap(image)
     if len(ota) - 0x20 > 0x5000 - 0x200:    # (ota.c, the running firmware's: len > OTA_AREA_LEN - 0x200 is refused)
         raise SystemExit(f"loader: ota.bin {len(ota)} B, more than the {0x5000 - 0x200 + 0x20} B the firmware stages")
@@ -193,7 +199,8 @@ def ld_regions():
 
 
 def build_app():
-    flags = [*CFLAGS, "-Ifirmware/hal", "-Ifirmware/src", "-Ibuild/gen"]
+    flags = [*CFLAGS, "-Ifirmware/hal", "-Ifirmware/src", "-Ibuild/gen",
+             *[f"-Ifirmware/radio/{d}" for d in ("include", "device", "chip", "ble", "wifi", "link")]]   # (1.7: the radio)
     for flag in ("FELUCCA_FLASH", "FELUCCA_OTA", "FELUCCA_OTA_DRYRUN", "FELUCCA_OTA_RAMONLY", "FELUCCA_CDC",
                  "FELUCCA_UART", "FELUCCA_UAC", "FELUCCA_UAC_TONE", "FELUCCA_UAC_48K", "FELUCCA_ICONS", "FELUCCA_SLICE", "FELUCCA_FM4",
                  "FELUCCA_CDC_DEFAULT", "FELUCCA_UAC_AS_FIRST", "FELUCCA_CPU2"):
@@ -414,7 +421,11 @@ def main():
         print("  FAIL ", e)
     if errors:
         raise SystemExit("build: checks failed")
-    pkg = fm1pkg_make.ufw(fm1pkg_make.flash_image(img, fm1pkg_make.KEY), ota, PRODUCT)
+    # (Guru-600 1.7, 8/12/2026) m-bootloader's installer (MIT), kept at 0xF6000 for ota.c ota_mb_boot: its logical
+    # image, the bytes a host would serve (fm1pkg.js logicalImage: the 20 identity markers out)
+    mb = (SRC / "assets" / "m-bootloader" / "fm1-uboot.fwsc").read_bytes()
+    mb = b"".join(mb[i * 0x30:i * 0x30 + 0x2F] for i in range(20)) + mb[20 * 0x30:]
+    pkg = fm1pkg_make.ufw(fm1pkg_make.flash_image(img, fm1pkg_make.KEY, APP_END), ota, PRODUCT, extras=((mb, 0xF6000),))
     (OUT / name).write_bytes(pkg)
     att = SRC / "assets" / "samples-cc0" / "ATTRIBUTION.txt"
     if att.exists():

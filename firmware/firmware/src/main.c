@@ -27,7 +27,8 @@ void fm1_timer5_irq(void)
 #endif
     fm1_timer5_ack();
     felucca_dbg.timer_irqs++;
-    fm1_input_tick();
+    if (!radio_quiet)                           /* Guru-600 1.7: the radio calibrating (~1 s): the milliseconds only */
+        fm1_input_tick();
     {   /* milliseconds from the 24 MHz TIMER4 (robust to a late tick) */
         static uint32_t last, acc;
         acc += t0 - last;
@@ -37,6 +38,8 @@ void fm1_timer5_irq(void)
             fm1_ms++;
         }
     }
+    if (radio_quiet)
+        return;
     if (usb_due)
         owed |= 1u;                             /* 2 kHz: all USB SIE traffic lives here */
 #if FELUCCA_UART
@@ -191,6 +194,10 @@ static void fm1_main(void)
 #endif
     usb_serial_apply();                                 /* (#67: the saved USB SERIAL before usb_start) */
     lcd_init();
+#if FELUCCA_OTA
+    if (flash_ok)
+        ota_mb_boot();                                  /* (Guru-600 1.7) m-bootloader if missing: ota.c OTA_MB */
+#endif
     draw_splash();                                      /* ui_draw.c (1.1.5) */
     if (felucca_dbg.magic != DBG_MAGIC) {
         memset(&felucca_dbg, 0, sizeof felucca_dbg);
@@ -315,6 +322,9 @@ static void fm1_main(void)
         uint32_t m = fm1_ms;
         fm1_wdt_feed();
         usb_retry(fm1_ms);
+#if GURU_RADIO
+        radio_poll();                           /* Guru-600 1.7: Bluetooth MIDI (radio_guru.c), started from here */
+#endif
         if (fm1_ms > 30000u && bootguard.pending) {     /* a crash or hang in the first 30 s counts */
             bootguard.pending = 0;
             bootguard.failed = 0;
@@ -416,6 +426,9 @@ static void fm1_main(void)
         felucca_dbg.stage = 9;
         while (fm1_ms - m < 15u) {                               /* ~60 UI frames/s at most */
             ui_input();
+#if GURU_RADIO
+            radio_poll();
+#endif
 #if FELUCCA_OTA
             ed_service();                       /* editor replies without waiting for the next frame */
 #endif
@@ -472,6 +485,22 @@ void fm1_cstart(void)
     fm1_boot.p3_rst = (uint8_t)p3;
     fm1_boot.rst_src = src;
     fm1_boot.wdt_con = (uint8_t)wdt;
+    {                                           /* Guru-600 1.7: M-VAVE's own supplies and power setup, as Arctic Scream
+                                                 * 2.1.9 and fm1-base do before anything loads them (hal/fm1_power.h):
+                                                 * VDC14 1.60 V, SYSVDD 1.38 V (read back, tried again), the 1.3 V supply on
+                                                 * its DC-DC, VDDIO 3.2 V, the Wi-Fi regulator automatic. At the boot
+                                                 * loader's (1.40 V, 1.26 V) Wi-Fi and Bluetooth together crashed Arctic
+                                                 * Scream in harmless code: flash fetches came back wrong under load */
+        uint32_t f = irq_save(), k;
+        for (k = 0; k < 3u; k++) {
+            fm1_vdc14_raise(7);
+            fm1_sysvdd_raise(15);
+            if (fm1_vdc14() == 7u && fm1_sysvdd() == 15u)
+                break;
+        }
+        (void)fm1_power_stock();
+        irq_restore(f);
+    }
     fm1_main();
     for (;;)
         ;

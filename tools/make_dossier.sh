@@ -25,7 +25,8 @@ rm -f $F/Partage/Guru-600.zip; ditto -c -k --keepParent $A $F/Partage/Guru-600.z
 # l'installateur Mac (image disque) : le visiteur passe par lui, l'application téléchargée par le navigateur serait bloquée
 zsh $F/p600/mac/make_dmg.sh https://guru-600.com/telecharger/Guru-600-Mac.zip $F/Partage > /dev/null
 # 2. le site
-~/Documents/FM-1/venv/bin/python $F/p600/site/make_site_guru.py $FW $F/Partage/site-installation
+# (1.7.0, 8/12/2026) avec la passerelle 1.6.1 et l'installateur de m-bootloader : la page enchaîne les étapes pour un FM-1 plus ancien
+~/.venvs/guru-build/bin/python $F/p600/site/make_site_guru.py $FW $F/Partage/site-installation $F/Felucca/build/guru-600-1.6.1.fwsc $F/Firmwares/fm1-uboot.fwsc
 # 3. le dossier de diffusion
 mkdir -p "$G/1 Firmware" "$G/2 Application Mac" "$G/3 Notice/Notice HTML" "$G/4 Site web" "$G/5 Sources" "$G/6 Licences" "$G/7 Éditeur"
 rm -f "$G/1 Firmware/"guru-600-*.fwsc; cp $FW "$G/1 Firmware/guru-600-$V.fwsc"

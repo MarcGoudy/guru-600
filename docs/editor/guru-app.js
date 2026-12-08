@@ -153,7 +153,7 @@ knobDrag(document.getElementById("mknob"), () => morph.amt, (x) => { morphTouch 
 // MORPH turned on the FM-1 (KNOB1..4 of EDIT > MORPH): read back continuously, except while the editor's own MORPH
 // controls are in use; when the mix moved, the knobs are read again (the morphed sound's values)
 async function pollMorph() {
-  if (!dev || morphPolling || morphBusy || morphWant != null || Date.now() - morphTouch < 1500) return;
+  if (!dev || window.netPause || morphPolling || morphBusy || morphWant != null || Date.now() - morphTouch < 1500) return;   // (1.7: not while WI-FI & LINK talks to the FM-1)
   morphPolling = true;
   try {
     const m = await dev.morphState();
@@ -667,7 +667,10 @@ async function majVerifier(info) {
     if (window.majSauvegarder && await window.majSauvegarder()) { el.querySelector("small").textContent = t[5]; bs.hidden = true; }
     el.classList.add("on");
   };
-  el.querySelector("a").onclick = (e) => { e.preventDefault(); majInstaller(derniere); };   // (1.1.0: installed here, not on a page)
+  // (1.7.0, 8/12) below 1.7.0 the FM-1 needs the bridge and m-bootloader first (a single package would be refused):
+  // the installation page chains the three steps, so Install opens it in this tab (the editor lets go of the FM-1)
+  const PAGE = /\/editor\//.test(location.pathname) && /(^|\.)guru-600\.com$|^localhost$|^127\.0\.0\.1$/.test(location.hostname) ? new URL("../webapp/installer/", location.href).href : "https://guru-600.com/webapp/installer/";
+  el.querySelector("a").onclick = (e) => { e.preventDefault(); if (plusRecente("1.7.0", ici)) location.href = PAGE; else majInstaller(derniere); };   // (1.1.0: installed here, not on a page)
   el.classList.add("on");
 }
 // (Guru-600 1.1.0, Marc 15/11) Installer : la mise à jour se fait dans l'éditeur même, par le code de la page d'installation

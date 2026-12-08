@@ -1305,7 +1305,12 @@ static void events_block(uint32_t n)
     }
     if (cin_left && !clock_mode)
         cin_block(n);
-    if (transport_req == 1u) {
+    if (clock_mode == CK_LINK && transport_req) {     /* Guru-600 1.7: PLAY / STOP in LINK are the session's: */
+        if (transport_req == 2u)                      /* it starts at its next bar (radio_guru.c lk_tick) */
+            seq_stop();
+        lk_req = transport_req == 1u ? 1u : 2u;
+        transport_req = 0;
+    } else if (transport_req == 1u) {
         if (clock_mode)
             midi_clock_transport(0xFAu, fm1_ms);
         else if (cin_left)
