@@ -585,17 +585,34 @@
  {
   "name": "scr_help",
   "keys": [
+   "wait 1500",
+   "OCTUP",
+   "wait 1500",
    "down HOME 900",
    "up HOME",
-   "ALGO 4",
+   "wait 600",
+   "ALGO 1",
+   "wait 700",
+   "ALGO 1",
+   "wait 700",
+   "ALGO 1",
+   "wait 700",
+   "ALGO 1",
+   "wait 700",
+   "ALGO 1",
+   "wait 700",
+   "wait 600",
    "PRESETS 1",
+   "wait 300",
    "OCTUP",
+   "wait 300",
    "HOME",
    "wait 400",
    "EDIT",
    "wait 400"
   ],
-  "settle": 0
+  "settle": 0,
+  "flash": false
  },
  {
   "name": "eng_anlg",
@@ -688,6 +705,7 @@
   "keys": [
    "down HOME 900",
    "up HOME",
+   "wait 600",
    "wait 600"
   ]
  },
@@ -696,7 +714,11 @@
   "keys": [
    "down HOME 900",
    "up HOME",
+   "wait 600",
    "ALGO 1",
+   "wait 700",
+   "ALGO 1",
+   "wait 700",
    "wait 600"
   ]
  },
@@ -705,7 +727,13 @@
   "keys": [
    "down HOME 900",
    "up HOME",
-   "ALGO 2",
+   "wait 600",
+   "ALGO 1",
+   "wait 700",
+   "ALGO 1",
+   "wait 700",
+   "ALGO 1",
+   "wait 700",
    "wait 600"
   ]
  },
@@ -714,7 +742,15 @@
   "keys": [
    "down HOME 900",
    "up HOME",
-   "ALGO 3",
+   "wait 600",
+   "ALGO 1",
+   "wait 700",
+   "ALGO 1",
+   "wait 700",
+   "ALGO 1",
+   "wait 700",
+   "ALGO 1",
+   "wait 700",
    "wait 600"
   ]
  },
@@ -723,7 +759,17 @@
   "keys": [
    "down HOME 900",
    "up HOME",
-   "ALGO 4",
+   "wait 600",
+   "ALGO 1",
+   "wait 700",
+   "ALGO 1",
+   "wait 700",
+   "ALGO 1",
+   "wait 700",
+   "ALGO 1",
+   "wait 700",
+   "ALGO 1",
+   "wait 700",
    "wait 600"
   ]
  },
@@ -747,5 +793,37 @@
    "K2 +4"
   ],
   "settle": -250
+ },
+ {
+  "name": "menu_5",
+  "keys": [
+   "down HOME 900",
+   "up HOME",
+   "wait 600",
+   "ALGO 1",
+   "wait 700",
+   "ALGO 1",
+   "wait 700",
+   "ALGO 1",
+   "wait 700",
+   "ALGO 1",
+   "wait 700",
+   "ALGO 1",
+   "wait 700",
+   "ALGO 1",
+   "wait 700",
+   "wait 600"
+  ]
+ },
+ {
+  "name": "pg_clock_link",
+  "keys": [
+   "HOME",
+   "wait 300",
+   "HOME",
+   "wait 500",
+   "K3 6",
+   "wait 900"
+  ]
  }
 ]

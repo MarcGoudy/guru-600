@@ -60,6 +60,10 @@
   "fr": "<b>Une navigation plus simple</b> : deux appuis rapides sur un bouton de page ramènent à la page précédente, et un écran rapide maintenu 1 s reste ouvert (chapitres {ch:controls} et {ch:layers})."
  },
  {
+  "en": "<b>Bluetooth MIDI, Wi-Fi and Ableton Link</b>: play the FM-1 without a cable from a phone, a tablet or a computer, and play in time with Ableton Live and the applications that use Link (chapter {ch:net}).",
+  "fr": "<b>Bluetooth MIDI, Wi-Fi et Ableton Link</b> : jouer le FM-1 sans câble depuis un téléphone, une tablette ou un ordinateur, et jouer en rythme avec Ableton Live et les applications qui utilisent Link (chapitre {ch:net})."
+ },
+ {
   "en": "<b>Two resets</b>, clearly separated: one for the sounds only, one for the whole instrument (chapter {ch:reset}).",
   "fr": "<b>Deux réinitialisations</b>, bien distinctes : l'une pour les sons seuls, l'autre pour tout l'instrument (chapitre {ch:reset})."
  },
@@ -184,12 +188,88 @@
   "fr": "Ouvrez la page d'installation et cliquez sur <b>Installer</b>. Quand le navigateur demande l'accès MIDI (SysEx), autorisez-le."
  },
  {
-  "en": "Do not unplug the cable and do not close the page during the installation.",
-  "fr": "Ne débranchez pas le câble et ne fermez pas la page pendant l'installation."
+  "en": "If the FM-1 needs several steps, the page says how many and asks to continue: accept.",
+  "fr": "Si le FM-1 demande plusieurs étapes, la page indique combien et demande de continuer : acceptez."
  },
  {
-  "en": "The FM-1 restarts.",
-  "fr": "Le FM-1 redémarre."
+  "en": "Do not unplug the cable and do not close the page during the installation. The FM-1 restarts at the end of each step: this is normal.",
+  "fr": "Ne débranchez pas le câble et ne fermez pas la page pendant l'installation. Le FM-1 redémarre à la fin de chaque étape : c'est normal."
+ },
+ {
+  "en": "The page says <b>Done</b>. At its first start, the Guru-600 asks TURN ON BLUETOOTH? (chapter {ch:net}).",
+  "fr": "La page affiche <b>Terminé</b>. À son premier démarrage, le Guru-600 demande TURN ON BLUETOOTH? (chapitre {ch:net})."
+ },
+ {
+  "en": "One, two or three steps",
+  "fr": "Une, deux ou trois étapes"
+ },
+ {
+  "en": "The page reads what the FM-1 runs and does only the steps it needs. Each step has its own progress bar, and the text above it says where you are (Step 1 of 3, Step 2 of 3…).",
+  "fr": "La page lit ce que fait tourner le FM-1 et ne fait que les étapes nécessaires. Chaque étape a sa barre de progression, et le texte au-dessus indique où vous en êtes (Étape 1 sur 3, Étape 2 sur 3…)."
+ },
+ {
+  "en": "The FM-1 runs",
+  "fr": "Le FM-1 fait tourner"
+ },
+ {
+  "en": "Steps",
+  "fr": "Étapes"
+ },
+ {
+  "en": "The official M-VAVE firmware, Felucca, or a Guru-600 before 1.6.1",
+  "fr": "Le firmware officiel de M-VAVE, Felucca, ou un Guru-600 antérieur à la 1.6.1"
+ },
+ {
+  "en": "3: a bridge version (1.6.1), m-bootloader, then the Guru-600 itself. About five minutes.",
+  "fr": "3 : une version passerelle (1.6.1), m-bootloader, puis le Guru-600 lui-même. Environ cinq minutes."
+ },
+ {
+  "en": "The bridge version 1.6.1",
+  "fr": "La version passerelle 1.6.1"
+ },
+ {
+  "en": "2: m-bootloader, then the Guru-600.",
+  "fr": "2 : m-bootloader, puis le Guru-600."
+ },
+ {
+  "en": "The Guru-600 1.7 or later",
+  "fr": "Le Guru-600 1.7 ou plus récent"
+ },
+ {
+  "en": "1: the Guru-600.",
+  "fr": "1 : le Guru-600."
+ },
+ {
+  "en": "The bridge version is needed because the Guru-600 1.7 is larger: the firmware in place must first learn to accept it.",
+  "fr": "La version passerelle est nécessaire parce que le Guru-600 1.7 est plus grand : le firmware en place doit d'abord apprendre à l'accepter."
+ },
+ {
+  "en": "Your music, projects, sounds and settings go through every step.",
+  "fr": "Votre musique, vos projets, vos sons et vos réglages traversent toutes les étapes."
+ },
+ {
+  "en": "<b>Interrupted?</b> Replug the cable and press Install again, in the same browser: the page resumes at the step that was stopped.",
+  "fr": "<b>Interrompu ?</b> Rebranchez le câble et cliquez de nouveau sur Installer, dans le même navigateur : la page reprend à l'étape qui s'était arrêtée."
+ },
+ {
+  "en": "m-bootloader",
+  "fr": "m-bootloader"
+ },
+ {
+  "en": "m-bootloader, by Julius Vitkauskas, is installed with the Guru-600, in the second step. It replaces the FM-1's own start-up program and stays through every later update of the Guru-600. It gives the FM-1 a way out, even when a firmware no longer starts:",
+  "fr": "m-bootloader, de Julius Vitkauskas, s'installe avec le Guru-600, à la deuxième étape. Il remplace le programme de démarrage du FM-1 et reste en place lors de toutes les mises à jour suivantes du Guru-600. Il donne au FM-1 une porte de sortie, même quand un firmware ne démarre plus :"
+ },
+ {
+  "en": "hold <b>PLAY</b> while switching on: a recovery menu;",
+  "fr": "maintenez <b>PLAY</b> en allumant : un menu de secours ;"
+ },
+ {
+  "en": "hold <b>REC</b> while switching on: update mode, to install a firmware again even when none starts.",
+  "fr": "maintenez <b>REC</b> en allumant : le mode mise à jour, pour réinstaller un firmware même quand aucun ne démarre."
+ },
+ {
+  "en": "Switched on normally, the FM-1 starts the Guru-600 as before: m-bootloader is invisible.",
+  "fr": "Allumé normalement, le FM-1 démarre le Guru-600 comme avant : m-bootloader est invisible."
  },
  {
   "en": "If the installation stops",
@@ -268,8 +348,24 @@
   "fr": "Rechargez la page et recommencez."
  },
  {
-  "en": "From the official firmware, Felucca or another version of the Guru-600, the installation is direct. Only a firmware from another author, which the page would not recognise, needs the official M-VAVE firmware put back first (with M-VAVE's updater).",
-  "fr": "Depuis le firmware officiel, Felucca ou une autre version du Guru-600, l'installation est directe. Seul un firmware d'un autre auteur, que la page ne reconnaîtrait pas, demande de remettre d'abord le firmware officiel de M-VAVE (avec son outil de mise à jour)."
+  "en": "m-bootloader could not be installed: nothing was written.",
+  "fr": "m-bootloader n'a pas pu être installé : rien n'a été écrit."
+ },
+ {
+  "en": "The FM-1 is unchanged. Press Install again: the page resumes at that step.",
+  "fr": "Le FM-1 n'a pas changé. Cliquez de nouveau sur Installer : la page reprend à cette étape."
+ },
+ {
+  "en": "Nothing was done.",
+  "fr": "Rien n'a été fait."
+ },
+ {
+  "en": "You declined the steps: the FM-1 is unchanged. Press Install again when you are ready.",
+  "fr": "Vous avez refusé les étapes : le FM-1 n'a pas changé. Cliquez de nouveau sur Installer quand vous êtes prêt."
+ },
+ {
+  "en": "From the official firmware, Felucca or another version of the Guru-600, the installation is direct, in one to three steps. Only a firmware from another author, which the page would not recognise, needs the official M-VAVE firmware put back first (with M-VAVE's updater).",
+  "fr": "Depuis le firmware officiel, Felucca ou une autre version du Guru-600, l'installation est directe, en une à trois étapes. Seul un firmware d'un autre auteur, que la page ne reconnaîtrait pas, demande de remettre d'abord le firmware officiel de M-VAVE (avec son outil de mise à jour)."
  },
  {
   "en": "If the FM-1 no longer starts and the computer sees a USB device named <b>WL80UBOOT</b>: try another USB data cable, close the other applications that use MIDI and run the installation again. If the FM-1 stays in this mode, recover it with the FM-1 Transporter (link on the installation page).",
@@ -300,8 +396,12 @@
   "fr": "Installez l'autre firmware avec son propre outil. Pour le firmware officiel : l'outil de mise à jour de M-VAVE, sur le site de M-VAVE."
  },
  {
-  "en": "To come back, install the Guru-600 from the installation page, then in the Guru-600 editor, on the BACKUP page, choose the file and click <b>RESTORE IT ON THE FM-1</b>.",
-  "fr": "Pour revenir, installez le Guru-600 depuis la page d'installation, puis, dans l'éditeur Guru-600, sur la page BACKUP, choisissez le fichier et cliquez sur <b>RESTORE IT ON THE FM-1</b>."
+  "en": "The official M-VAVE firmware also puts back M-VAVE's own start-up program: m-bootloader leaves with the Guru-600, and the FM-1 is exactly as it came out of the box.",
+  "fr": "Le firmware officiel de M-VAVE remet aussi le programme de démarrage de M-VAVE : m-bootloader part avec le Guru-600, et le FM-1 redevient exactement tel qu'il sortait de sa boîte."
+ },
+ {
+  "en": "To come back, install the Guru-600 from the installation page (in three steps, as on a new FM-1), then in the Guru-600 editor, on the BACKUP page, choose the file and click <b>RESTORE IT ON THE FM-1</b>.",
+  "fr": "Pour revenir, installez le Guru-600 depuis la page d'installation (en trois étapes, comme sur un FM-1 neuf), puis, dans l'éditeur Guru-600, sur la page BACKUP, choisissez le fichier et cliquez sur <b>RESTORE IT ON THE FM-1</b>."
  },
  {
   "en": "The FM-1 comes back exactly as you left it: the current music, the projects, the USER sounds, the P600 sounds kept in the places, the samples and their slices, the FM6 voice bank and the settings.",
@@ -682,6 +782,10 @@
  {
   "en": "<b>SOUNDS</b>, on the SOUND page, lists every sound the FM-1 can play (the 255 Guru-600 sounds, those of the other engines, your USER sounds); a right-click renames a Guru-600 sound.",
   "fr": "<b>SOUNDS</b>, sur la page SOUND, liste tous les sons que peut jouer le FM-1 (les 255 sons Guru-600, ceux des autres moteurs, vos sons USER) ; un clic droit renomme un son Guru-600."
+ },
+ {
+  "en": "<b>WI-FI &amp; LINK</b>, in SETTINGS › SYSTEM, on the FM-1 row: the window where you give the FM-1 the name and the password of your Wi-Fi network (they go through the USB cable), choose OFF, JOIN or HOTSPOT, see the state of the network, and forget the networks kept (chapter {ch:net}). The <b>RESET</b> button beside it is RESET GURU-600 (chapter {ch:reset}).",
+  "fr": "<b>WI-FI &amp; LINK</b>, dans RÉGLAGES › SYSTÈME, sur la ligne FM-1 : la fenêtre où vous donnez au FM-1 le nom et le mot de passe de votre réseau Wi-Fi (ils passent par le câble USB), choisissez OFF, JOIN ou HOTSPOT, voyez l'état du réseau et oubliez les réseaux gardés (chapitre {ch:net}). Le bouton <b>RÉINITIALISER</b> à côté est RESET GURU-600 (chapitre {ch:reset})."
  },
  {
   "en": "<b>In your language</b>: choose it in SETTINGS › EDITOR › LANGUAGE. The names of the sound and sequencer settings stay in English, as on the FM-1's screen; hovering them shows a tooltip with their translation and what they do.",
@@ -3504,8 +3608,8 @@
   "fr": "<b>Ouvrir</b> : maintenez HOME 1 s. Il s'ouvre sur l'onglet et la ligne où vous l'avez quitté."
  },
  {
-  "en": "<b>ALGORITHM</b>: the tab (DISPLAY, CONTROL, AUDIO, MIDI, SYSTEM). <b>PRESETS</b>: the row. <b>KNOB 1 to 4</b> or <b>OCT− / OCT+</b>: the value. On a row ending with a chevron (›), <b>OCT+</b> opens or runs it.",
-  "fr": "<b>ALGORITHM</b> : l'onglet (DISPLAY, CONTROL, AUDIO, MIDI, SYSTEM). <b>PRESETS</b> : la ligne. <b>KNOB 1 à 4</b> ou <b>OCT− / OCT+</b> : la valeur. Sur une ligne terminée par un chevron (›), <b>OCT+</b> l'ouvre ou l'exécute."
+  "en": "<b>ALGORITHM</b>: the tab (DISPLAY, CONTROL, AUDIO, MIDI, SYSTEM, NETWORK). <b>PRESETS</b>: the row. <b>KNOB 1 to 4</b> or <b>OCT− / OCT+</b>: the value. On a row ending with a chevron (›), <b>OCT+</b> opens or runs it.",
+  "fr": "<b>ALGORITHM</b> : l'onglet (DISPLAY, CONTROL, AUDIO, MIDI, SYSTEM, NETWORK). <b>PRESETS</b> : la ligne. <b>KNOB 1 à 4</b> ou <b>OCT− / OCT+</b> : la valeur. Sur une ligne terminée par un chevron (›), <b>OCT+</b> l'ouvre ou l'exécute."
  },
  {
   "en": "Changes apply immediately. The OCT lights breathe in the direction the value can still move.",
@@ -3538,6 +3642,10 @@
  {
   "en": "SYSTEM",
   "fr": "SYSTEM"
+ },
+ {
+  "en": "NETWORK",
+  "fr": "NETWORK"
  },
  {
   "en": "Row",
@@ -3688,12 +3796,44 @@
   "fr": "La version du firmware (v1.6.1, la numérotation de Felucca), l'état de l'USB (OFF, WAIT, BUS, ENUM, MIDI) et la charge du processeur audio. OCT− pour revenir. La version du Guru-600 lui-même s'affiche sur son écran de démarrage."
  },
  {
-  "en": "Felucca's credits and licenses, with a QR code to its site; PRESETS scrolls. OCT− goes back.",
-  "fr": "Les crédits et licences de Felucca, avec un QR code vers son site ; PRESETS fait défiler. OCT− pour revenir."
+  "en": "Felucca's credits and licenses; PRESETS scrolls. OCT− goes back.",
+  "fr": "Les crédits et licences de Felucca ; PRESETS fait défiler. OCT− pour revenir."
  },
  {
   "en": "<b>2ND CORE</b>: the FM-1's chip has two cores; since version 1.4.0, the Guru-600 uses both. With 2ND CORE ON, part of the tracks' work moves to the second, and the load drops (measured on the FM-1 with four tracks, effects and a big chord: from 72 % to 60 %). It leaves room, so the sound stays clean when everything plays at once (four tracks, both INSERTs, heavy sounds), and it is what makes room for the P600's eight voices (MIXER › POLY). If anything goes wrong, it switches itself off and everything carries on.",
   "fr": "<b>2ND CORE</b> : la puce du FM-1 a deux cœurs ; depuis la version 1.4.0, le Guru-600 utilise les deux. Avec 2ND CORE sur ON, une partie du calcul des pistes passe sur le second, et la charge baisse (mesurée sur le FM-1 avec quatre pistes, des effets et un gros accord : de 72 % à 60 %). Il laisse de la marge, pour que le son reste propre quand tout joue en même temps (quatre pistes, les deux INSERT, des sons lourds), et c'est lui qui fait de la place aux huit voix du P600 (MIXER › POLY). En cas de souci, il se désactive de lui-même et tout continue."
+ },
+ {
+  "en": "The FM-1's radio: Bluetooth MIDI, Wi-Fi and Ableton Link (chapter {ch:net}). The last four rows only show the state: they cannot be changed.",
+  "fr": "La radio du FM-1 : Bluetooth MIDI, Wi-Fi et Ableton Link (chapitre {ch:net}). Les quatre dernières lignes affichent seulement l'état : elles ne se règlent pas."
+ },
+ {
+  "en": "Bluetooth MIDI: the FM-1 can be seen, played and heard by a phone, a tablet or a computer. Set at the first power-on by the TURN ON BLUETOOTH? question.",
+  "fr": "Le Bluetooth MIDI : le FM-1 est visible, jouable et audible depuis un téléphone, une tablette ou un ordinateur. Réglé au premier démarrage par la question TURN ON BLUETOOTH?."
+ },
+ {
+  "en": "JOIN: the FM-1 joins a network given in the Guru-600 editor. HOTSPOT: the FM-1 creates its own network. RESET GURU-600 sets it back to OFF and forgets the networks given.",
+  "fr": "JOIN : le FM-1 rejoint un réseau donné dans l'éditeur Guru-600. HOTSPOT : le FM-1 crée son propre réseau. RESET GURU-600 le remet sur OFF et oublie les réseaux donnés."
+ },
+ {
+  "en": "The state of the Wi-Fi: the name of the network joined, or of the FM-1's own network in HOTSPOT. NONE GIVEN: no network was given yet; SEARCHING: none of the known networks is heard; JOINING: connecting; NOT FOUND: the network does not answer.",
+  "fr": "L'état du Wi-Fi : le nom du réseau rejoint, ou celui du réseau du FM-1 en HOTSPOT. NONE GIVEN : aucun réseau n'a encore été donné ; SEARCHING : aucun des réseaux connus n'est entendu ; JOINING : connexion en cours ; NOT FOUND : le réseau ne répond pas."
+ },
+ {
+  "en": "The address the router gave the FM-1, once joined.",
+  "fr": "L'adresse que la box a donnée au FM-1, une fois connecté."
+ },
+ {
+  "en": "In HOTSPOT, the password to type on the phone or the computer to join the FM-1's network.",
+  "fr": "En HOTSPOT, le mot de passe à taper sur le téléphone ou l'ordinateur pour rejoindre le réseau du FM-1."
+ },
+ {
+  "en": "Ableton Link: CLK NOT LINK: HOME › CLOCK › CLK is not on LINK; NO NETWORK: no Wi-Fi network; ALONE: no other Link device found; n PEERS: how many devices play with the FM-1.",
+  "fr": "Ableton Link : CLK NOT LINK : HOME › CLOCK › CLK n'est pas sur LINK ; NO NETWORK : pas de réseau Wi-Fi ; ALONE : aucun autre appareil Link trouvé ; n PEERS : le nombre d'appareils qui jouent avec le FM-1."
+ },
+ {
+  "en": "PASSWORD is only for HOTSPOT: it shows the password of the network the FM-1 creates. In JOIN it shows −: a password is never typed on the FM-1, but in the Guru-600 editor (chapter {ch:net}).",
+  "fr": "PASSWORD ne sert qu'en HOTSPOT : il affiche le mot de passe du réseau que crée le FM-1. En JOIN, il affiche − : un mot de passe ne se tape jamais sur le FM-1, mais dans l'éditeur Guru-600 (chapitre {ch:net})."
  },
  {
   "en": "<b>Felucca</b> · Felucca's menu page describes the menu of the original firmware. Details: <a href=\"https://github.com/hugelton/Felucca/wiki/Menu\">github.com/hugelton/Felucca/wiki/Menu</a> (in English).",
@@ -3912,12 +4052,356 @@
   "fr": "Tempo et horloge"
  },
  {
-  "en": "On HOME › CLOCK, <b>CLK</b> chooses who sets the tempo: INT (the FM-1), USB or TRS (an external MIDI clock sets the tempo and starts the sequencer). With an external clock, TAP and RESTART respond with CLK IS EXT (chapter {ch:tracks}).",
-  "fr": "Sur HOME › CLOCK, <b>CLK</b> choisit qui donne le tempo : INT (le FM-1), USB ou TRS (une horloge MIDI externe donne le tempo et lance le séquenceur). Avec une horloge externe, TAP et RESTART répondent CLK IS EXT (chapitre {ch:tracks})."
+  "en": "On HOME › CLOCK, <b>CLK</b> chooses who sets the tempo: INT (the FM-1), USB, TRS or BT (an external MIDI clock, by USB, by the MIDI socket or by Bluetooth, sets the tempo and starts the sequencer), or LINK (the tempo shared with Ableton Link, chapter {ch:net}). With an external clock, TAP and RESTART respond with CLK IS EXT; with LINK, TAP stays available (chapter {ch:tracks}).",
+  "fr": "Sur HOME › CLOCK, <b>CLK</b> choisit qui donne le tempo : INT (le FM-1), USB, TRS ou BT (une horloge MIDI externe, par l'USB, la prise MIDI ou le Bluetooth, donne le tempo et lance le séquenceur), ou LINK (le tempo partagé avec Ableton Link, chapitre {ch:net}). Avec une horloge externe, TAP et RESTART répondent CLK IS EXT ; avec LINK, TAP reste disponible (chapitre {ch:tracks})."
  },
  {
   "en": "<b>Felucca</b> · Felucca's features page describes its MIDI, MIDI LEARN and clock. Details: <a href=\"https://github.com/hugelton/Felucca/wiki/Features\">github.com/hugelton/Felucca/wiki/Features</a> (in English).",
   "fr": "<b>Felucca</b> · La page des fonctions de Felucca décrit sa gestion du MIDI, MIDI LEARN et l'horloge. Détails : <a href=\"https://github.com/hugelton/Felucca/wiki/Features\">github.com/hugelton/Felucca/wiki/Features</a> (en anglais)."
+ },
+ {
+  "en": "Since version 1.7, the Guru-600 uses the radio built into the FM-1. <b>Bluetooth MIDI</b> lets a phone, a tablet or a computer play the FM-1 without a cable, and the FM-1 play them. <b>Wi-Fi</b> and <b>Ableton Link</b> let the FM-1 play in time with Ableton Live and the many applications that use Link: one tempo, one start, one stop for everyone.",
+  "fr": "Depuis la version 1.7, le Guru-600 utilise la radio intégrée au FM-1. Le <b>Bluetooth MIDI</b> permet à un téléphone, une tablette ou un ordinateur de jouer le FM-1 sans câble, et au FM-1 de les jouer. Le <b>Wi-Fi</b> et <b>Ableton Link</b> permettent au FM-1 de jouer en rythme avec Ableton Live et les nombreuses applications qui utilisent Link : un même tempo, un même départ, un même arrêt pour tous."
+ },
+ {
+  "en": "Everything is set in MENU › NETWORK (chapter {ch:menu}). The name and password of a Wi-Fi network are typed in the Guru-600 editor (chapter {ch:editor}), since the FM-1 has no keyboard for them.",
+  "fr": "Tout se règle dans MENU › NETWORK (chapitre {ch:menu}). Le nom et le mot de passe d'un réseau Wi-Fi se tapent dans l'éditeur Guru-600 (chapitre {ch:editor}), puisque le FM-1 n'a pas de clavier pour les saisir."
+ },
+ {
+  "en": "The question at the first power-on.",
+  "fr": "La question du premier démarrage."
+ },
+ {
+  "en": "MENU › NETWORK.",
+  "fr": "MENU › NETWORK."
+ },
+ {
+  "en": "HOME › CLOCK, CLK on LINK.",
+  "fr": "HOME › CLOCK, CLK sur LINK."
+ },
+ {
+  "en": "On the FM-1's screen",
+  "fr": "Sur l'écran du FM-1"
+ },
+ {
+  "en": "At the top of the screen, left of the battery, a <b>Wi-Fi icon</b> appears when the FM-1 is connected to a network: one to three arcs depending on the signal. It is full while the FM-1's own HOTSPOT is running.",
+  "fr": "En haut de l'écran, à gauche de la batterie, une <b>icône Wi-Fi</b> apparaît quand le FM-1 est connecté à un réseau : un à trois arcs selon le signal. Elle est pleine quand le HOTSPOT du FM-1 fonctionne."
+ },
+ {
+  "en": "A <b>Bluetooth logo</b> appears there while a Bluetooth MIDI device is connected. The icons sit against the battery: Bluetooth closest, then Wi-Fi.",
+  "fr": "Un <b>logo Bluetooth</b> y apparaît tant qu'un appareil Bluetooth MIDI est relié. Les icônes sont collées à la batterie : le Bluetooth au plus près, puis le Wi-Fi."
+ },
+ {
+  "en": "When the octave is transposed (OCT +1…) or a SONG is playing, that place shows the octave or the section number instead, and the icons are hidden; they come back as soon as the octave is back to 0.",
+  "fr": "Quand l'octave est transposée (OCT +1…) ou qu'un morceau SONG joue, cet endroit affiche à la place l'octave ou le numéro de section, et les icônes s'effacent ; elles reviennent dès que l'octave revient à 0."
+ },
+ {
+  "en": "At the first power-on: TURN ON BLUETOOTH?",
+  "fr": "Au premier démarrage : TURN ON BLUETOOTH?"
+ },
+ {
+  "en": "A few seconds after the start screen, the FM-1 asks once whether to switch Bluetooth on:",
+  "fr": "Quelques secondes après l'écran de démarrage, le FM-1 demande une seule fois s'il doit allumer le Bluetooth :"
+ },
+ {
+  "en": "<b>OCT+ (YES)</b>: Bluetooth MIDI is on, and the FM-1 can be seen by phones, tablets and computers.",
+  "fr": "<b>OCT+ (YES)</b> : le Bluetooth MIDI est allumé, et le FM-1 est visible des téléphones, tablettes et ordinateurs."
+ },
+ {
+  "en": "<b>OCT− (NO)</b>: Bluetooth stays off.",
+  "fr": "<b>OCT− (NO)</b> : le Bluetooth reste éteint."
+ },
+ {
+  "en": "The answer is kept: the question does not come back. You can change your mind at any time in MENU › NETWORK › BLUETOOTH, as the second line of the question reminds you (MENU > NETWORK LATER).",
+  "fr": "La réponse est gardée : la question ne revient plus. Vous pouvez changer d'avis à tout moment dans MENU › NETWORK › BLUETOOTH, comme le rappelle la deuxième ligne de la question (MENU > NETWORK LATER)."
+ },
+ {
+  "en": "The question also appears once on an FM-1 updated from an earlier version of the Guru-600, and again after RESET GURU-600 (chapter {ch:reset}).",
+  "fr": "La question apparaît aussi une fois sur un FM-1 mis à jour depuis une version précédente du Guru-600, et de nouveau après RESET GURU-600 (chapitre {ch:reset})."
+ },
+ {
+  "en": "While the question is shown, the other buttons do nothing: answer it first.",
+  "fr": "Tant que la question est affichée, les autres boutons ne font rien : répondez d'abord."
+ },
+ {
+  "en": "When the radio starts",
+  "fr": "Quand la radio démarre"
+ },
+ {
+  "en": "The radio starts only if something uses it: BLUETOOTH on ON, WIFI on JOIN or HOTSPOT, or CLK on LINK. It then starts about three seconds after the start screen, and the sound stops for about one second while it adjusts itself. This happens once per power-on. If none of the three is used, the radio stays off: nothing changes compared with earlier versions, and there is no silence.",
+  "fr": "La radio ne démarre que si quelque chose l'utilise : BLUETOOTH sur ON, WIFI sur JOIN ou HOTSPOT, ou CLK sur LINK. Elle démarre alors environ trois secondes après l'écran de démarrage, et le son s'interrompt environ une seconde pendant qu'elle se règle. Cela n'arrive qu'une fois par allumage. Si aucun des trois n'est utilisé, la radio reste éteinte : rien ne change par rapport aux versions précédentes, et il n'y a aucun silence."
+ },
+ {
+  "en": "Once started, the radio stays on until the FM-1 is switched off, even if you then set BLUETOOTH to OFF and WIFI to OFF. At the next power-on, it starts only if something still uses it.",
+  "fr": "Une fois démarrée, la radio reste allumée jusqu'à l'extinction du FM-1, même si vous réglez ensuite BLUETOOTH et WIFI sur OFF. Au prochain allumage, elle ne démarre que si quelque chose l'utilise encore."
+ },
+ {
+  "en": "Bluetooth MIDI: playing without a cable",
+  "fr": "Bluetooth MIDI : jouer sans câble"
+ },
+ {
+  "en": "With BLUETOOTH on ON, the FM-1 appears in Bluetooth MIDI under the name <b>Guru-600</b> followed by four characters of its own, which tell two FM-1s apart.",
+  "fr": "Avec BLUETOOTH sur ON, le FM-1 apparaît en Bluetooth MIDI sous le nom <b>Guru-600</b> suivi de quatre caractères qui lui sont propres et distinguent deux FM-1."
+ },
+ {
+  "en": "<b>Towards the FM-1</b>: notes, controllers (CC), program changes, pitch bend and the MIDI clock received over Bluetooth act as those received over USB or the MIDI socket: they play the tracks as set in MENU › MIDI › MIDI IN (chapter {ch:midi}).",
+  "fr": "<b>Vers le FM-1</b> : les notes, contrôleurs (CC), changements de programme, l'infléchissement de hauteur et l'horloge MIDI reçus en Bluetooth agissent comme ceux reçus en USB ou par la prise MIDI : ils jouent les pistes selon MENU › MIDI › MIDI IN (chapitre {ch:midi})."
+ },
+ {
+  "en": "<b>From the FM-1</b>: everything the FM-1 sends over USB MIDI also goes out over Bluetooth: the notes of its keys, the sequencer's notes and its CCs.",
+  "fr": "<b>Depuis le FM-1</b> : tout ce que le FM-1 envoie en MIDI USB part aussi en Bluetooth : les notes de ses touches, celles du séquenceur et ses CC."
+ },
+ {
+  "en": "<b>Not over Bluetooth</b>: system exclusive messages (SysEx). The Guru-600 editor, the installation page and the sending of Prophet-600 sounds need the USB cable.",
+  "fr": "<b>Pas en Bluetooth</b> : les messages système exclusifs (SysEx). L'éditeur Guru-600, la page d'installation et l'envoi de sons Prophet-600 demandent le câble USB."
+ },
+ {
+  "en": "<b>The Bluetooth clock</b>: to let a Bluetooth device set the tempo and start the sequencer, set HOME › CLOCK › CLK to <b>BT</b>.",
+  "fr": "<b>L'horloge Bluetooth</b> : pour qu'un appareil Bluetooth donne le tempo et lance le séquenceur, réglez HOME › CLOCK › CLK sur <b>BT</b>."
+ },
+ {
+  "en": "Connecting a Mac",
+  "fr": "Connecter un Mac"
+ },
+ {
+  "en": "Open the <b>Audio MIDI Setup</b> application (in Applications › Utilities).",
+  "fr": "Ouvrez l'application <b>Configuration audio et MIDI</b> (dans Applications › Utilitaires)."
+ },
+ {
+  "en": "Menu <b>Window › Show MIDI Studio</b>.",
+  "fr": "Menu <b>Fenêtre › Afficher le studio MIDI</b>."
+ },
+ {
+  "en": "Click the Bluetooth icon in the toolbar (<b>Configure Bluetooth</b>).",
+  "fr": "Cliquez sur l'icône Bluetooth de la barre d'outils (<b>Configurer le Bluetooth</b>)."
+ },
+ {
+  "en": "In the list, find <b>Guru-600</b> followed by its four characters and click <b>Connect</b>.",
+  "fr": "Dans la liste, repérez <b>Guru-600</b> suivi de ses quatre caractères et cliquez sur <b>Se connecter</b>."
+ },
+ {
+  "en": "The FM-1 is now a MIDI port in every music application on the Mac, under the same name followed by <b>Bluetooth</b>.",
+  "fr": "Le FM-1 est maintenant un port MIDI dans toutes les applications de musique du Mac, sous le même nom suivi de <b>Bluetooth</b>."
+ },
+ {
+  "en": "Connecting a phone or a tablet",
+  "fr": "Connecter un téléphone ou une tablette"
+ },
+ {
+  "en": "On an iPhone or an iPad, Bluetooth MIDI devices are connected from inside the music application, not from the Bluetooth settings of the phone: look for a <b>Bluetooth MIDI</b> setting in the application (in GarageBand: Settings › Advanced › Bluetooth MIDI Devices), then choose the Guru-600. On Android, use an application that supports Bluetooth MIDI in the same way.",
+  "fr": "Sur un iPhone ou un iPad, les appareils Bluetooth MIDI se connectent depuis l'application de musique, pas depuis les réglages Bluetooth du téléphone : cherchez un réglage <b>Bluetooth MIDI</b> dans l'application (dans GarageBand : Réglages › Avancé › Appareils MIDI Bluetooth), puis choisissez le Guru-600. Sur Android, utilisez de la même façon une application qui gère le Bluetooth MIDI."
+ },
+ {
+  "en": "The FM-1 does not appear in the list.",
+  "fr": "Le FM-1 n'apparaît pas dans la liste."
+ },
+ {
+  "en": "Check that MENU › NETWORK › BLUETOOTH is on ON. If it was off at power-on, the radio starts three seconds after you switch it on. If the FM-1 is already connected to another device, disconnect it there first.",
+  "fr": "Vérifiez que MENU › NETWORK › BLUETOOTH est sur ON. S'il était éteint à l'allumage, la radio démarre trois secondes après que vous l'avez allumé. Si le FM-1 est déjà connecté à un autre appareil, déconnectez-le d'abord de celui-ci."
+ },
+ {
+  "en": "Connected, but nothing plays.",
+  "fr": "Connecté, mais rien ne joue."
+ },
+ {
+  "en": "The notes arrive on a channel that MIDI IN does not use: set MENU › MIDI › MIDI IN to SEL to check (chapter {ch:midi}).",
+  "fr": "Les notes arrivent sur un canal que MIDI IN n'utilise pas : réglez MENU › MIDI › MIDI IN sur SEL pour vérifier (chapitre {ch:midi})."
+ },
+ {
+  "en": "I do not want Bluetooth.",
+  "fr": "Je ne veux pas du Bluetooth."
+ },
+ {
+  "en": "Set MENU › NETWORK › BLUETOOTH to OFF: the FM-1 disappears from the lists and nothing goes out over Bluetooth any more.",
+  "fr": "Réglez MENU › NETWORK › BLUETOOTH sur OFF : le FM-1 disparaît des listes et plus rien ne passe en Bluetooth."
+ },
+ {
+  "en": "Wi-Fi: the road for Link",
+  "fr": "Wi-Fi : la route de Link"
+ },
+ {
+  "en": "The Guru-600's Wi-Fi does not go on the internet: it lets Link reach the other devices. MENU › NETWORK › WIFI has three settings:",
+  "fr": "Le Wi-Fi du Guru-600 ne va pas sur internet : il permet à Link de rejoindre les autres appareils. MENU › NETWORK › WIFI a trois réglages :"
+ },
+ {
+  "en": "<b>OFF</b>: no Wi-Fi (the factory setting).",
+  "fr": "<b>OFF</b> : pas de Wi-Fi (le réglage d'usine)."
+ },
+ {
+  "en": "<b>JOIN</b>: the FM-1 joins your home network, the one of your router, like a phone. At each power-on it joins by itself the best network it knows.",
+  "fr": "<b>JOIN</b> : le FM-1 rejoint le réseau de votre box, comme un téléphone. À chaque allumage, il rejoint de lui-même le meilleur réseau qu'il connaît."
+ },
+ {
+  "en": "<b>HOTSPOT</b>: the FM-1 creates its own Wi-Fi network, with no router: on stage, in a rehearsal room, outdoors. Its name and its password appear in MENU › NETWORK (NETWORK and PASSWORD rows). Join it from the phone, the tablet or the computer like any Wi-Fi network.",
+  "fr": "<b>HOTSPOT</b> : le FM-1 crée son propre réseau Wi-Fi, sans box : sur scène, en répétition, en plein air. Son nom et son mot de passe s'affichent dans MENU › NETWORK (lignes NETWORK et PASSWORD). Rejoignez-le depuis le téléphone, la tablette ou l'ordinateur comme n'importe quel réseau Wi-Fi."
+ },
+ {
+  "en": "The FM-1 only sees <b>2.4 GHz</b> networks protected by <b>WPA2</b> (a router set to WPA2/WPA3 works). Networks in 5 GHz or 6 GHz are invisible to it. Many routers give their 2.4 GHz network its own name, often ending in 2.4 or 2G: that is the one to give the FM-1.",
+  "fr": "Le FM-1 ne voit que les réseaux <b>2,4 GHz</b> protégés en <b>WPA2</b> (une box réglée en WPA2/WPA3 convient). Les réseaux en 5 GHz ou 6 GHz lui sont invisibles. Beaucoup de box donnent à leur réseau 2,4 GHz un nom à lui, souvent terminé par 2.4 ou 2G : c'est celui-là qu'il faut donner au FM-1."
+ },
+ {
+  "en": "Joining your network, step by step",
+  "fr": "Rejoindre votre réseau, pas à pas"
+ },
+ {
+  "en": "Connect the FM-1 to the computer by USB and open the Guru-600 editor (chapter {ch:editor}).",
+  "fr": "Branchez le FM-1 à l'ordinateur en USB et ouvrez l'éditeur Guru-600 (chapitre {ch:editor})."
+ },
+ {
+  "en": "Go to <b>SETTINGS</b>. In the SYSTEM box, on the FM-1 row, click <b>WI-FI &amp; LINK</b>.",
+  "fr": "Allez dans <b>RÉGLAGES</b>. Dans la case SYSTÈME, sur la ligne FM-1, cliquez sur <b>WI-FI &amp; LINK</b>."
+ },
+ {
+  "en": "Type the network's name <b>exactly</b>, with its capitals and its spaces, then its password.",
+  "fr": "Tapez le nom du réseau <b>exactement</b>, avec ses majuscules et ses espaces, puis son mot de passe."
+ },
+ {
+  "en": "Click <b>JOIN</b>. The window shows JOINING, then the network's name and the address the FM-1 received. MENU › NETWORK shows the same.",
+  "fr": "Cliquez sur <b>REJOINDRE</b>. La fenêtre affiche JOINING, puis le nom du réseau et l'adresse que le FM-1 a reçue. MENU › NETWORK affiche la même chose."
+ },
+ {
+  "en": "The password goes to the FM-1 through the USB cable. The FM-1 keeps only a key made from it, never the password itself.",
+  "fr": "Le mot de passe part au FM-1 par le câble USB. Le FM-1 n'en garde qu'une clé fabriquée à partir de lui, jamais le mot de passe lui-même."
+ },
+ {
+  "en": "The FM-1 keeps up to four networks. <b>FORGET NETWORKS</b>, in the same window, erases them all.",
+  "fr": "Le FM-1 garde jusqu'à quatre réseaux. <b>OUBLIER LES RÉSEAUX</b>, dans la même fenêtre, les efface tous."
+ },
+ {
+  "en": "The window's OFF, JOIN and HOTSPOT buttons do the same as MENU › NETWORK › WIFI.",
+  "fr": "Les boutons OFF, JOIN et HOTSPOT de la fenêtre font la même chose que MENU › NETWORK › WIFI."
+ },
+ {
+  "en": "The WI-FI &amp; LINK window",
+  "fr": "La fenêtre WI-FI &amp; LINK"
+ },
+ {
+  "en": "<b>SCAN</b>: the FM-1 listens for the 2.4 GHz networks around it, and the list shows them from the strongest to the weakest, with their signal bars and a padlock when they are protected. A click on a network fills NETWORK: no typing mistake. Networks the FM-1 cannot join (WPA3 only, or company networks) are grayed out and marked <b>not supported</b>.",
+  "fr": "<b>SCANNER</b> : le FM-1 écoute les réseaux 2,4 GHz qui l'entourent, et la liste les affiche du plus fort au plus faible, avec leurs barres de signal et un cadenas quand ils sont protégés. Un clic sur un réseau remplit RÉSEAU : pas d'erreur de frappe. Les réseaux que le FM-1 ne peut pas rejoindre (WPA3 seul, ou réseaux d'entreprise) sont grisés et marqués <b>non pris en charge</b>."
+ },
+ {
+  "en": "The <b>eye</b> at the end of the PASSWORD field shows the password in clear, to check it.",
+  "fr": "L'<b>œil</b> au bout du champ MOT DE PASSE affiche le mot de passe en clair, pour le vérifier."
+ },
+ {
+  "en": "After JOIN, a progress bar follows the connection: Looking for…, Connecting to…, then <b>Connected</b> and the address, in green, or <b>Not connected</b> and the reason, in red. After 90 seconds, the window suggests checking the password: some routers take one or two minutes to let a new device in.",
+  "fr": "Après REJOINDRE, une barre de progression suit la connexion : Recherche de…, Connexion à…, puis <b>Connecté</b> et l'adresse, en vert, ou <b>Non connecté</b> et la raison, en rouge. Au bout de 90 secondes, la fenêtre invite à vérifier le mot de passe : certaines box mettent une à deux minutes à accepter un nouvel appareil."
+ },
+ {
+  "en": "<b>No answer from the FM-1</b>: it is switched off, not connected by USB, or its firmware is older than the Guru-600 1.7.",
+  "fr": "<b>Pas de réponse du FM-1</b> : il est éteint, pas branché en USB, ou son firmware est antérieur au Guru-600 1.7."
+ },
+ {
+  "en": "While the window is open, the editor pauses its other exchanges with the FM-1; they resume when you close it.",
+  "fr": "Tant que la fenêtre est ouverte, l'éditeur suspend ses autres échanges avec le FM-1 ; ils reprennent à sa fermeture."
+ },
+ {
+  "en": "NETWORK shows NOT FOUND.",
+  "fr": "NETWORK affiche NOT FOUND."
+ },
+ {
+  "en": "The FM-1 does not see the network: it is in 5 GHz or 6 GHz, its name was typed differently (a capital, a space), or the FM-1 is too far from the router.",
+  "fr": "Le FM-1 ne voit pas le réseau : il est en 5 GHz ou 6 GHz, son nom a été tapé autrement (une majuscule, une espace), ou le FM-1 est trop loin de la box."
+ },
+ {
+  "en": "NETWORK stays on JOINING.",
+  "fr": "NETWORK reste sur JOINING."
+ },
+ {
+  "en": "Some routers take a while to answer a new device: wait a minute. If it lasts, check the password and type it again.",
+  "fr": "Certaines box mettent du temps à répondre à un nouvel appareil : patientez une minute. Si cela dure, vérifiez le mot de passe et tapez-le de nouveau."
+ },
+ {
+  "en": "The editor refuses the name or the password.",
+  "fr": "L'éditeur refuse le nom ou le mot de passe."
+ },
+ {
+  "en": "The name takes 1 to 32 characters, the password 8 to 63, without accents or special letters (é, ñ, ü…). If your network uses them, give the FM-1 another network, or use HOTSPOT.",
+  "fr": "Le nom compte 1 à 32 caractères, le mot de passe 8 à 63, sans accents ni lettres spéciales (é, ñ, ü…). Si votre réseau en utilise, donnez un autre réseau au FM-1, ou utilisez HOTSPOT."
+ },
+ {
+  "en": "Connected to the FM-1's HOTSPOT, my phone has no internet.",
+  "fr": "Connecté au HOTSPOT du FM-1, mon téléphone n'a plus internet."
+ },
+ {
+  "en": "That is normal: the FM-1's network only carries Link. The phone gets internet back when it leaves it.",
+  "fr": "C'est normal : le réseau du FM-1 ne sert qu'à Link. Le téléphone retrouve internet en le quittant."
+ },
+ {
+  "en": "Ableton Link: playing in time",
+  "fr": "Ableton Link : jouer en rythme"
+ },
+ {
+  "en": "Link is a technology from Ableton. Every Link application on the same network shares one tempo, one beat and, if it wants, one start and one stop: Ableton Live, many applications on iPhone, iPad, Android and computers, DJ software. With CLK on LINK, the FM-1 joins them.",
+  "fr": "Link est une technologie d'Ableton. Toutes les applications Link d'un même réseau partagent un même tempo, une même pulsation et, si elles le veulent, un même départ et un même arrêt : Ableton Live, de nombreuses applications sur iPhone, iPad, Android et ordinateur, des logiciels de DJ. Avec CLK sur LINK, le FM-1 se joint à elles."
+ },
+ {
+  "en": "Put the FM-1 on the network of the other devices: WIFI on JOIN (your router), or WIFI on HOTSPOT and the other devices on the FM-1's network.",
+  "fr": "Mettez le FM-1 sur le réseau des autres appareils : WIFI sur JOIN (votre box), ou WIFI sur HOTSPOT et les autres appareils sur le réseau du FM-1."
+ },
+ {
+  "en": "On the FM-1, go to <b>HOME › CLOCK</b> (HOME, then HOME again) and turn <b>KNOB 3 (CLK)</b> to <b>LINK</b>, the last value.",
+  "fr": "Sur le FM-1, allez sur <b>HOME › CLOCK</b> (HOME, puis de nouveau HOME) et tournez <b>KNOB 3 (CLK)</b> jusqu'à <b>LINK</b>, la dernière valeur."
+ },
+ {
+  "en": "In the other application, switch Link on, and its <b>Start/Stop Sync</b> if it has one so that it follows PLAY and STOP.",
+  "fr": "Dans l'autre application, activez Link, et sa synchronisation du départ et de l'arrêt (<b>Start/Stop Sync</b>) si elle en a une, pour qu'elle suive PLAY et STOP."
+ },
+ {
+  "en": "MENU › NETWORK › LINK shows how many devices play with the FM-1.",
+  "fr": "MENU › NETWORK › LINK indique combien d'appareils jouent avec le FM-1."
+ },
+ {
+  "en": "<b>The tempo</b> is everyone's: when the FM-1 joins a session, it takes its tempo. Turning BPM on the FM-1, or tapping it (TAP), changes the tempo of every device.",
+  "fr": "<b>Le tempo</b> est celui de tous : quand le FM-1 rejoint une session, il prend son tempo. Tourner BPM sur le FM-1, ou le taper (TAP), change le tempo de tous les appareils."
+ },
+ {
+  "en": "<b>PLAY</b> starts the whole session. The FM-1, like the others, starts at the beginning of the <b>next bar</b>: a short wait, up to four beats, is normal.",
+  "fr": "<b>PLAY</b> lance toute la session. Le FM-1, comme les autres, démarre au début de la <b>mesure suivante</b> : une courte attente, jusqu'à quatre temps, est normale."
+ },
+ {
+  "en": "<b>STOP</b> stops everyone, and a stop given by another device stops the FM-1.",
+  "fr": "<b>STOP</b> arrête tout le monde, et un arrêt donné par un autre appareil arrête le FM-1."
+ },
+ {
+  "en": "<b>Alone</b> on the network, the FM-1 plays at its own tempo, as with CLK on INT: LINK shows ALONE.",
+  "fr": "<b>Seul</b> sur le réseau, le FM-1 joue à son propre tempo, comme avec CLK sur INT : LINK affiche ALONE."
+ },
+ {
+  "en": "RESTART (GLO + PLAY) answers RESTART: CLK IS EXT, as with any outside clock.",
+  "fr": "RESTART (GLO + PLAY) répond RESTART: CLK IS EXT, comme avec toute horloge extérieure."
+ },
+ {
+  "en": "LINK shows NO NETWORK.",
+  "fr": "LINK affiche NO NETWORK."
+ },
+ {
+  "en": "The FM-1 has no Wi-Fi network: set WIFI to JOIN (with a network given in the editor) or to HOTSPOT.",
+  "fr": "Le FM-1 n'a pas de réseau Wi-Fi : réglez WIFI sur JOIN (avec un réseau donné dans l'éditeur) ou sur HOTSPOT."
+ },
+ {
+  "en": "LINK shows ALONE although the other device is there.",
+  "fr": "LINK affiche ALONE alors que l'autre appareil est là."
+ },
+ {
+  "en": "Check that both are on the same network and that Link is on in the other application. Right after the FM-1 joins a router, some routers need one or two minutes before the devices find each other: wait, it comes by itself.",
+  "fr": "Vérifiez que les deux sont sur le même réseau et que Link est activé dans l'autre application. Juste après que le FM-1 a rejoint une box, certaines box demandent une ou deux minutes avant que les appareils se trouvent : patientez, cela vient tout seul."
+ },
+ {
+  "en": "PLAY does nothing at once.",
+  "fr": "PLAY ne fait rien tout de suite."
+ },
+ {
+  "en": "With CLK on LINK, the start waits for the next bar of the session: up to four beats.",
+  "fr": "Avec CLK sur LINK, le départ attend la mesure suivante de la session : jusqu'à quatre temps."
+ },
+ {
+  "en": "I want to play alone again.",
+  "fr": "Je veux de nouveau jouer seul."
+ },
+ {
+  "en": "Set CLK back to INT. The Wi-Fi can stay on: it does not disturb the FM-1.",
+  "fr": "Remettez CLK sur INT. Le Wi-Fi peut rester allumé : il ne gêne pas le FM-1."
  },
  {
   "en": "RESET SOUNDS",
@@ -3936,8 +4420,8 @@
   "fr": "Tous les sons P600 enregistrés dans une place ou envoyés depuis un ordinateur"
  },
  {
-  "en": "Everything: settings, USER sounds, projects, the current music, samples, P600 sounds, the FM6 bank, MIDI LEARN",
-  "fr": "Tout : réglages, sons USER, projets, musique en cours, échantillons, sons P600, banque FM6, MIDI LEARN"
+  "en": "Everything: settings, USER sounds, projects, the current music, samples, P600 sounds, the FM6 bank, MIDI LEARN, the Wi-Fi networks and the TURN ON BLUETOOTH? answer (asked again at the restart)",
+  "fr": "Tout : réglages, sons USER, projets, musique en cours, échantillons, sons P600, banque FM6, MIDI LEARN, les réseaux Wi-Fi et la réponse à TURN ON BLUETOOTH? (reposée au redémarrage)"
  },
  {
   "en": "Keeps",
@@ -4116,8 +4600,8 @@
   "fr": "Le swing de toutes les pistes."
  },
  {
-  "en": "Who sets the tempo: INT (the FM-1), USB or TRS (an external MIDI clock).",
-  "fr": "Qui donne le tempo : INT (le FM-1), USB ou TRS (une horloge MIDI externe)."
+  "en": "Who sets the tempo: INT (the FM-1), USB, TRS or BT (an external MIDI clock), LINK (Ableton Link, chapter {ch:net}).",
+  "fr": "Qui donne le tempo : INT (le FM-1), USB, TRS ou BT (une horloge MIDI externe), LINK (Ableton Link, chapitre {ch:net})."
  },
  {
   "en": "You can also mix in the GLO quick screen: levels on the knobs, solos, mutes and tap tempo (chapter {ch:layers}).",
@@ -5136,6 +5620,34 @@
   "fr": "Non : il repart du son tel qu'il est alors, MORPH revenu à 0 %. Pour garder le son obtenu, rangez-le avant : SAVE › PLACE, SAVE › USER ou un projet (chapitre {ch:morph})."
  },
  {
+  "en": "Bluetooth, Wi-Fi and Link",
+  "fr": "Bluetooth, Wi-Fi et Link"
+ },
+ {
+  "en": "Can the Guru-600 editor work over Wi-Fi or Bluetooth?",
+  "fr": "L'éditeur Guru-600 peut-il fonctionner en Wi-Fi ou en Bluetooth ?"
+ },
+ {
+  "en": "Not yet: the editor talks to the FM-1 over USB. Bluetooth carries notes, knobs and the clock; Wi-Fi carries Ableton Link. The editor without a cable is planned for a coming update.",
+  "fr": "Pas encore : l'éditeur parle au FM-1 par l'USB. Le Bluetooth transporte les notes, les boutons et l'horloge ; le Wi-Fi transporte Ableton Link. L'éditeur sans câble est prévu pour une prochaine mise à jour."
+ },
+ {
+  "en": "Where do I type my Wi-Fi password on the FM-1?",
+  "fr": "Où taper mon mot de passe Wi-Fi sur le FM-1 ?"
+ },
+ {
+  "en": "Nowhere: the FM-1 has no keyboard. The network's name and password are typed in the Guru-600 editor, in the WI-FI &amp; LINK window (chapter {ch:net}). The PASSWORD row of MENU › NETWORK only shows the password of the network the FM-1 creates in HOTSPOT.",
+  "fr": "Nulle part : le FM-1 n'a pas de clavier. Le nom et le mot de passe du réseau se tapent dans l'éditeur Guru-600, dans la fenêtre WI-FI &amp; LINK (chapitre {ch:net}). La ligne PASSWORD de MENU › NETWORK affiche seulement le mot de passe du réseau que le FM-1 crée en HOTSPOT."
+ },
+ {
+  "en": "What are the small icons beside the battery?",
+  "fr": "Que sont les petites icônes à côté de la batterie ?"
+ },
+ {
+  "en": "The Wi-Fi icon: the FM-1 is connected to a network, with one to three arcs for the signal, or full while its HOTSPOT is running. The Bluetooth logo: a Bluetooth MIDI device is connected (chapter {ch:net}).",
+  "fr": "L'icône Wi-Fi : le FM-1 est connecté à un réseau, avec un à trois arcs selon le signal, ou pleine quand son HOTSPOT fonctionne. Le logo Bluetooth : un appareil Bluetooth MIDI est relié (chapitre {ch:net})."
+ },
+ {
   "en": "Every message, and what to do",
   "fr": "Tous les messages, et que faire"
  },
@@ -5284,8 +5796,8 @@
   "fr": "SELECT sert de molette ou règle la vélocité (MENU › CONTROL › SELECT)."
  },
  {
-  "en": "An external clock sets the tempo (HOME › CLOCK › CLK).",
-  "fr": "Une horloge externe donne le tempo (HOME › CLOCK › CLK)."
+  "en": "An external clock sets the tempo (HOME › CLOCK › CLK on USB, TRS or BT). With CLK on LINK, only RESTART answers this: TAP stays available.",
+  "fr": "Une horloge externe donne le tempo (HOME › CLOCK › CLK sur USB, TRS ou BT). Avec CLK sur LINK, seul RESTART répond ainsi : TAP reste disponible."
  },
  {
   "en": "REC quick screen: the new value.",
@@ -5552,6 +6064,18 @@
   "fr": "Sons 201 à 230 : adaptés des sons d'usine de Surge XT (surge-synthesizer.github.io, GPL-3), conçus par Claes Johanson. Sons 231 à 255 : originaux créés pour le Guru-600."
  },
  {
+  "en": "Bluetooth MIDI, Wi-Fi and Ableton Link: the radio stacks of Henri David (Optimist, GPL-3.0), as carried by fm1-base (Charles Vestal, MPL-2.0), wired to the FM-1 as in Arctic Scream (PolarPatch, GPL-3.0). Ableton Link: a C port by Henri David (GPL-3.0) of the protocol of Ableton AG's Link library.",
+  "fr": "Bluetooth MIDI, Wi-Fi et Ableton Link : les piles radio de Henri David (Optimist, GPL-3.0), telles que les porte fm1-base (Charles Vestal, MPL-2.0), branchées au FM-1 comme dans Arctic Scream (PolarPatch, GPL-3.0). Ableton Link : un portage en C par Henri David (GPL-3.0) du protocole de la bibliothèque Link d'Ableton AG."
+ },
+ {
+  "en": "The update loader and the radio's chip support: felucca-bsp (Leo Kuroshita, MPL-2.0); the radio's start-up tables come from JieLi's SDK (Apache-2.0).",
+  "fr": "Le programme de mise à jour et la prise en charge de la radio de la puce : felucca-bsp (Leo Kuroshita, MPL-2.0) ; les tables de démarrage de la radio viennent du SDK de JieLi (Apache-2.0)."
+ },
+ {
+  "en": "m-bootloader: Julius Vitkauskas, MIT license.",
+  "fr": "m-bootloader : Julius Vitkauskas, licence MIT."
+ },
+ {
   "en": "FM-1 emulator: fm1-emu (Joakim Eriksson).",
   "fr": "Émulateur FM-1 : fm1-emu (Joakim Eriksson)."
  },
@@ -5650,6 +6174,10 @@
  {
   "en": "The mod wheel, MIDI and MIDI LEARN",
   "fr": "La molette, le MIDI et MIDI LEARN"
+ },
+ {
+  "en": "Bluetooth, Wi-Fi and Ableton Link",
+  "fr": "Bluetooth, Wi-Fi et Ableton Link"
  },
  {
   "en": "Resets, calibration and rescue",

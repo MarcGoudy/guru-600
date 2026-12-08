@@ -322,6 +322,22 @@ impl Machine {
 
     /// Guru-600: the chip reset the firmware asked for (hal fm1_reboot, after RESET GURU-600 or a crash): the machine
     /// started again with the flash as it is now, as a FM-1 that restarts. False when none was asked for
+    /// (Marc, 6/12/2026: « attendre 1 minute, personne ne le fera jamais ») before the memory goes to its file as
+    /// the application quits or is switched off: the Guru-600 firmware told to keep what it plays now (F0 7D 47 36 50 3
+    /// F7, screen_mirror.c lnk_restart: the autosave, the settings, the places, then a restart), run until that
+    /// restart (its sign it is done) or 1.5 s; a firmware that does not know it just runs on. The restart is not done
+    fn keep_now(&mut self) {
+        self.soc.usb.out_q.extend(fm1_soc::usb::packets(&[0xF0, 0x7D, 0x47, 0x36, 50, 3, 0xF7]));
+        let t0 = Instant::now();
+        while !self.soc.p33.reset_req && t0.elapsed() < Duration::from_millis(1500) {
+            if self.run(200_000).is_err() {
+                break;
+            }
+            self.soc.periph.audio.clear();
+            self.soc.usb.in_q.clear();
+        }
+    }
+
     fn reboot_if_asked(&mut self) -> bool {
         if !self.soc.p33.reset_req {
             return false;
@@ -501,6 +517,9 @@ fn bench(o: &Opts, ms: u64) {
             Ok(()) => println!("panel at {} ms -> {path}", m.soc.periph.ms()),
             Err(e) => eprintln!("{path}: {e}"),
         }
+    }
+    if std::env::var("FM1_BENCH_KEEP").is_ok() {       // (the test of keep_now: the end as the application quits)
+        m.keep_now();
     }
     save_flash(&m, o.flash.as_ref());
     if m.cpu.profile {
@@ -847,6 +866,9 @@ fn shot(o: &Opts, ms: u64) {
         }
         Err(e) => eprintln!("work/panel.ppm: {e}"),
     }
+    if std::env::var("FM1_BENCH_KEEP").is_ok() {       // (the test of keep_now: the end as the application quits)
+        m.keep_now();
+    }
     save_flash(&m, o.flash.as_ref());
 }
 
@@ -1137,6 +1159,7 @@ fn main() {
                 if !power.load(Ordering::Relaxed) {
                     if was_on {
                         was_on = false;
+                        m.keep_now();
                         save_flash(&m, flash.as_ref());
                         saved_ops = m.soc.flash.ops as u64;
                         lcd.lock().unwrap().fill(0);
@@ -1326,6 +1349,9 @@ fn main() {
                     stat_wall = Instant::now();
                     last_stat = Instant::now();
                 }
+            }
+            if power.load(Ordering::Relaxed) && pending_save.is_none() {
+                m.keep_now();
             }
             save_flash(&m, flash.as_ref());
         })
@@ -1960,6 +1986,7 @@ fn main() {
             last_title = Instant::now();
         }
     }
+    drop(win);                                           // (gone from the screen while the memory is kept: keep_now)
     quit.store(true, Ordering::Relaxed);
     lquit.store(true, Ordering::Relaxed);
     let _ = lth.join();

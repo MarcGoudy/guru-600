@@ -1,4 +1,22 @@
 #include "OSXWindow.h"
+
+// Guru-600 (6/12/2026, Marc): ⌘ Q closes the windows instead of ending the process at once (terminate:), so the
+// application saves the emulator's memory as it quits (fm1-live main.rs keep_now, save_flash)
+@interface NSApplication (MfbQuit)
+- (void)mfbQuit:(id)sender;
+@end
+@implementation NSApplication (MfbQuit)
+- (void)mfbQuit:(id)sender {
+    BOOL any = NO;
+    for (NSWindow *w in [self windows])
+        if ([w isKindOfClass:[OSXWindow class]]) {
+            ((OSXWindow *)w)->should_close = true;
+            any = YES;
+        }
+    if (!any)
+        [self terminate:sender];
+}
+@end
 #include "OSXWindowFrameView.h"
 #include <Cocoa/Cocoa.h>
 #include <Carbon/Carbon.h>
@@ -452,7 +470,7 @@ static void create_standard_menu(void) {
                 keyEquivalent:@""];
     [appMenu addItem:[NSMenuItem separatorItem]];
     [appMenu addItemWithTitle:[NSString stringWithFormat:@"Quit %@", appName]
-                    action:@selector(terminate:)
+                    action:@selector(mfbQuit:)
                 keyEquivalent:@"q"];
 
     /*

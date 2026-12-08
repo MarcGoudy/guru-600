@@ -1,6 +1,9 @@
 # 15 · Questions
 CH("faq", "Questions", "Questions",
- QA([("Does the editor work on a tablet or a phone?", "L'éditeur marche-t-il sur une tablette ou un téléphone ?",
+ QA([("Does the editor work without the USB cable, over Wi-Fi or Bluetooth?", "L'éditeur fonctionne-t-il sans le câble USB, en Wi-Fi ou en Bluetooth ?",
+      "Not yet: the editor talks to the FM-1 over USB. Bluetooth carries notes, knobs and the clock; Wi-Fi carries Ableton Link. The editor without a cable is planned for a coming update.",
+      "Pas encore : l'éditeur parle au FM-1 par l'USB. Le Bluetooth transporte les notes, les boutons et l'horloge ; le Wi-Fi transporte Ableton Link. L'éditeur sans câble est prévu pour une prochaine mise à jour."),
+     ("Does the editor work on a tablet or a phone?", "L'éditeur marche-t-il sur une tablette ou un téléphone ?",
       "It needs a computer with Chrome, Edge, Brave or Opera.", "Il lui faut un ordinateur avec Chrome, Edge, Brave ou Opera."),
      ("Can I play the FM-1 while the editor is open?", "Puis-je jouer sur le FM-1 pendant que l'éditeur est ouvert ?",
       "Yes. What you change on the FM-1 shows in the editor, and the other way round.", "Oui. Ce que vous changez sur le FM-1 s'affiche dans l'éditeur, et inversement."),

@@ -12,8 +12,8 @@ import json, os, subprocess, sys, tempfile, shutil
 from concurrent.futures import ThreadPoolExecutor
 
 H = os.path.dirname(os.path.abspath(__file__))
-EMU = os.path.expanduser("~/Documents/FM-1/fm1-emu-src/target/release/fm1-live")
-FW = os.path.expanduser("~/Documents/FM-1/Felucca/build/felucca.fwsc")
+EMU = os.environ.get("G6_EMU") or os.path.expanduser("~/Documents/FM-1/fm1-emu-src/target/release/fm1-live")
+FW = os.environ.get("G6_FW") or os.path.expanduser("~/Documents/FM-1/Felucca/build/felucca.fwsc")   # (1.7: G6_FW=its felucca.fwsc)
 T0 = 9000                                   # (the splash is over)
 ENC = {"SELECT": 0, "ALGO": 1, "K1": 2, "K2": 3, "K3": 4, "K4": 5, "PRESETS": 6}
 
@@ -52,7 +52,11 @@ def take(scene):
     d = tempfile.mkdtemp()
     try:
         os.mkdir(os.path.join(d, "work"))
-        subprocess.run([EMU, "--fwsc", FW, "--shot", str(t)], cwd=d, env=dict(os.environ, FM1_BENCH_KEYS=k),
+        fl = []
+        if os.environ.get("G6_FLASH") and scene.get("flash", True):   # (1.7: a flash where TURN ON BLUETOOTH? is answered)
+            shutil.copy(os.environ["G6_FLASH"], os.path.join(d, "flash.bin"))
+            fl = ["--flash", os.path.join(d, "flash.bin")]
+        subprocess.run([EMU, "--fwsc", FW, *fl, "--shot", str(t)], cwd=d, env=dict(os.environ, FM1_BENCH_KEYS=k),
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=600)
         out = os.path.join(H, "shots", scene["name"] + ".png")
         subprocess.run(["sips", "-s", "format", "png", os.path.join(d, "work", "panel.ppm"), "--out", out],

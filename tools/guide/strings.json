@@ -2252,8 +2252,64 @@
   "fr": "Utilise le second cœur de la puce, au prochain allumage (2ND CORE ON: RESTART). La version 1.4.0 l'active une fois, à son premier allumage ; désactivé ensuite, il le reste. Il se désactive de lui-même en cas de problème."
  },
  {
+  "en": "Opens the window of the FM-1's Wi-Fi network and of Ableton Link (below).",
+  "fr": "Ouvre la fenêtre du réseau Wi-Fi du FM-1 et d'Ableton Link (ci-dessous)."
+ },
+ {
+  "en": "<b>RESET</b>",
+  "fr": "<b>RESET</b>"
+ },
+ {
   "en": "Erases everything of yours on the FM-1 (projects, USER sounds, samples, P600 places, settings), after two confirmations; it restarts as new. Make a backup first (chapter {ch:backup}). As MENU › SYSTEM › RESET GURU-600.",
   "fr": "Efface tout ce qui est à vous sur le FM-1 (projets, sons USER, échantillons, places P600, réglages), après deux confirmations ; il redémarre comme neuf. Faites d'abord une sauvegarde (chapitre {ch:backup}). Comme MENU › SYSTEM › RESET GURU-600."
+ },
+ {
+  "en": "WI-FI &amp; LINK",
+  "fr": "WI-FI &amp; LINK"
+ },
+ {
+  "en": "Since the Guru-600 1.7, the FM-1 has Wi-Fi and Ableton Link. The FM-1 has no keyboard for the name and the password of a Wi-Fi network: they are typed here, and go to the FM-1 through the USB cable. In SYSTEM, on the FM-1 row, click <b>WI-FI &amp; LINK</b>.",
+  "fr": "Depuis le Guru-600 1.7, le FM-1 a le Wi-Fi et Ableton Link. Le FM-1 n'a pas de clavier pour le nom et le mot de passe d'un réseau Wi-Fi : ils se tapent ici, et partent au FM-1 par le câble USB. Dans SYSTEM, sur la ligne FM-1, cliquez sur <b>WI-FI &amp; LINK</b>."
+ },
+ {
+  "en": "The WI-FI &amp; LINK window, after SCAN and JOIN.",
+  "fr": "La fenêtre WI-FI &amp; LINK, après SCANNER et REJOINDRE."
+ },
+ {
+  "en": "<b>At the top</b>: the FM-1's state, read every two seconds: the network joined and the address the router gave the FM-1, or the name and password of its own network in HOTSPOT, and how many devices play with it in Link.",
+  "fr": "<b>En haut</b> : l'état du FM-1, relu toutes les deux secondes : le réseau rejoint et l'adresse que la box a donnée au FM-1, ou le nom et le mot de passe de son propre réseau en HOTSPOT, et le nombre d'appareils qui jouent avec lui en Link."
+ },
+ {
+  "en": "<b>OFF, JOIN, HOTSPOT</b>: the FM-1's Wi-Fi, as MENU › NETWORK › WIFI on the FM-1. JOIN: it joins your router's network. HOTSPOT: it creates its own network, with no router.",
+  "fr": "<b>OFF, JOIN, HOTSPOT</b> : le Wi-Fi du FM-1, comme MENU › NETWORK › WIFI sur le FM-1. JOIN : il rejoint le réseau de votre box. HOTSPOT : il crée son propre réseau, sans box."
+ },
+ {
+  "en": "<b>SCAN</b>: the FM-1 listens for the networks around it (a browser cannot), and the list shows them from the strongest to the weakest, with their signal bars and a padlock when they are protected. A click on a network fills NETWORK. The networks the FM-1 cannot join (WPA3 only, company networks) are grayed out, marked <b>not supported</b>.",
+  "fr": "<b>SCANNER</b> : le FM-1 écoute les réseaux qui l'entourent (un navigateur ne le peut pas), et la liste les affiche du plus fort au plus faible, avec leurs barres de signal et un cadenas quand ils sont protégés. Un clic sur un réseau remplit RÉSEAU. Les réseaux que le FM-1 ne peut pas rejoindre (WPA3 seul, réseaux d'entreprise) sont grisés, marqués <b>non pris en charge</b>."
+ },
+ {
+  "en": "<b>NETWORK and PASSWORD</b>: the network's name, exactly (capitals, spaces), and its password, 8 to 63 characters without accents. The eye at the end of the field shows the password in clear, to check it.",
+  "fr": "<b>RÉSEAU et MOT DE PASSE</b> : le nom du réseau, exactement (majuscules, espaces), et son mot de passe, 8 à 63 caractères sans accents. L'œil au bout du champ affiche le mot de passe en clair, pour le vérifier."
+ },
+ {
+  "en": "<b>JOIN</b> (at the bottom): sends them to the FM-1. A progress bar follows the connection: Looking for…, Connecting to…, then Connected and the address, in green, or Not connected and the reason, in red. After 90 seconds it suggests checking the password: some routers take one or two minutes to let a new device in. The password is cleared from the page; the FM-1 keeps only a key made from it.",
+  "fr": "<b>REJOINDRE</b> (en bas) : les envoie au FM-1. Une barre de progression suit la connexion : Recherche de…, Connexion à…, puis Connecté et l'adresse, en vert, ou Non connecté et la raison, en rouge. Au bout de 90 secondes, elle invite à vérifier le mot de passe : certaines box mettent une à deux minutes à accepter un nouvel appareil. Le mot de passe est effacé de la page ; le FM-1 n'en garde qu'une clé fabriquée à partir de lui."
+ },
+ {
+  "en": "<b>FORGET NETWORKS</b>: after a confirmation, the FM-1 forgets every network it keeps (up to four).",
+  "fr": "<b>OUBLIER LES RÉSEAUX</b> : après une confirmation, le FM-1 oublie tous les réseaux qu'il garde (jusqu'à quatre)."
+ },
+ {
+  "en": "<b>CLOSE</b>, Escape or a click outside closes the window. While it is open, the editor pauses its other exchanges with the FM-1.",
+  "fr": "<b>FERMER</b>, Échap ou un clic à côté ferme la fenêtre. Tant qu'elle est ouverte, l'éditeur suspend ses autres échanges avec le FM-1."
+ },
+ {
+  "en": "Only 2.4 GHz networks protected by WPA2 can be joined: networks in 5 GHz or 6 GHz are invisible to the FM-1. Bluetooth MIDI is switched on or off on the FM-1 itself, in MENU › NETWORK › BLUETOOTH, and Ableton Link with HOME › CLOCK › CLK = LINK: the Guru-600 user guide explains everything.",
+  "fr": "Seuls les réseaux 2,4 GHz protégés en WPA2 peuvent être rejoints : les réseaux en 5 GHz ou 6 GHz sont invisibles pour le FM-1. Le Bluetooth MIDI s'allume ou s'éteint sur le FM-1 lui-même, dans MENU › NETWORK › BLUETOOTH, et Ableton Link avec HOME › CLOCK › CLK = LINK : la notice d'utilisation du Guru-600 explique tout."
+ },
+ {
+  "en": "<b>No answer from the FM-1</b>: it is switched off, not connected by USB, or its firmware is older than the Guru-600 1.7.",
+  "fr": "<b>Pas de réponse du FM-1</b> : il est éteint, pas branché en USB, ou son firmware est antérieur au Guru-600 1.7."
  },
  {
   "en": "EDITOR",
@@ -2270,6 +2326,14 @@
  {
   "en": "The editor's language: its pages, buttons and messages, the FM-1's menu (this page), the tooltips, and this guide when ? opens it. The names of the sound and sequencer settings stay in English, as on the FM-1's screen. AUTO: the browser's language (English if it is another one). Click ◀ or ▶: the page reloads in the language chosen. The screenshots of this guide show the editor in English.",
   "fr": "La langue de l'éditeur : ses pages, ses boutons et ses messages, le menu du FM-1 (cette page), les infobulles, et ce guide quand ? l'ouvre. Les noms des réglages du son et du séquenceur restent en anglais, comme sur l'écran du FM-1. AUTO : la langue du navigateur (l'anglais si c'en est une autre). Cliquez sur ◀ ou ▶ : la page se recharge dans la langue choisie. Les captures de ce guide montrent l'éditeur en anglais."
+ },
+ {
+  "en": "Does the editor work without the USB cable, over Wi-Fi or Bluetooth?",
+  "fr": "L'éditeur fonctionne-t-il sans le câble USB, en Wi-Fi ou en Bluetooth ?"
+ },
+ {
+  "en": "Not yet: the editor talks to the FM-1 over USB. Bluetooth carries notes, knobs and the clock; Wi-Fi carries Ableton Link. The editor without a cable is planned for a coming update.",
+  "fr": "Pas encore : l'éditeur parle au FM-1 par l'USB. Le Bluetooth transporte les notes, les boutons et l'horloge ; le Wi-Fi transporte Ableton Link. L'éditeur sans câble est prévu pour une prochaine mise à jour."
  },
  {
   "en": "Does the editor work on a tablet or a phone?",

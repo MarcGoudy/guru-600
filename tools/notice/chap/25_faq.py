@@ -34,7 +34,7 @@ MSGS = [
  ("MOMENTARY [OCT+] KEEP / BACK / KEPT / MOMENTARY FULL", "LFO held + knobs: temporary values / restored / kept / eight values at most.", "LFO maintenu + boutons rotatifs : valeurs temporaires / rétablies / conservées / huit valeurs au plus."),
  ("BPM LOCKED", "MENU › CONTROL › BPM LOCK is on: set the tempo with GLO + SELECT or on HOME › CLOCK.", "MENU › CONTROL › BPM LOCK est actif : le tempo se règle avec GLO + SELECT ou sur HOME › CLOCK."),
  ("MODW n / VEL n", "SELECT acts as the mod wheel or sets the velocity (MENU › CONTROL › SELECT).", "SELECT sert de molette ou règle la vélocité (MENU › CONTROL › SELECT)."),
- ("TAP: CLK IS EXT / RESTART: CLK IS EXT", "An external clock sets the tempo (HOME › CLOCK › CLK).", "Une horloge externe donne le tempo (HOME › CLOCK › CLK)."),
+ ("TAP: CLK IS EXT / RESTART: CLK IS EXT", "An external clock sets the tempo (HOME › CLOCK › CLK on USB, TRS or BT). With CLK on LINK, only RESTART answers this: TAP stays available.", "Une horloge externe donne le tempo (HOME › CLOCK › CLK sur USB, TRS ou BT). Avec CLK sur LINK, seul RESTART répond ainsi : TAP reste disponible."),
  ("CLICK … / COUNT-IN … / CLICK LEVEL …", "REC quick screen: the new value.", "Écran rapide REC : la nouvelle valeur."),
  ("MIDI IN -> T2", "MIDI notes are arriving for a track other than the selected one.", "Des notes MIDI arrivent pour une autre piste que celle choisie."),
  ("MIDI LEARN ON / LEARN DONE / CC74 -> T2 CUT", "MIDI LEARN: started / finished / a CC assigned.", "MIDI LEARN : commencé / terminé / un CC attribué."),
@@ -183,6 +183,16 @@ CH("faq", "Questions and answers, and every message", "Questions et réponses, e
      ("Does the morph survive changing track or sound?", "Le morph survit-il à un changement de piste ou de son ?",
       "No: it starts again from the sound as it is then, with MORPH back at 0 %. To keep the sound you made, save it first: SAVE › PLACE, SAVE › USER or a project (chapter {ch:morph}).",
       "Non : il repart du son tel qu'il est alors, MORPH revenu à 0 %. Pour garder le son obtenu, rangez-le avant : SAVE › PLACE, SAVE › USER ou un projet (chapitre {ch:morph}).")]) +
+ H3("Bluetooth, Wi-Fi and Link", "Bluetooth, Wi-Fi et Link") +
+ QA([("Can the Guru-600 editor work over Wi-Fi or Bluetooth?", "L'éditeur Guru-600 peut-il fonctionner en Wi-Fi ou en Bluetooth ?",
+      "Not yet: the editor talks to the FM-1 over USB. Bluetooth carries notes, knobs and the clock; Wi-Fi carries Ableton Link. The editor without a cable is planned for a coming update.",
+      "Pas encore : l'éditeur parle au FM-1 par l'USB. Le Bluetooth transporte les notes, les boutons et l'horloge ; le Wi-Fi transporte Ableton Link. L'éditeur sans câble est prévu pour une prochaine mise à jour."),
+     ("Where do I type my Wi-Fi password on the FM-1?", "Où taper mon mot de passe Wi-Fi sur le FM-1 ?",
+      "Nowhere: the FM-1 has no keyboard. The network's name and password are typed in the Guru-600 editor, in the WI-FI &amp; LINK window (chapter {ch:net}). The PASSWORD row of MENU › NETWORK only shows the password of the network the FM-1 creates in HOTSPOT.",
+      "Nulle part : le FM-1 n'a pas de clavier. Le nom et le mot de passe du réseau se tapent dans l'éditeur Guru-600, dans la fenêtre WI-FI &amp; LINK (chapitre {ch:net}). La ligne PASSWORD de MENU › NETWORK affiche seulement le mot de passe du réseau que le FM-1 crée en HOTSPOT."),
+     ("What are the small icons beside the battery?", "Que sont les petites icônes à côté de la batterie ?",
+      "The Wi-Fi icon: the FM-1 is connected to a network, with one to three arcs for the signal, or full while its HOTSPOT is running. The Bluetooth logo: a Bluetooth MIDI device is connected (chapter {ch:net}).",
+      "L'icône Wi-Fi : le FM-1 est connecté à un réseau, avec un à trois arcs selon le signal, ou pleine quand son HOTSPOT fonctionne. Le logo Bluetooth : un appareil Bluetooth MIDI est relié (chapitre {ch:net}).")]) +
  H3("Every message, and what to do", "Tous les messages, et que faire") +
  P2("The band at the top of the screen shows the result of each action.",
     "Le bandeau en haut de l'écran indique le résultat de chaque action.") +

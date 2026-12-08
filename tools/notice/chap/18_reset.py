@@ -1,7 +1,7 @@
 # 18 · Resets, calibration and rescue
 CH("reset", "Resets, calibration and rescue", "Réinitialisations, calibrage et secours",
  table([("", ""), ("RESET SOUNDS", "RESET SOUNDS"), ("RESET GURU-600", "RESET GURU-600")], [
-   [("Erases", "Oublie"), ("Every P600 sound you saved in a place or sent from a computer", "Tous les sons P600 enregistrés dans une place ou envoyés depuis un ordinateur"), ("Everything: settings, USER sounds, projects, the current music, samples, P600 sounds, the FM6 bank, MIDI LEARN", "Tout : réglages, sons USER, projets, musique en cours, échantillons, sons P600, banque FM6, MIDI LEARN")],
+   [("Erases", "Oublie"), ("Every P600 sound you saved in a place or sent from a computer", "Tous les sons P600 enregistrés dans une place ou envoyés depuis un ordinateur"), ("Everything: settings, USER sounds, projects, the current music, samples, P600 sounds, the FM6 bank, MIDI LEARN, the Wi-Fi networks and the TURN ON BLUETOOTH? answer (asked again at the restart)", "Tout : réglages, sons USER, projets, musique en cours, échantillons, sons P600, banque FM6, MIDI LEARN, les réseaux Wi-Fi et la réponse à TURN ON BLUETOOTH? (reposée au redémarrage)")],
    [("Keeps", "Conserve"), ("Everything else: USER sounds, projects, settings, the current music", "Tout le reste : sons USER, projets, réglages, musique en cours"), ("Only the calibration of the controls", "Seulement le calibrage des commandes")],
    [("Afterwards", "Ensuite"), ("The 255 built-in sounds are back", "Les 255 sons intégrés sont revenus"), ("The Guru-600 restarts fresh","Le Guru-600 redémarre comme neuf")]]) +
  H3("RESET SOUNDS: the original sounds back", "RESET SOUNDS : retour aux sons d'origine") +

@@ -13,7 +13,7 @@ CH("tracks", "Four tracks, the mixer and the tempo", "Quatre pistes, le mixeur e
       "Le tempo et l'horloge. Sur MIXER, appuyez de nouveau sur HOME.",
       [("BPM", "The tempo, even with BPM LOCK.", "Le tempo, même avec BPM LOCK.", "40–240", "40–240"),
        ("SWG", "The swing of every track.", "Le swing de toutes les pistes.", "0–100 %", "0–100 %"),
-       ("CLK", "Who sets the tempo: INT (the FM-1), USB or TRS (an external MIDI clock).", "Qui donne le tempo : INT (le FM-1), USB ou TRS (une horloge MIDI externe).", "3 choices", "3 choix")],
+       ("CLK", "Who sets the tempo: INT (the FM-1), USB, TRS or BT (an external MIDI clock), LINK (Ableton Link, chapter {ch:net}).", "Qui donne le tempo : INT (le FM-1), USB, TRS ou BT (une horloge MIDI externe), LINK (Ableton Link, chapitre {ch:net}).", "5 choices", "5 choix")],
       "The CLOCK page.", "La page CLOCK.") +
  LI([("You can also mix in the GLO quick screen: levels on the knobs, solos, mutes and tap tempo (chapter {ch:layers}).",
       "Le mixage se règle aussi dans l'écran rapide GLO : niveaux sur les boutons rotatifs, solos, sourdines et tempo tapé (chapitre {ch:layers})."),

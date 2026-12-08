@@ -90,7 +90,12 @@
   "keys": [
    "down HOME 900",
    "up HOME",
-   "ALGO 4",
+   "wait 300",
+   "ALGO 1",
+   "wait 250",
+   "ALGO 1",
+   "wait 250",
+   "ALGO 1",
    "wait 400",
    "PRESETS 6",
    "wait 900"

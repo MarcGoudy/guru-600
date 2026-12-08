@@ -14,7 +14,9 @@ SHOTS = [("cover", "sound", None), ("sound", "sound", None), ("header", "sound",
          ("keyboard", "sound", (0, 776, 1536, 1024)), ("morph", "sound", (0, 650, 1214, 780)),
          ("sounds", "sound&listat=254", (1316, 150, 1536, 780)), ("seq", "seq", None), ("song", "song", None), ("arp", "arp", None),
          ("fx", "fx", None), ("mod", "mod", None), ("tracks", "tracks", None), ("projects", "projects", None),
-         ("samples", "samples", None), ("backup", "backup", None), ("settings", "settings", None)]
+         ("samples", "samples", None), ("backup", "backup", None), ("settings", "settings", None),
+         ("wifi", "settings", (486, 190, 1050, 826))]   # (1.7: the WI-FI & LINK window, opened in demonstration by DEMO["wifi"])
+DEMO = {"wifi": os.path.join(H, "demo_wifi.js")}
 NAMES = {n for n, _, _ in SHOTS}                     # (a shot's name first: "fx" is a name, not a language)
 want = set(a for a in sys.argv[1:] if a in NAMES)
 LANGS = [a for a in sys.argv[1:] if len(a) == 2 and a not in NAMES] or ["en", "fr", "de", "es", "it", "zh", "ja"]   # (shots/xx/: one series per language)
@@ -25,15 +27,16 @@ for name, tab, crop in SHOTS:
     prof = tempfile.mkdtemp()
     os.makedirs(os.path.join(H, "shots", lg), exist_ok=True)
     out = os.path.join(H, "shots", lg, name + ".png")
-    cm = subprocess.Popen([C, f"--user-data-dir={prof}", "--remote-debugging-port=9334", "--no-first-run",
+    cm = subprocess.Popen([C, "--headless=new", f"--user-data-dir={prof}", "--remote-debugging-port=9334", "--no-first-run",
                            "--no-default-browser-check", "--mute-audio", "--window-position=-4000,-4000", "about:blank"],
                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     for _ in range(60):
         try: urllib.request.urlopen("http://127.0.0.1:9334/json/version", timeout=1); break
         except Exception: time.sleep(.5)
     try:
-        subprocess.run(["node", os.path.join(os.path.dirname(H), "comet_shot.mjs"), "9334", f"file://{ED}?tab={tab}&lang={lg}",
-                        out, "1536", "1024", "6000"], stdout=subprocess.DEVNULL, check=True)
+        base = os.environ.get("G6_ED_URL") or f"file://{ED}"   # (8/12: http://127.0.0.1:8600/index.html, the editor served)
+        subprocess.run(["node", os.path.join(os.path.dirname(H), "comet_shot.mjs"), "9334", f"{base}?tab={tab}&lang={lg}",
+                        out, "1536", "1024", "6000"] + ([DEMO[name]] if name in DEMO else []), stdout=subprocess.DEVNULL, check=True)
     finally:
         cm.terminate(); cm.wait(); shutil.rmtree(prof, ignore_errors=True)
     im = Image.open(out)

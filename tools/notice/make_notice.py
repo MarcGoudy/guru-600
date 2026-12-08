@@ -1,5 +1,5 @@
 import os as _os, re as _re
-GURU_V = _re.search(r'GURU_VERSION "([^"]+)"', open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../Felucca/firmware/src/guru_version.h')).read()).group(1)   # (la version : guru_version.h, le seul endroit)
+GURU_V = max((_re.search(r'GURU_VERSION "([^"]+)"', open(_f).read()).group(1) for _f in (_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../Felucca/firmware/src/guru_version.h'), _os.path.expanduser('~/.local/share/guru600-dev/Felucca-1.7/firmware/src/guru_version.h')) if _os.path.exists(_f)), key=lambda v: tuple(int(x) for x in v.split('.')))   # (la version : guru_version.h ; 8/12 : la plus récente des deux arbres, 1.6 et 1.7)
 """La notice bilingue de Guru 600 (anglais / français) : notice/index.html, un bouton EN / FR, imprimable en PDF
 (?lang=en, ?lang=fr). Les listes de sons viennent des banques (factory_bank.json, factory_names.json, factory_notes.json,
 banques/v2022_doc.json)."""
