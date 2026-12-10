@@ -42,6 +42,9 @@ static int st_prog(uint32_t off, const void *src, uint32_t n)
     }
     return 0;
 }
+#ifndef FL_EXT_LO
+#define FL_EXT_LO 0x000EA000u   /* (Guru-600 1.6.1: hal/fm1_flash.h, the projects' place) */
+#endif
 #include "../firmware/src/storage.c"
 
 static int check(const char *what, int ok)
@@ -102,14 +105,16 @@ int main(void)
     nor[st_sector(OBJ_PROJECT0 + 2, 1) + 8] ^= 0x01;
     bad += check("both headers broken -> nothing", st_load(OBJ_PROJECT0 + 2, got, sizeof got) < 0);
     bad += check("data stays in the Felucca regions",
-                 st_sector(OBJ_SETTINGS, 1) + 4096 <= 0xFF000 && st_sector(OBJ_PROJECT0 + 3, 1) + 4096 <= 0xE0000 &&
+                 st_sector(OBJ_SETTINGS, 1) + 4096 <= 0xFF000 && st_sector(OBJ_PROJECT0, 0) == FL_EXT_LO &&
+                     st_sector(OBJ_PROJECT0 + 3, 1) + 4096 <= 0xF2000u &&   /* (Guru-600 1.6.1: the projects at 0xEA000) */
                      st_sector(OBJ_UPRESET0, 0) >= 0xDC000 && st_sector(OBJ_UPRESET0 + 1, 1) + 4096 <= 0xE0000);
     /* the user presets' FM6 patches (1.0.3) in the two sectors of the retired FM6 bank: 0x9F000 (after the projects)
      * and 0xFE000 (after the settings); the two objects share them, told apart by the commit record's type */
-    bad += check("FM6 user preset patches (and the retired bank) in the sectors 0x9F000 / 0xFE000",
-                 OBJ_UPFM6 == OBJ_COUNT - 2 && OBJ_FM6BANK == OBJ_UPFM6 - 1 && st_sector(OBJ_UPFM6, 0) == 0x9F000u &&
-                     st_sector(OBJ_PROJECT0 + 3, 1) + 4096 == 0x9F000u && st_sector(OBJ_UPFM6, 1) == 0xFE000u &&
-                     st_sector(OBJ_FM6BANK, 0) == 0x9F000u && st_sector(OBJ_FM6BANK, 1) == 0xFE000u &&
+    /* (Guru-600 1.6.1: copy A moved from 0x9F000 to 0xF2000, right after the projects; copy B stays at 0xFE000) */
+    bad += check("FM6 user preset patches (and the retired bank) in the sectors 0xF2000 / 0xFE000",
+                 OBJ_FM6BANK == OBJ_UPFM6 - 1 && st_sector(OBJ_UPFM6, 0) == 0xF2000u &&
+                     st_sector(OBJ_PROJECT0 + 3, 1) + 4096 == 0xF2000u && st_sector(OBJ_UPFM6, 1) == 0xFE000u &&
+                     st_sector(OBJ_FM6BANK, 0) == 0xF2000u && st_sector(OBJ_FM6BANK, 1) == 0xFE000u &&
                      st_sector(OBJ_SETTINGS, 1) + 4096 == 0xFE000u);
     /* the autosave (1.2, project.c): its own pair 0xE5000 / 0xE6000, above the OTA staging, apart from every other
      * object; a save there touches no other object */

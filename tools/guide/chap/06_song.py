@@ -1,39 +1,37 @@
-# 06 · SONG: a song from the four projects
-CH("song", "SONG: building a song", "SONG : construire un morceau",
- P2("A song is a list of up to 16 <b>sections</b>. Each section says, for each of the four tracks, which project's part it plays "
-    "(A, B, C or D, saved on the PROJECTS page, chapter {ch:projects}) or that it is silent (–), and how many times the section repeats.",
-    "Un morceau est une liste de 16 <b>sections</b> au plus. Chaque section indique, pour chacune des quatre pistes, la partie de quel projet elle joue "
-    "(A, B, C ou D, enregistrés sur la page PROJECTS, chapitre {ch:projects}) ou qu'elle se tait (–), et combien de fois la section se répète.") +
- SHOT("song", "The SONG page.", "La page SONG.") +
- H3("Before you start", "Avant de commencer", EDC["song"]) +
- STEPS([("Make a first part of the music on the four tracks and save it as project A (PROJECTS page).",
-         "Faites une première partie de la musique sur les quatre pistes et enregistrez-la comme projet A (page PROJECTS)."),
-        ("Change it into a second part (a chorus, a break…) and save it as B; then C and D if you need them.",
-         "Transformez-la en une deuxième partie (un refrain, un pont…) et enregistrez-la comme B ; puis C et D si besoin."),
-        ("The SLOTS LEDs on the right show which projects are saved.",
-         "Les voyants SLOTS à droite montrent quels projets sont enregistrés.")]) +
- H3("SECTIONS", "SECTIONS", EDC["song"]) +
- LI([("<b>ADD</b>: adds a section at the end, a copy of the last one.", "<b>ADD</b> : ajoute une section à la fin, copie de la dernière."),
-     ("Click a track's letter to change it: A, B, C, D, then – (the track is silent in that section).",
-      "Cliquez sur la lettre d'une piste pour la changer : A, B, C, D, puis – (la piste se tait dans cette section)."),
-     ("<b>▲ ▼</b> beside ×<i>n</i>: how many times the section plays (1 to 16).",
-      "<b>▲ ▼</b> à côté de ×<i>n</i> : combien de fois la section joue (1 à 16)."),
-     ("Click a row to choose it (its number lights yellow), then:", "Cliquez sur une ligne pour la choisir (son numéro s'éclaire en jaune), puis :")]) +
- CTL([("INSERT", "Inserts a new section (A A A A ×1) at the chosen row.", "Insère une nouvelle section (A A A A ×1) à la ligne choisie."),
-      ("DELETE", "Deletes the chosen section.", "Supprime la section choisie."),
-      ("MOVE UP, MOVE DOWN", "Moves the chosen section one row up or down.", "Monte ou descend la section choisie d'une ligne."),
-      ("CLEAR SONG", "Deletes every section, after a confirmation.", "Supprime toutes les sections, après confirmation.")]) +
- P2("Each change is sent to the FM-1 at once.", "Chaque changement est envoyé aussitôt au FM-1.") +
- H3("Playing the song", "Jouer le morceau", EDC["song"]) +
- CTL([("▶ PLAY SONG", "Plays the sections from the first one. Lit green while the song plays. The section playing is lit in the list; the panel shows SECTION <i>n</i> / <i>total</i> and REPEAT <i>n</i> / <i>total</i>.",
-       "Joue les sections depuis la première. Éclairé en vert pendant le morceau. La section jouée s'éclaire dans la liste ; le panneau indique SECTION <i>n</i> / <i>total</i> et REPEAT <i>n</i> / <i>total</i>."),
-      ("■ STOP", "Stops the song.", "Arrête le morceau.")]) +
- P2("While a song plays, the steps cannot be edited: stop it first.", "Pendant le morceau, les pas ne peuvent pas être modifiés : arrêtez-le d'abord.") +
- QA([("Slot A is empty: save a pattern in it (PROJECTS) first.", "L'emplacement A est vide : enregistrez-y d'abord un motif (PROJECTS).",
-      "A section uses a project that is not saved. Save it on PROJECTS, or change the letter.",
-      "Une section utilise un projet qui n'est pas enregistré. Enregistrez-le sur PROJECTS, ou changez la lettre."),
-     ("The FM-1 is busy: try again.", "Le FM-1 est occupé : réessayez.",
-      "Wait a moment and do it again.", "Attendez un instant et recommencez."),
+# 06 · SONG (Guru-600 1.8): the four lists of the song
+CH("song", "SONG: the lists of the song", "MORCEAU : les listes du morceau",
+ P2("Since 1.8, a song is made of <b>four lists</b>, one per track. Each list has 16 entries, A to P; an entry plays a pattern "
+    "of the pool (01 to 64, shared by the four projects), a rest, or nothing, 1 to 16 times, or chains into the next entry. "
+    "The FM-1's GLO › SONG page shows the same lists (its user guide, chapter on patterns and songs).",
+    "Depuis la 1.8, un morceau est fait de <b>quatre listes</b>, une par piste. Chaque liste a 16 entrées, de A à P ; une entrée "
+    "joue un motif de la réserve (01 à 64, commune aux quatre projets), un silence ou rien, de 1 à 16 fois, ou s'enchaîne avec "
+    "l'entrée suivante. La page GLO › SONG du FM-1 montre les mêmes listes (sa notice, chapitre sur les motifs et les morceaux).") +
+ SHOT("song", "The SONG page.", "La page MORCEAU.") +
+ H3("LISTS", "LISTES", EDC["song"]) +
+ LI([("A row per track, its color; a column per entry, A to P. A cell shows its pattern's number, REST, or nothing; under it, its repeats; a small bar to its right when it chains into the next entry.",
+      "Une ligne par piste, à sa couleur ; une colonne par entrée, de A à P. Une case montre le numéro de son motif, REST ou rien ; dessous, ses répétitions ; un petit trait à sa droite quand elle s'enchaîne avec l'entrée suivante."),
+     ("The filled cell is the entry the track is on. An outlined one waits to come in (a switch asked for while playing).",
+      "La case pleine est l'entrée où se trouve la piste. Une case entourée attend son tour (une bascule demandée pendant le jeu)."),
+     ("<b>Click</b> an entry to choose it (yellow outline); <b>double-click</b> it to send the track there: at once when the FM-1 is stopped, at the moment set on the FM-1's GLO › LAUNCH page while it plays.",
+      "<b>Cliquez</b> une entrée pour la choisir (contour jaune) ; <b>double-cliquez</b> pour y envoyer la piste : tout de suite quand le FM-1 est arrêté, au moment réglé sur sa page GLO › LAUNCH pendant le jeu.")]) +
+ H3("SONG", "MORCEAU", EDC["song"]) +
+ CTL([("▶ PLAY, ■ STOP", "Start and stop the FM-1.", "Lancent et arrêtent le FM-1."),
+      ("OFF, ON, ONCE", "OFF: each track loops its entry. ON: each track moves to its next entry once its repeats are played, and starts its list again after the last. ONCE: each list is played once from its first entry, then the FM-1 stops.",
+       "OFF : chaque piste boucle son entrée. ON : chaque piste passe à l'entrée suivante une fois ses répétitions jouées, et reprend sa liste après la dernière. ONCE : chaque liste est jouée une fois depuis sa première entrée, puis le FM-1 s'arrête."),
+      ("The pattern list", "What the chosen entry plays: EMPTY, REST, or one of the patterns of the pool.", "Ce que joue l'entrée choisie : EMPTY (vide), REST (silence) ou l'un des motifs de la réserve."),
+      ("◀ 1× ▶", "Its repeats, 1× to 16×; below 1×, CHAIN joins it to the next entry.", "Ses répétitions, de 1× à 16× ; sous 1×, CHAIN la relie à l'entrée suivante."),
+      ("GO HERE", "Sends the track to the chosen entry (as a double-click).", "Envoie la piste sur l'entrée choisie (comme un double-clic)."),
+      ("NEW", "Puts a new empty pattern on the entry.", "Pose un nouveau motif vide sur l'entrée."),
+      ("COPY", "Puts a copy of the entry's pattern on it, to change without touching the original.", "Pose sur l'entrée une copie de son motif, à modifier sans toucher à l'original."),
+      ("CLEAR", "Empties the entry, after a confirmation; its pattern goes too when no other entry uses it.", "Vide l'entrée, après confirmation ; son motif part aussi quand aucune autre entrée ne l'utilise.")]) +
+ P2("The steps of a pattern are written on the SEQUENCER page: send the track to the entry first (double-click), then write.",
+    "Les pas d'un motif s'écrivent sur la page SÉQUENCEUR : envoyez d'abord la piste sur l'entrée (double-clic), puis écrivez.") +
+ QA([("Stop the FM-1 to do this.", "Arrêtez le FM-1 pour faire cela.",
+      "NEW, COPY and CLEAR need the FM-1 stopped.", "NEW, COPY et CLEAR demandent que le FM-1 soit arrêté."),
+     ("Patterns full: clear some first.", "Motifs pleins : videz-en d'abord.",
+      "The 64 patterns of the pool are in use: CLEAR the entries you no longer need.", "Les 64 motifs de la réserve sont utilisés : videz (CLEAR) les entrées dont vous n'avez plus besoin."),
+     ("Update the FM-1 to Guru-600 1.8 for the lists.", "Mettez le FM-1 à jour en Guru-600 1.8 pour les listes.",
+      "The FM-1 runs an earlier version, without the lists: install 1.8.", "Le FM-1 a une version précédente, sans les listes : installez la 1.8."),
      ("Is the song kept?", "Le morceau est-il gardé ?",
-      "Yes, with the music of the moment, and in a project when you save one (PROJECTS) and in a backup (BACKUP).",
-      "Oui, avec la musique du moment, et dans un projet quand vous en enregistrez un (PROJECTS) et dans une sauvegarde (BACKUP).")]))
+      "Yes: the patterns stay in the pool, the lists with the music of the moment, in a project when you save one (PROJECTS) and in a backup (BACKUP).",
+      "Oui : les motifs restent dans la réserve, les listes avec la musique du moment, dans un projet quand vous en enregistrez un (PROJECTS) et dans une sauvegarde (BACKUP).")]))

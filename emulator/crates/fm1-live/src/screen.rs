@@ -314,18 +314,36 @@ fn apply(s: &mut Screen, f: &[u8]) -> bool {
 fn is_fm1(name: &str) -> bool {
     let l = name.to_lowercase();
     (l.contains("felucca") || l.contains("fm-1") || l.contains("fm1") || l.contains("guru")) && !l.contains("screen")
-        && (l != "guru-600" || std::env::var_os("GURU_SCREEN_ANY").is_some() || !std::env::args().any(|a| a == "--screen"))
+        // (1.8, 9/12: the emulator linked over Wi-Fi froze: its LEDs' mirror took its own port and the emulated firmware
+        // sent its screen to itself) never the application's own port, "Guru-600"; only the test program (guru-screen) may
+        && (l != "guru-600" || std::env::var_os("GURU_SCREEN_ANY").is_some()
+            || std::env::current_exe().map(|e| e.to_string_lossy().contains("guru-screen")).unwrap_or(false))
         // (the application's screen mode: never the emulator's own port, "Guru-600"; the test program still may)
 }
+
+/// (1.8) Screen over Wi-Fi (link.rs find_net): off, Marc 9/12
+const SCREEN_WIFI: bool = false;
 
 /// The link: finds the FM-1, keeps its screen coming, sends it the panel; again and again if it goes.
 fn link(screen: Arc<Mutex<Screen>>, rx: mpsc::Receiver<Out>, status: Arc<Mutex<String>>, quit: Arc<AtomicBool>) {
     let mut held = (0u32, 0u32);
+    let mut net_at = Instant::now() - Duration::from_secs(10);   // (1.8: the last look for an FM-1 over Wi-Fi)
     while !quit.load(Ordering::Relaxed) {
         let Ok(input) = midir::MidiInput::new("Guru-600 Screen") else { std::thread::sleep(Duration::from_secs(1)); continue };
         let Ok(output) = midir::MidiOutput::new("Guru-600 Screen") else { std::thread::sleep(Duration::from_secs(1)); continue };
-        let pin = input.ports().into_iter().find(|p| input.port_name(p).map(|n| is_fm1(&n)).unwrap_or(false));
-        let pout = output.ports().into_iter().find(|p| output.port_name(p).map(|n| is_fm1(&n)).unwrap_or(false));
+        let mut pin = input.ports().into_iter().find(|p| input.port_name(p).map(|n| is_fm1(&n)).unwrap_or(false));
+        let mut pout = output.ports().into_iter().find(|p| output.port_name(p).map(|n| is_fm1(&n)).unwrap_or(false));
+        // (Guru-600 1.8, Marc 9/12) Screen by the USB cable only: over Wi-Fi the FM-1's radio holds the picture back now
+        // and then (the emulator is the wireless way: it draws its own screen). The Wi-Fi way is kept, unused (SCREEN_WIFI)
+        let mut net = false;
+        if SCREEN_WIFI && (pin.is_none() || pout.is_none()) && net_at.elapsed() >= Duration::from_secs(3) {
+            net_at = Instant::now();
+            if let Some(n) = crate::link::find_net() {
+                pin = input.ports().into_iter().find(|p| input.port_name(p).map(|m| m == n).unwrap_or(false));
+                pout = output.ports().into_iter().find(|p| output.port_name(p).map(|m| m == n).unwrap_or(false));
+                net = pin.is_some() && pout.is_some();
+            }
+        }
         let (Some(pin), Some(pout)) = (pin, pout) else {
             *status.lock().unwrap() = "waiting for the FM-1 (USB)".into();
         eprintln!("screen: the FM-1 went away");
@@ -364,6 +382,7 @@ fn link(screen: Arc<Mutex<Screen>>, rx: mpsc::Receiver<Out>, status: Arc<Mutex<S
         std::thread::sleep(Duration::from_millis(40));   // (5/12: the FM-1 takes one frame at a time: « 48 1 » right after was lost)
         let mut last_on = Instant::now() - Duration::from_secs(5);
         let mut last_frame = Instant::now();
+        let (mut heard, mut pinged) = (Instant::now(), Instant::now());   // (1.8, over Wi-Fi: its last word; the last ping)
         let mut ok = true;
         MIRROR_AGAIN.store(false, Ordering::Relaxed);
         while ok && !quit.load(Ordering::Relaxed) {
@@ -390,11 +409,21 @@ fn link(screen: Arc<Mutex<Screen>>, rx: mpsc::Receiver<Out>, status: Arc<Mutex<S
             {
                 let mut s = screen.lock().unwrap();
                 while let Ok(f) = frx.try_recv() {
+                    heard = Instant::now();
                     got |= apply(&mut s, &f);
                 }
             }
             if got {
                 last_frame = Instant::now();
+            }
+            if net {                                    // (1.8: a session's port stays when the FM-1 goes: ask, and listen)
+                if heard.elapsed() > Duration::from_secs(15) {
+                    ok = false;
+                } else if heard.elapsed() > Duration::from_secs(2) && pinged.elapsed() >= Duration::from_secs(2) {
+                    pinged = Instant::now();
+                    ok &= conn_out.send(&crate::link::PING).is_ok();
+                }
+                last_frame = Instant::now();            // (not the port's check below)
             }
             // the port gone (the FM-1 unplugged): look again (a still screen sends nothing: only the port tells)
             if last_frame.elapsed() > Duration::from_secs(4) {

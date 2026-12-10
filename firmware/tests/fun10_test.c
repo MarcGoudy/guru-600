@@ -456,15 +456,17 @@ static int motion128(void)
     int bad = 0, ok = 1;
     uint32_t i;
     track_t *t = seq1(1);
-    for (i = 0; i < MOTION_MAX - 1u; i++)            /* 127 on tracks 2..4 */
+    for (i = 0; i < NTRK; i++) motion_clear(&trk[i]);   /* (none left from before) */
+    for (i = 0; i < MOTION_DISK - 1u; i++)           /* 127 on tracks 2..4 */
         ok &= !motion_set_event(&trk[1 + i % 3u], (i / 3u) % NSTEP, i / 3u < NSTEP ? P_REV : P_DLY, 5);
-    ok &= !motion_set_event(t, 3, P_REV, 90) && motion.count == MOTION_MAX && motion_set_event(t, 4, P_REV, 1) == 2;
+    ok &= !motion_set_event(t, 3, P_REV, 90) && motion.count == MOTION_DISK;
+    ok &= !motion_set_event(t, 40, P_REV, 1) && motion.count == MOTION_DISK + 1u;   /* (1.8: 63 a track, 252 in all) */
     seq_start();
     for (i = 0; i < 4u * P16 / CTL + 2u; i++)
         seq_tick(t, CTL);
     ok &= t->seq_idx == 4u && t->p[P_REV] == 90;
     seq_stop();
-    bad += check("MOTION: 128 records shared, the 128th (stored last) plays at its step; the 129th refused", ok);
+    bad += check("MOTION: 128 records across the tracks, the 128th (stored last) plays at its step; 1.8: a 129th taken", ok);
     return bad;
 }
 
@@ -477,6 +479,7 @@ static int formats(void)
     static project_store_t st;
     static uint8_t v9[3648], v8[3584], v7[3388];
     track_t *t = seq1(1);
+    if (!pl.ok) pool_boot();                          /* (Guru-600 1.8: the pattern pool, as at power-on) */
     t->p[P_LSYNC] = 8; t->p[P_LTRIG] = 1; t->p[P_LPOL] = 1; t->p[P_SQNT] = 0;
     trk[2].p[P_E0 + 3] = 5;
     note_step(t, 0, 60, -8);
@@ -537,6 +540,8 @@ static int formats(void)
     {   /* the song's sections (1.2): a slot per track, "-" silent, 5 bytes a row, 84 in all, right after the steps */
         project_t c = a, d;
         uint32_t at = 68u + NTRK * (PROJ_NP_KEPT + 2u + NSTEP * 9u);
+        c.has_lists = 0;                              /* (Guru-600 1.8: a project of before, its sections in place) */
+        memset(&c.lists, 0, sizeof c.lists); memset(c.fol, 0, sizeof c.fol);
         c.chain.count = CHAIN_ROWS;
         for (i = 0; i < CHAIN_ROWS; i++)
             c.chain.row[i] = (chain_row_t){{(uint8_t)(i % 5u), (uint8_t)((i + 1u) % 5u), (uint8_t)((i + 2u) % 5u),
@@ -557,7 +562,9 @@ static int formats(void)
                  motion.count == MOTION_MAX && t->p[P_LSYNC] == 8);
     st.raw[68u + 4u] |= 0x80u;                       /* a nudge bit in a FUN10 note byte: fine; in a FUN9: refused */
 
-    /* FUN9 (1.1), FUN8 (1.0.x), FUN7: as before; the four parameters at their defaults, every nudge 0 */
+    /* FUN9 (1.1), FUN8 (1.0.x), FUN7: as before; the four parameters at their defaults, every nudge 0; no lists (1.8) */
+    a.has_lists = 0;
+    memset(&a.lists, 0, sizeof a.lists); memset(a.fol, 0, sizeof a.fol);
     memset(&a.motion, 0, sizeof a.motion);
     for (i = 0; i < 64u; i++)
         a.motion.event[i] = (motion_event_t){(uint8_t)((i % 4u) << 6 | i / 4u), (uint8_t)(i % 5u ? P_REV : P_E0 + 3), (int8_t)(i % 5u ? i : 2)};
@@ -674,7 +681,7 @@ static int formats(void)
 static int midi_track_fmt(void)
 {
     int bad = 0, ok;
-    uint32_t i, end = 68u + NTRK * (PROJ_NP_KEPT + 2u + NSTEP * 9u) + sizeof(chain_config_t) + sizeof(motion_store_t);
+    uint32_t i, end = 68u + NTRK * (PROJ_NP_KEPT + 2u + NSTEP * 9u) + sizeof(chain_config_t) + sizeof(motion_disk_t);
     project_t a, b;
     static project_store_t st, old;
     int16_t r;

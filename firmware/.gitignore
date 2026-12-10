@@ -1,4 +1,2 @@
 build/
-.DS_Store
-__pycache__/
-*.fwsc
+tests/run_all_tmp.sh

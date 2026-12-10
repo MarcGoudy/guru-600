@@ -17,9 +17,16 @@ static int32_t graph_ht = 100;
 /* Matches voice.c: attack is linear, decay and release are exponential
  * (env += (target - env) * k each tick, ~99 % after the set time). Time
  * axis is the parameter value (the times themselves are exponential). */
+static void panel_alert2(uint32_t id, const char *a, const char *b);
 static void graph_adsr(const track_t *t, uint16_t c)
 {
     const page_t *pg = cur_page();
+    if (pg->id[0] == P_ATK && t->eng_req % NENGINES == ENGI_FM6) {   /* (Guru-600 1.8, a user's report: the ENV page did
+         * nothing on FM6, its knobs turning, the curve drawn) eng_fm6.c: its operators' envelopes are its sounds' amplitude;
+         * the track's ADSR is not used: said instead of the curve */
+        panel_alert2(ICON_X_WARN, "NOT ACTIVE ON FM6", "THIS SOUND HAS ITS OWN ENVELOPE");   /* (Marc's words, his sign) */
+        return;
+    }
     int32_t a = 4 + t->p[pg->id[0]] * 50 / 127, d = 6 + t->p[pg->id[1]] * 50 / 127, r = 6 + t->p[pg->id[3]] * 60 / 127;
     int32_t top = 6 * graph_ht / 100, bot = 88 * graph_ht / 100, sus = t->p[pg->id[2]] * 1000 / 127;   /* 0..1000 */
     int32_t x0 = 12, x1 = x0 + a, x3 = 226 - r, i, px, py;
@@ -388,6 +395,35 @@ static void graph_scale(const track_t *t, uint16_t c)
  * root's ACCENT, the others RAISE. OFF or a kit: what to do instead */
 static void panel_note(const char *a, const char *b, const char *c);
 static void panel_alert(uint32_t id, const char *a);
+/* Guru-600 1.8: SCL > FOLLOW: OFF, or the leading track's chord and what this track does with it (T1 KEY +5) */
+static void graph_follow(const track_t *t)
+{
+    static const char *const MODES[3] = {"KEY", "SCALE", "FIT"};
+    uint32_t k = trk_index(t), L, i, n;
+    char a[32], b[40];
+    const fol_t *f = &fol[k];
+    if (!f->src) { panel_note("CHORD FOLLOW OFF", "[K1] A TRACK TO FOLLOW", 0); return; }
+    if (chord_kit(t)) { panel_note("NO FOLLOW ON KITS", 0, 0); return; }
+    L = f->src - 1u;
+    a[0] = 'T'; a[1] = (char)('1' + k); a[2] = ' '; a[3] = 0;
+    str_cpy(a + 3, MODES[f->mode % 3u], 6);
+    if (f->mode != FOL_FIT && fol_ch[L].n) {
+        int32_t s = fol_shift[k];
+        n = str_len(a); a[n] = ' '; a[n + 1u] = s < 0 ? '-' : '+'; a[n + 2u] = 0;
+        fmt_int(a + n + 2u, s < 0 ? -s : s);
+    }
+    b[0] = 0;
+    if (!fol_ch[L].n) str_cpy(b, "NO CHORD YET", sizeof b);
+    else {
+        str_cpy(b, "T", 2); b[1] = (char)('1' + L); b[2] = ' '; b[3] = 0;
+        for (i = 0; i < fol_ch[L].n && i < 5u; i++) {
+            n = str_len(b);
+            str_cpy(b + n, N_NOTE[fol_ch[L].note[i] % 12u], 4);
+            n = str_len(b); b[n] = ' '; b[n + 1u] = 0;
+        }
+    }
+    panel_note(a, b, 0);
+}
 static void graph_chord(const track_t *t, uint16_t c)
 {
     static const uint8_t BLACK[12] = {0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0};
@@ -993,10 +1029,10 @@ static void graph_fm(const track_t *t, uint16_t c)
 #endif
 /* Save-bank validity is expensive (CRC/import). Refresh it once per redraw or
  * twice per second, rather than parsing four projects on every UI frame. */
-static char graph_pname[4][13];                       /* .. and the slots' names ("" none) */
-static uint16_t graph_plen[4][NTRK];                  /* .. each track's pattern length (project_info: 1/48 quarters) */
-static uint32_t graph_pden[4][NTRK];                  /* .. and its picture for SONG (project.c proj_density: 2 bits a cell) */
-static uint8_t graph_pcell[4][NTRK];                  /* .. in this many cells (min(LEN, 16)) */
+static char graph_pname[PJ_N][13];                       /* .. and the slots' names ("" none) */
+static uint16_t graph_plen[PJ_N][NTRK];                  /* .. each track's pattern length (project_info: 1/48 quarters) */
+static uint32_t graph_pden[PJ_N][NTRK];                  /* .. and its picture for SONG (project.c proj_density: 2 bits a cell) */
+static uint8_t graph_pcell[PJ_N][NTRK];                  /* .. in this many cells (min(LEN, 16)) */
 static uint32_t graph_pname_sig;
 static int graph_project_used(uint32_t slot)
 {
@@ -1004,17 +1040,17 @@ static int graph_project_used(uint32_t slot)
     static uint8_t mask, ready;
     if (!ready || fm1_ms - ms >= 500u || (ui.force && frame != ui.frame)) {
         uint32_t i; mask = 0;
-        for (i = 0; i < 4u; i++)
+        for (i = 0; i < PJ_N; i++)
             mask |= (uint8_t)((project_info(i, graph_pname[i], graph_plen[i], graph_pden[i], graph_pcell[i]) != 0) << i);
         graph_pname_sig = fnv(fnv(2166136261u, graph_pname, sizeof graph_pname), graph_plen, sizeof graph_plen);
         graph_pname_sig = fnv(fnv(graph_pname_sig, graph_pden, sizeof graph_pden), graph_pcell, sizeof graph_pcell);
         ready = 1; ms = fm1_ms; frame = ui.frame;
     }
-    return (mask >> (slot & 3u)) & 1u;
+    return slot < PJ_N && (mask >> slot) & 1u;
 }
 static const char *graph_project_name(uint32_t slot)  /* (after graph_project_used) */
 {
-    return graph_pname[slot & 3u];
+    return graph_pname[slot % PJ_N];
 }
 
 /* SONG's timeline (graph_song): the sections left to right, each as wide as it plays: REPS x its clock track's pattern
@@ -1239,25 +1275,23 @@ static uint32_t graph_signature(void)
         h = (h ^ (uint32_t)t->p[i]) * 16777619u;
     h ^= (uint32_t)TSEL->preset * 7u + (uint32_t)song.g[G_SLOT] * 13u + TSEL->user * 257u + up_gen * 7919u + ui.uslot * 104729u +
          ui.ppick * 1299709u;
+    if (pg->graph == GR_LAUNCH) h ^= (uint32_t)(lists.launch + 1u) * 2654435761u;
+    if (pg->graph == GR_FOLLOW) {                    /* (Guru-600 1.8) the follow, the chord it reads, its move */
+        h = fnv(h, fol, sizeof fol);
+        h = fnv(h, fol_ch, sizeof fol_ch);
+        h = fnv(h, (const void *)fol_shift, sizeof fol_shift);
+    }
     if (pg->graph == GR_CHORD) {                     /* the last chord played */
         h = (h ^ (chord_last[song.sel].root + 131u * chord_last[song.sel].mask)) * 16777619u;
         for (i = 0; i < CHORD_MAX; i++)
             h = (h ^ chord_last[song.sel].note[i]) * 16777619u;
         h ^= (uint32_t)t->engine * 389u;             /* (MONO and kits follow the sounding engine) */
     }
-    if (pg->graph == GR_SONG) {
-        h ^= ui.song_row * 40503u + chain_config.count * 7919u + ui.song_trk * 3571u;
-        h = fnv(h, chain_config.row, sizeof chain_config.row);
-        h ^= chain.running ? (chain.row + 1u) * 104729u + chain.remaining * 1299709u : 0u;
-        for (i = 0; i < 4u; i++) h ^= (uint32_t)graph_project_used(i) << (24u + i);
-        h += graph_pname_sig;
-        {                                            /* the timeline: its view (following, ui_graph.c song_follow), the playhead */
-            song_lay_t L;
-            song_layout(&L);
-            h = (h ^ (uint32_t)song_follow(&L)) * 16777619u;
-            h = (h ^ (uint32_t)(song_playx(&L) + 1)) * 16777619u;
-            h ^= (ui_prefs & PREF_LARGE) ? 0x2545F491u : 0u;
-        }
+    if (pg->graph == GR_SONG) {                       /* (Guru-600 1.8) the lists, the tracks' places, the staged */
+        h = fnv(h, &lists, sizeof lists);
+        h = fnv(h, trk_pat, sizeof trk_pat);
+        for (i = 0; i < NTRK; i++) h = (h ^ lists_staged(i)) * 16777619u;
+        h ^= ui.song_row * 40503u + (uint32_t)(ls_pick + 2) * 7919u;
     }
     if (pg->graph == GR_MOD)
         h ^= (mod_ui_slot + 1u) * 40503u;
@@ -1374,6 +1408,21 @@ static void panel_alert(uint32_t id, const char *a)
     cv_icon_in(x, y + AF_M_CAP_Y, 0, AF_M_CAP_H, 16, id, T_ACCENT, T_SURF);
     GFX_HOOK_ALIGN(0, 0, 0, (int32_t)graph_h(), AL_V | AL_PASS, "panel alert title in the panel's middle");
     cv_text_on(x + bi[2] + PA_GAP - bt[0], y, &AF_M, a, T_TEXT, T_SURF);
+}
+
+/* (Guru-600 1.8) panel_alert's title and its icon, raised, and a line under it (T_MID): the pair in the panel's middle */
+static void panel_alert2(uint32_t id, const char *a, const char *b)
+{
+    int32_t bi[4], bt[4], x, y = CAP_IN(M, (int32_t)graph_h()) - ((int32_t)AF_S.h + 6) / 2;
+    icon_ink(16, id, bi);
+    text_ink(&AF_M, a, bt);
+    x = HALF_UP(240 - (bi[2] - bi[0] + PA_GAP + bt[2] - bt[0])) - bi[0];
+    GFX_HOOK_ALIGN(0, 0, 240, 0, AL_H | AL_N(2), "panel alert centred");
+    GFX_HOOK_ALIGN(0, y + AF_M_CAP_Y, 0, y + AF_M_CAP_Y + AF_M_CAP_H, AL_V | AL_PASS, "panel alert icon on its title's line");
+    cv_icon_in(x, y + AF_M_CAP_Y, 0, AF_M_CAP_H, 16, id, T_ACCENT, T_SURF);
+    cv_text_on(x + bi[2] + PA_GAP - bt[0], y, &AF_M, a, T_TEXT, T_SURF);
+    GFX_HOOK_ALIGN(0, 0, 240, 0, AL_H, "panel note centred");
+    cv_text_in(0, y + (int32_t)AF_M.h + 6, 240, &AF_S, b, T_MID, T_SURF);
 }
 
 /* preset browser: the global list (every engine), the current one selected; tag DIM, name TEXT,
@@ -1672,18 +1721,25 @@ static void graph_events(void)
         }
     }
 }
-/* project slots: the name (none: USED) / EMPTY, the selected one filled */
+/* project slots (Guru-600 1.8: eight, A..D left, E..H right): the name (none: USED) / --, the selected one filled */
 static void graph_slots(void)
 {
     uint32_t i;
-    for (i = 0; i < 4u; i++) {
-        int32_t y = 12 + (int32_t)i * 26;
-        char b[4];
+    for (i = 0; i < PJ_N; i++) {
+        int32_t y = 12 + (int32_t)(i % 4u) * 26, x0 = i < 4u ? 6 : 122;
+        char b[2];
         int sel = (int32_t)i + 1 == song.g[G_SLOT], used = graph_project_used(i);
         const char *n = graph_project_name(i);
+        uint16_t bg = sel ? T_THEME : T_SURF;
         b[0] = (char)('A' + i);
         b[1] = 0;
-        list_row(y, sel, b, T_MID, !used ? "--" : n[0] ? n : "USED", used ? T_TEXT : T_DIM, 232);
+        if (sel)
+            cv_rrect(x0, y, 112, 16, 4, T_THEME, T_SURF);
+        GFX_HOOK_ALIGN(0, y, 0, y + 16, AL_V, "list row text centred up/down");
+        cv_text_on(x0 + 8, y + LIST_TY, &AF_M, b, sel ? T_INK : T_MID, bg);
+        GFX_HOOK_ALIGN(0, y, 0, y + 16, AL_V, "list row text centred up/down");
+        cv_free_text(x0 + 26, y + LIST_TY, &AF_M, !used ? "--" : n[0] ? n : "USED", sel ? T_INK : used ? T_TEXT : T_DIM, bg,
+                     112 - 26 - 4);
     }
 }
 /* MIXER page: four SURF columns, one under each card: the track number on its cushion (in the accent:
@@ -2223,6 +2279,86 @@ static void sg_block(const song_lay_t *L, int32_t off, uint32_t k, uint32_t i, u
     }
     sg_picture(L, off, k, i, j, s, x0, x1, &F, skip);
 }
+/* Guru-600 1.8: SONG, the lists. A row a track (its cushion left, the selected track's the accent's), 8 of its 16
+ * entries (A..H or I..P, as KNOB 1's entry): a pattern's number on a tile (RAISE), a rest a dash on one, an empty entry a
+ * faint dot; the entry the track is on filled with the accent; the one staged to come in (playing) outlined with it;
+ * the selected entry THEME (INK on it). REPS past 1x: ticks under the number (three at most); CHAIN: a bar across the gap
+ * to the next. The letters over the columns; one line under: the selected entry's detail left (or OCT+'s pick), SONG's
+ * mode right */
+#define LS_X0 24
+#define LS_PITCH 26                                    /* a tile 24 wide and its gap */
+#define LS_TW 24
+#define LS_VIS 8u                                      /* entries on screen */
+#define LS_HY 2                                        /* the letters' line */
+#define LS_HH 12
+#define LS_Y 16                                        /* the rows: 16 .. 101 */
+#define LS_RH 20
+#define LS_RG 2
+#define LS_RY(k) (LS_Y + (int32_t)(k) * (LS_RH + LS_RG))
+#define LS_IY 104                                      /* the line under */
+static void graph_lists(void)
+{
+    uint32_t sel = song.sel % NTRK, cur = ui.song_row % NENT, w0 = cur < LS_VIS ? 0u : LS_VIS, i, k;
+    char b[28], a[4];
+    for (i = 0; i < LS_VIS; i++) {                    /* the letters */
+        int32_t x = LS_X0 + (int32_t)i * LS_PITCH;
+        a[0] = (char)('A' + w0 + i); a[1] = 0;
+        GFX_HOOK_ALIGN(x, LS_HY, x + LS_TW, LS_HY + LS_HH, AL_HV, "lists: an entry's letter over its column");
+        cv_text_in(x, LS_HY + CAP_IN(S, LS_HH), LS_TW, &AF_S, a, w0 + i == cur ? T_THEME : T_DIM, T_SURF);
+    }
+    for (k = 0; k < NTRK; k++) {
+        int32_t y = LS_RY(k);
+        uint32_t staged = lists_staged(k);
+        cv_trk(5, y + (LS_RH - 16) / 2, 16, k, k == sel ? T_ACCENT : T_MID, T_SURF);
+        for (i = 0; i < LS_VIS; i++) {
+            uint32_t e = w0 + i, p = lists.pat[k][e], r = lists.reps[k][e];
+            int32_t x = LS_X0 + (int32_t)i * LS_PITCH;
+            int on = lists.cur[k] == e, here = k == sel && e == cur;
+            uint16_t bg = here ? T_THEME : on ? T_ACCENT : T_RAISE, fg = here || on ? T_INK : T_TEXT;
+            if (!p) {                                  /* empty: a dot; the selected one outlined, the track on it filled */
+                if (on && !here) cv_rrect(x, y, LS_TW, LS_RH, 2, ux_mix(T_SURF, T_ACCENT, 35), T_SURF);
+                if (here) sg_frame(x, LS_TW, y, LS_RH, 1, x, x + LS_TW, T_THEME);
+                cv_rect(x + LS_TW / 2 - 1, y + LS_RH / 2 - 1, 2, 2, here ? T_THEME : T_DIM);
+            } else {
+                cv_rrect(x, y, LS_TW, LS_RH, 2, bg, T_SURF);
+                if (p == ENT_REST) { b[0] = '-'; b[1] = 0; }
+                else { b[0] = (char)('0' + p / 10u); b[1] = (char)('0' + p % 10u); b[2] = 0; }
+                GFX_HOOK_ALIGN(x, y, x + LS_TW, y + LS_RH - 4, AL_HV, "lists: a pattern's number on its tile");
+                cv_text_in(x, y + CAP_IN(S, LS_RH - 4), LS_TW, &AF_S, b, fg, bg);
+                if (r < REPS_CHAIN && r) {             /* REPS: a tick each past 1x, three at most */
+                    uint32_t n = r < 3u ? r : 3u, t;
+                    for (t = 0; t < n; t++)
+                        cv_rect(x + LS_TW / 2 - (int32_t)(n * 4u - 1u) / 2 + (int32_t)t * 4, y + LS_RH - 3, 3, 1, fg);
+                }
+            }
+            if (staged == e) sg_frame(x - 1, LS_TW + 2, y - 1, LS_RH + 2, 1, x - 1, x + LS_TW + 1, T_ACCENT);
+            if (r >= REPS_CHAIN && i + 1u < LS_VIS && p)   /* CHAIN: across the gap */
+                cv_rect(x + LS_TW, y + LS_RH / 2 - 1, LS_PITCH - LS_TW, 3, T_MID);
+        }
+    }
+    {   /* the line under: the selected entry (or OCT+'s pick) left, SONG right */
+        static const char *const SONGS[3] = {"SONG OFF", "SONG ON", "SONG ONCE"};
+        uint32_t p = lists.pat[sel][cur];
+        int32_t ry = LS_IY + CAP_IN(S, 14), xr = LS_X0 + (int32_t)LS_VIS * LS_PITCH - 2;
+        const char *sm = SONGS[lists.song % 3u];
+        xr -= text_w(&AF_S, sm);
+        cv_text_on(xr, ry, &AF_S, sm, lists.song ? T_THEME : T_MID, T_SURF);
+        b[0] = 'T'; b[1] = (char)('1' + sel); b[2] = ' '; b[3] = (char)('A' + cur); b[4] = ' '; b[5] = 0;
+        if (ls_pick != PICK_NONE) {
+            str_cpy(b + 5, "OCT+ ", 6);
+            str_cpy(b + str_len(b), ls_pick_name(ls_pick), 8);
+            if (ls_pick >= 1 && ls_pick <= (int32_t)PL_N) {
+                uint32_t l = str_len(b);
+                b[l] = ' '; pat_num(b + l + 1u, (uint32_t)ls_pick);
+            }
+        } else if (p >= 1u && p <= PL_N) {
+            pat_num(b + 5, p);
+        } else
+            str_cpy(b + 5, p == ENT_REST ? "REST" : "EMPTY", 6);
+        if (text_w(&AF_S, b) < xr - LS_X0 - 6)
+            cv_text_on(LS_X0, ry, &AF_S, b, ls_pick != PICK_NONE ? T_THEME : T_TEXT, T_SURF);
+    }
+}
 static void graph_song(void)
 {
     song_lay_t L;
@@ -2341,7 +2477,7 @@ static void graph_song(void)
         for (i = 0; i < 4u && !graph_project_used(i); i++)
             ;
         cv_free_hint(SG_X0, ly + AF_M_CAP_Y + AF_M_CAP_H - AF_S_CAP_Y - AF_S_CAP_H,   /* (a key hint: S) */
-                     i < 4u ? "[K3] ADD SECTION" : "[SAVE] PROJECT A-D", T_MID, T_SURF, x0 - 10 - SG_X0);
+                     i < 4u ? "[K3] ADD SECTION" : "[SAVE] PROJECT A-H", T_MID, T_SURF, x0 - 10 - SG_X0);
     }
 }
 #if FELUCCA_P600
@@ -2423,6 +2559,19 @@ static void draw_graph(void)
             cv_oy = 0;
             graph_chord(t, c);
             break;
+        case GR_LAUNCH:                                  /* (Guru-600 1.8) when a pattern sent with OCT+ comes in */
+            cv_oy = 0;
+            {
+                static const char *const L1[4] = {"AT THE END OF ITS LOOP", "ON THE NEXT BAR", "ON THE NEXT BEAT", "AT ONCE"};
+                static const char *const L2[4] = {"FROM ITS FIRST STEP", "FROM ITS FIRST STEP", "FROM ITS FIRST STEP",
+                                                  "THE PLAYHEAD GOES ON"};
+                panel_note(L1[lists.launch % 4u], L2[lists.launch % 4u], 0);
+            }
+            break;
+        case GR_FOLLOW:                                  /* (Guru-600 1.8) the chord followed, what the track does with it */
+            cv_oy = 0;
+            graph_follow(t);
+            break;
         case GR_FX:
             graph_fx(t, c);
             break;
@@ -2461,7 +2610,7 @@ static void draw_graph(void)
 #endif
         case GR_SONG:
             cv_oy = 0;
-            graph_song();
+            graph_lists();                               /* (Guru-600 1.8: the lists; graph_song was 1.2's chain) */
             break;
         case GR_PATS:
             cv_oy = 0;

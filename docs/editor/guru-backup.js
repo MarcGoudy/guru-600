@@ -7,7 +7,11 @@
 const BK_NAMES = { 0: "CURRENT MUSIC", 1: "SETTINGS", 2: "PROJECT A", 3: "PROJECT B", 4: "PROJECT C", 5: "PROJECT D",
   6: "USER SOUNDS 1–16", 7: "USER SOUNDS 17–32", 8: "FM6 PATCH BANK (OLD)", 9: "USER SOUNDS' FM6 PATCHES", 10: "P600 PLACES",
   11: "FM6 VOICE BANK", 12: "SLICE SLICES", 32: "SAMPLE USR1", 33: "SAMPLE USR2", 34: "SAMPLE USR3" };
-const BK_GROUPS = [["MUSIC", [0, 2, 3, 4, 5]], ["SOUNDS", [6, 7, 9, 10, 11, 8]], ["SAMPLES", [32, 33, 34, 12]], ["SETTINGS", [1]]];
+const BK_POOL = Array.from({ length: 18 }, (_, c) => 13 + c);   // (1.8: the pattern pool's sectors, one row: PATTERNS)
+BK_NAMES.pool = "PATTERNS";
+const BK_PROJ = Array.from({ length: 8 }, (_, c) => 40 + c);    // (1.8: the eight projects' sectors, one row: PROJECTS)
+BK_NAMES.proj = "PROJECTS";
+const BK_GROUPS = [["MUSIC", [0, "proj", "pool", 2, 3, 4, 5]], ["SOUNDS", [6, 7, 9, 10, 11, 8]], ["SAMPLES", [32, 33, 34, 12]], ["SETTINGS", [1]]];
 const BK_DEMO = { 0: 3000, 1: 600, 2: 3200, 3: 3200, 4: 3200, 6: 3840, 10: 3600, 12: 96, 32: 42000, 34: 79000 };   // (offline)
 let bkDev = BK.BACKUP_IDS.map((id) => ({ id, size: BK_DEMO[id] || 0 })),
   bkFile = null, bkBusy = false, bkFileName = "";
@@ -29,7 +33,9 @@ const bkSecs = { dev: document.getElementById("bkdev"), file: document.getElemen
 const bkKiB = (n) => (n ? dec((n / 1024).toFixed(n < 10240 ? 1 : 0)) + " KiB" : "EMPTY");
 function bkRows(list) {   // grouped by family: MUSIC, SOUNDS, SAMPLES, SETTINGS (two by two), each with its total
   const by = {}; list.forEach((o) => { by[o.id] = o; });
-  const known = new Set(BK_GROUPS.flatMap((g) => g[1]));
+  if (BK_POOL.some((i) => by[i])) by.pool = { id: "pool", size: BK_POOL.reduce((a, i) => a + (by[i] ? by[i].size : 0), 0) };
+  if (BK_PROJ.some((i) => by[i])) by.proj = { id: "proj", size: BK_PROJ.reduce((a, i) => a + (by[i] ? by[i].size : 0), 0) };
+  const known = new Set([...BK_GROUPS.flatMap((g) => g[1]), ...BK_POOL, ...BK_PROJ]);
   const row = (o) => `<div class="row bkrow${o.size ? "" : " empty"}"><b class="led${o.size ? " on" : ""}"></b>` +
     `<div class="nm">${BK_NAMES[o.id] || "OBJECT " + o.id}</div><div class="sz">${bkKiB(o.size)}</div></div>`;
   return `<div class="bkgrid">` + BK_GROUPS.map(([t, ids], gi) => {

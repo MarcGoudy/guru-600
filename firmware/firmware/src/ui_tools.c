@@ -475,7 +475,7 @@ static void eu_close(track_t *t, int apply)
  * A note tied over the loop's end ties into the copy as it tied into step 1. E5 HALF: LEN / 2 (rounded down), the steps
  * of the second half cleared with their automation and locks (a note tied into it ends at the new LEN). Both one undo
  * (SAVE held: the steps, LEN and the automation back). DOUBLE at 64 steps and HALF at 1 do nothing (said why); DOUBLE
- * with too few of the 128 records left for the copies: AUTOMATION FULL, nothing done */
+ * with too few of the records left for the copies (a track: MOTION_TRK): AUTOMATION FULL, nothing done */
 static motion_store_t tl_mo __attribute__((section(".pool")));   /* the track's records as they will be */
 /* tl_mo = track t's records with steps lo..hi-1 dropped, those of steps 0..cn-1 copied by `by` steps (cn 0: none);
  * 0 = they do not fit the MOTION_MAX */
@@ -500,7 +500,7 @@ static int tl_motion_plan(track_t *t, uint32_t lo, uint32_t hi, uint32_t cn, uin
             n++;
         }
     }
-    if (motion.count - motion_count(t) + n > MOTION_MAX)
+    if (n > MOTION_TRK || motion.count - motion_count(t) + n > MOTION_MAX)   /* (1.8: a track's MOTION_TRK too) */
         ok = 0;
     tl_mo.count = (uint8_t)(n < MOTION_MAX ? n : MOTION_MAX);
     motion_unguard(f);

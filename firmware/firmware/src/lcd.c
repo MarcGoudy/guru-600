@@ -101,12 +101,15 @@ static void lcd_fill(uint32_t x, uint32_t y, uint32_t w, uint32_t h, uint16_t c)
 #endif
 }
 
+static void radio_quick(void);   /* Guru-600 1.8 (radio_guru.c; radio_hooks.h's stand-in without the radio) */
 static void lcd_blit(uint32_t x, uint32_t y, uint32_t w, uint32_t h, const uint16_t *px)
 {
     if (!w || !h)
         return;
     lcd_window(x, y, x + w - 1u, y + h - 1u);
     lcd_data(px, w * h * 2u);
+    radio_quick();                 /* (Guru-600 1.8: the notes waiting for Wi-Fi MIDI go out between the screen's parts,
+                                    * not after the whole frame: up to ~45 ms sooner) */
 #ifdef GURU_MIRROR
     if (mir_on)                    /* (px stays as it is until the next canvas: read while the DMA sends it) */
         mir_blit(x, y, w, h, px);

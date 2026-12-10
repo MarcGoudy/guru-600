@@ -1,16 +1,16 @@
-# 12 · SAMPLES: your own samples in USR1 to USR3
+# 12 · SAMPLES: your own samples in USR1 and USR2 (1.8: USR3 retired)
 CH("samples", "SAMPLES: your own samples", "SAMPLES : vos propres échantillons",
- P2("The FM-1 has three slots for your own samples: <b>USR1</b>, <b>USR2</b> and <b>USR3</b>. The SAMPLE, GRAIN and SLICE "
+ P2("The FM-1 has two slots for your own samples: <b>USR1</b> and <b>USR2</b>. The SAMPLE, GRAIN and SLICE "
     "engines play them. The SAMPLES page fills them from sound files on the computer.",
-    "Le FM-1 a trois emplacements pour vos propres échantillons : <b>USR1</b>, <b>USR2</b> et <b>USR3</b>. Les moteurs "
+    "Le FM-1 a deux emplacements pour vos propres échantillons : <b>USR1</b> et <b>USR2</b>. Les moteurs "
     "SAMPLE, GRAIN et SLICE les jouent. La page SAMPLES les remplit à partir de fichiers son de l'ordinateur.") +
  SHOT("samples", "The SAMPLES page: one column per slot.", "La page SAMPLES : une colonne par emplacement.") +
  H3("What a slot holds", "Ce que contient un emplacement", EDC["samples"]) +
  LI([("Up to 16 files, each one a <b>zone</b>: it plays from its <b>root note</b>, on the keys around it.",
       "Jusqu'à 16 fichiers, chacun une <b>zone</b> : il joue depuis sa <b>note de base</b>, sur les touches autour d'elle."),
      ("A name of 8 characters at most.", "Un nom de 8 caractères au plus."),
-     ("USR1 and USR2: 79.5 KiB each, about 7 seconds of sound. USR3: 67.5 KiB, about 6 seconds (the Guru-600 keeps the P600 sounds you saved at the end of USR3).",
-      "USR1 et USR2 : 79,5 Kio chacun, environ 7 secondes de son. USR3 : 67,5 Kio, environ 6 secondes (le Guru-600 garde à la fin de USR3 les sons P600 que vous avez enregistrés).")]) +
+     ("USR1 and USR2: 79.5 KiB each, about 7 seconds of sound. Since 1.8 there is no USR3: its room holds the patterns of the song; a sample kept there in an earlier version is lost.",
+      "USR1 et USR2 : 79,5 Kio chacun, environ 7 secondes de son. Depuis la 1.8, il n'y a plus de USR3 : sa place accueille les motifs du morceau ; un échantillon qui y était rangé dans une version précédente est perdu.")]) +
  P2("The top line of each column shows what the slot holds now on the FM-1: its name and number of zones (or EMPTY), and how full it is.",
     "La ligne du haut de chaque colonne montre ce que contient l'emplacement sur le FM-1 : son nom et son nombre de zones (ou EMPTY), et son remplissage.") +
  H3("Sending samples", "Envoyer des échantillons", EDC["samples"]) +
@@ -53,5 +53,5 @@ CH("samples", "SAMPLES: your own samples", "SAMPLES : vos propres échantillons"
       "It needs at least one file, a NAME, no root note twice and a size that fits; the FM-1 must be connected.",
       "Il faut au moins un fichier, un NAME, aucune note de base en double et une taille qui tient ; le FM-1 doit être branché."),
      ("The samples are not in the backup file.", "Les échantillons ne sont pas dans le fichier de sauvegarde.",
-      "They are: SAMPLE USR1 to USR3 in the BACKUP list (chapter {ch:backup}). Keep your original files too.",
-      "Si : SAMPLE USR1 à USR3 dans la liste de BACKUP (chapitre {ch:backup}). Gardez aussi vos fichiers d'origine.")]))
+      "They are: SAMPLE USR1 and USR2 in the BACKUP list (chapter {ch:backup}). Keep your original files too.",
+      "Si : SAMPLE USR1 et USR2 dans la liste de BACKUP (chapitre {ch:backup}). Gardez aussi vos fichiers d'origine.")]))

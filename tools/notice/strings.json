@@ -24,8 +24,8 @@
   "fr": "<b>Un moteur sonore P600</b> construit comme l'original : deux oscillateurs par voix avec synchronisation, un filtre 24 dB avec son enveloppe, la Poly-Mod, un LFO, l'unisson et six voix (chapitre {ch:p600}). Il fait aussi ce que 1982 ne permettait pas : un filtre passe-haut, un sous-oscillateur, du bruit, un second LFO, la Poly-Mod sur la largeur d'impulsion de A, et huit voix au lieu de six."
  },
  {
-  "en": "<b>255 sounds</b>: the Prophet-600's 100 factory programs under their real names, 100 free sounds from the Prophet-600 community, and 55 sounds made for the Guru-600. With the 69 sounds of Felucca's other engines, the list holds 324 sounds, plus 32 USER slots for yours (chapter {ch:sounds}).",
-  "fr": "<b>255 sons</b> : les 100 programmes d'usine du Prophet-600 sous leurs vrais noms, 100 sons libres de la communauté du Prophet-600 et 55 sons créés pour le Guru-600. Avec les 69 sons des autres moteurs de Felucca, la liste compte 324 sons, plus 32 emplacements USER pour les vôtres (chapitre {ch:sounds})."
+  "en": "<b>255 sounds</b>: the Prophet-600's 100 factory programs under their real names, 100 free sounds from the Prophet-600 community, and 55 sounds made for the Guru-600. With the 67 sounds of Felucca's other engines, the list holds 322 sounds, plus 32 USER slots for yours (chapter {ch:sounds}).",
+  "fr": "<b>255 sons</b> : les 100 programmes d'usine du Prophet-600 sous leurs vrais noms, 100 sons libres de la communauté du Prophet-600 et 55 sons créés pour le Guru-600. Avec les 67 sons des autres moteurs de Felucca, la liste compte 322 sons, plus 32 emplacements USER pour les vôtres (chapitre {ch:sounds})."
  },
  {
   "en": "<b>MORPH and MUTATE</b>: gradually turn one sound into another, or create a variation of a sound in one gesture (chapter {ch:morph}).",
@@ -44,6 +44,14 @@
   "fr": "<b>Une mémoire d'accords</b> : jouez un accord une fois, un seul doigt le rejoue ensuite dans n'importe quelle tonalité (chapitre {ch:chords})."
  },
  {
+  "en": "<b>Patterns and songs</b>: a pool of 126 patterns, a list of 16 entries per track, eight projects, songs that run through the lists, and patterns switched while playing (chapter {ch:song}).",
+  "fr": "<b>Des patterns et des morceaux</b> : une réserve de 126 patterns, une liste de 16 entrées par piste, huit projets, des morceaux qui parcourent les listes, et des patterns changés en jouant (chapitre {ch:song})."
+ },
+ {
+  "en": "<b>The chord follow</b>: a bass line or an arpeggio written once follows the chords of another track (chapter {ch:chords}).",
+  "fr": "<b>Le chord follow</b> : une basse ou un arpège écrit une seule fois suit les accords d'une autre piste (chapitre {ch:chords})."
+ },
+ {
   "en": "<b>A MIDI map that follows the GliGli firmware's</b>: a setup made for a real Prophet-600 controls the Guru-600 as is (chapter {ch:midi}).",
   "fr": "<b>Une table MIDI qui suit celle du firmware GliGli</b> : un réglage prévu pour un vrai Prophet-600 pilote le Guru-600 tel quel (chapitre {ch:midi})."
  },
@@ -60,8 +68,8 @@
   "fr": "<b>Une navigation plus simple</b> : deux appuis rapides sur un bouton de page ramènent à la page précédente, et un écran rapide maintenu 1 s reste ouvert (chapitres {ch:controls} et {ch:layers})."
  },
  {
-  "en": "<b>Bluetooth MIDI, Wi-Fi and Ableton Link</b>: play the FM-1 without a cable from a phone, a tablet or a computer, and play in time with Ableton Live and the applications that use Link (chapter {ch:net}).",
-  "fr": "<b>Bluetooth MIDI, Wi-Fi et Ableton Link</b> : jouer le FM-1 sans câble depuis un téléphone, une tablette ou un ordinateur, et jouer en rythme avec Ableton Live et les applications qui utilisent Link (chapitre {ch:net})."
+  "en": "<b>Bluetooth MIDI, Wi-Fi and Ableton Link</b>: play the FM-1 without a cable from a phone, a tablet or a computer, use the editor over Wi-Fi, and play in time with Ableton Live and the applications that use Link (chapter {ch:net}).",
+  "fr": "<b>Bluetooth MIDI, Wi-Fi et Ableton Link</b> : jouer le FM-1 sans câble depuis un téléphone, une tablette ou un ordinateur, utiliser l'éditeur par le Wi-Fi, et jouer en rythme avec Ableton Live et les applications qui utilisent Link (chapitre {ch:net})."
  },
  {
   "en": "<b>Two resets</b>, clearly separated: one for the sounds only, one for the whole instrument (chapter {ch:reset}).",
@@ -76,8 +84,8 @@
   "fr": "Ce qu'il garde de Felucca"
  },
  {
-  "en": "The Guru-600 is built on <b>Felucca</b>, a free firmware for the FM-1 by Leo Kuroshita. Everything Felucca does remains and works with the P600 engine: four tracks, thirteen other sound engines, a 64-step sequencer with automation, an arpeggiator, effects, scales and chords, songs and projects. Chapters {ch:tracks} to {ch:song} summarize them; the Felucca wiki gives the details.",
-  "fr": "Le Guru-600 repose sur <b>Felucca</b>, un firmware libre pour le FM-1 écrit par Leo Kuroshita. Tout ce que fait Felucca demeure et fonctionne avec le moteur P600 : quatre pistes, treize autres moteurs sonores, un séquenceur de 64 pas avec automation, un arpégiateur, des effets, des gammes et des accords, des morceaux et des projets. Les chapitres {ch:tracks} à {ch:song} les résument ; le wiki de Felucca donne le détail."
+  "en": "The Guru-600 is built on <b>Felucca</b>, a free firmware for the FM-1 by Leo Kuroshita. Everything Felucca does remains and works with the P600 engine: four tracks, thirteen other sound engines, a 64-step sequencer with automation, an arpeggiator, effects, scales and chords, and projects. Chapters {ch:tracks} to {ch:song} summarize them; the Felucca wiki gives the details.",
+  "fr": "Le Guru-600 repose sur <b>Felucca</b>, un firmware libre pour le FM-1 écrit par Leo Kuroshita. Tout ce que fait Felucca demeure et fonctionne avec le moteur P600 : quatre pistes, treize autres moteurs sonores, un séquenceur de 64 pas avec automation, un arpégiateur, des effets, des gammes et des accords, et des projets. Les chapitres {ch:tracks} à {ch:song} les résument ; le wiki de Felucca donne le détail."
  },
  {
   "en": "The Felucca wiki (<a href=\"https://github.com/hugelton/Felucca/wiki\">github.com/hugelton/Felucca/wiki</a>) describes Felucca, the original firmware: a few details may differ in the Guru-600. It is in English.",
@@ -596,6 +604,10 @@
   "fr": "Installez le Guru-600 <b>1.6.0</b> ou plus récent sur le FM-1 (chapitre {ch:install}), puis branchez-le au Mac en USB, avec un câble de données. L'application le trouve d'elle-même, dans les deux modes."
  },
  {
+  "en": "The emulator also finds it over Wi-Fi, without a cable, once the FM-1 has joined the Mac's network MIDI session (chapter {ch:net}). Screen needs the USB cable.",
+  "fr": "L'émulateur le trouve aussi par le Wi-Fi, sans câble, une fois le FM-1 entré dans la session MIDI réseau du Mac (chapitre {ch:net}). Screen demande le câble USB."
+ },
+ {
   "en": "The emulator becomes your FM-1",
   "fr": "L'émulateur devient votre FM-1"
  },
@@ -604,8 +616,8 @@
   "fr": "Dès que l'application trouve le FM-1, dans les deux modes, une fois ; pendant ce temps, l'écran de l'émulateur indique SYNCING WITH THE FM-1. Ensuite, le passage d'un mode à l'autre est instantané :"
  },
  {
-  "en": "The FM-1 keeps what it is playing, and starts again in a moment (playback stops).",
-  "fr": "Le FM-1 garde ce qu'il joue, et redémarre en un instant (la lecture s'arrête)."
+  "en": "By the cable, the FM-1 keeps what it is playing, and starts again in a moment (playback stops).",
+  "fr": "Par le câble, le FM-1 garde ce qu'il joue, et redémarre en un instant (la lecture s'arrête)."
  },
  {
   "en": "Its whole memory is read and put into the emulator: sounds, music, projects, settings, places, samples. The emulator starts again with it.",
@@ -616,12 +628,28 @@
   "fr": "Dès lors, les deux machines vont ensemble : ce que vous faites sur l'une, touches, boutons, boutons rotatifs, pages, se fait sur l'autre."
  },
  {
+  "en": "Without a cable, the emulator links to the FM-1 over Wi-Fi, like the editor, once MENU › NETWORK › MIDI shows CONNECTED: the FM-1 keeps what it is playing without starting again, the emulator reads its memory, and both go back to HOME. Then the two machines go together, as with the cable.",
+  "fr": "Sans câble, l'émulateur se relie au FM-1 par le Wi-Fi, comme l'éditeur, une fois MENU › NETWORK › MIDI sur CONNECTED : le FM-1 garde ce qu'il joue sans redémarrer, l'émulateur lit sa mémoire, et les deux reviennent à HOME. Ensuite, les deux machines vont ensemble, comme par le câble."
+ },
+ {
   "en": "If you have already played on the emulator when you connect the FM-1, a window says <b>Attention</b>: the emulator's content is about to be replaced by the FM-1's. Click <b>Back Up First…</b> to save it in a file first (the emulator keeps what it is playing, then the file is written), or <b>Replace Without Backup</b>. If the FM-1 is already connected when the application opens, the emulator starts directly with the FM-1's memory.",
   "fr": "Si vous avez déjà joué sur l'émulateur quand vous branchez le FM-1, une fenêtre indique <b>Attention</b> : le contenu de l'émulateur va être remplacé par celui du FM-1. Cliquez sur <b>Sauvegarder d'abord…</b> pour l'enregistrer d'abord dans un fichier (l'émulateur garde ce qu'il joue, puis le fichier est écrit), ou sur <b>Remplacer sans sauvegarder</b>. Si le FM-1 est déjà branché à l'ouverture de l'application, l'émulateur démarre directement avec la mémoire du FM-1."
  },
  {
   "en": "<b>Audio</b> › <b>Sound from the FM-1</b> (the default): the FM-1 plays, the emulator is silent. <b>Sound from the computer</b>: the emulator plays through the Mac, the FM-1 is silent.",
   "fr": "<b>Audio</b> › <b>Son du FM-1</b> (par défaut) : le FM-1 joue, l'émulateur se tait. <b>Son de l'ordinateur</b> : l'émulateur joue par le Mac, le FM-1 se tait."
+ },
+ {
+  "en": "With the sound from the computer, the FM-1 is silent, but its HOME graph keeps following what you play.",
+  "fr": "Avec le son de l'ordinateur, le FM-1 se tait, mais son graphe de HOME continue de suivre ce que vous jouez."
+ },
+ {
+  "en": "The emulator's screen is always sharp and smooth: the computer draws it. Over Wi-Fi, only the gestures travel.",
+  "fr": "L'écran de l'émulateur est toujours net et fluide : c'est l'ordinateur qui le dessine. Par le Wi-Fi ne passent que les gestes."
+ },
+ {
+  "en": "If a gesture gets lost on the way, the emulator goes straight back to the same page as the FM-1.",
+  "fr": "Si un geste se perd en route, l'émulateur se remet aussitôt à la même page que le FM-1."
  },
  {
   "en": "Guru-600 Screen",
@@ -764,8 +792,8 @@
   "fr": "<b>RESET GURU-600</b> (chapitre {ch:reset}) fonctionne aussi dans l'application."
  },
  {
-  "en": "The Guru-600 editor shows the FM-1 on a computer's screen, as a panel inspired by the Prophet-600, with a keyboard: every setting of the P600 sounds, the sequencer, the song, the arpeggiator, the effects, the mixer, the projects, the samples, the backup and the settings. Every change is heard at once on the FM-1, and what you change on the FM-1 shows in the editor.",
-  "fr": "L'éditeur Guru-600 affiche le FM-1 sur l'écran d'un ordinateur, sous la forme d'une façade inspirée du Prophet-600, avec un clavier : chaque réglage des sons P600, le séquenceur, le morceau, l'arpégiateur, les effets, le mixage, les projets, les échantillons, la sauvegarde et les réglages. Chaque changement s'entend aussitôt sur le FM-1, et ce que vous changez sur le FM-1 s'affiche dans l'éditeur."
+  "en": "The Guru-600 editor shows the FM-1 on a computer's screen, as a panel inspired by the Prophet-600, with a keyboard: every setting of the P600 sounds, the sequencer, the four lists of the song, the arpeggiator, the effects, the mixer, the projects, the samples, the backup and the settings. Every change is heard at once on the FM-1, and what you change on the FM-1 shows in the editor.",
+  "fr": "L'éditeur Guru-600 affiche le FM-1 sur l'écran d'un ordinateur, sous la forme d'une façade inspirée du Prophet-600, avec un clavier : chaque réglage des sons P600, le séquenceur, les quatre listes du morceau, l'arpégiateur, les effets, le mixage, les projets, les échantillons, la sauvegarde et les réglages. Chaque changement s'entend aussitôt sur le FM-1, et ce que vous changez sur le FM-1 s'affiche dans l'éditeur."
  },
  {
   "en": "<b>Online</b>: <a href='https://guru-600.com/editor/'>guru-600.com/editor/</a>, with Chrome, Edge, Brave or Opera (also the link on the installation page).",
@@ -776,8 +804,16 @@
   "fr": "<b>Sans internet</b> : le dossier <b>Guru-600 Editor</b>, <b>editor › index.html</b>."
  },
  {
-  "en": "Connect the FM-1 by USB and click <b>CONNECT FM-1</b>; the first time, allow MIDI in the browser. It also connects to the Mac application (chapter {ch:app}).",
-  "fr": "Branchez le FM-1 en USB et cliquez sur <b>CONNECT FM-1</b> ; la première fois, autorisez le MIDI dans le navigateur. Il se connecte aussi à l'application Mac (chapitre {ch:app})."
+  "en": "Connect the FM-1 by USB and click <b>CONNECT FM-1</b>; the first time, allow MIDI in the browser. It also connects to the Mac application (chapter {ch:app}), and, since 1.8, to the FM-1 over Wi-Fi, without a cable (chapter {ch:net}).",
+  "fr": "Branchez le FM-1 en USB et cliquez sur <b>CONNECTER LE FM-1</b> ; la première fois, autorisez le MIDI dans le navigateur. Il se connecte aussi à l'application Mac (chapitre {ch:app}) et, depuis la 1.8, au FM-1 par le Wi-Fi, sans câble (chapitre {ch:net})."
+ },
+ {
+  "en": "<b>One editor at a time</b>: two editors open together (two tabs, or the application and a tab) answer each other's requests badly and disconnect.",
+  "fr": "<b>Un seul éditeur à la fois</b> : deux éditeurs ouverts ensemble (deux onglets, ou l'application et un onglet) se gênent et se déconnectent."
+ },
+ {
+  "en": "<b>SONG</b> shows and edits the four lists of the song (chapter {ch:song}): a click picks an entry, a double-click sends the track to it.",
+  "fr": "<b>MORCEAU</b> montre et modifie les quatre listes du morceau (chapitre {ch:song}) : un clic choisit une entrée, un double-clic y envoie la piste."
  },
  {
   "en": "<b>SOUNDS</b>, on the SOUND page, lists every sound the FM-1 can play (the 255 Guru-600 sounds, those of the other engines, your USER sounds); a right-click renames a Guru-600 sound.",
@@ -786,6 +822,10 @@
  {
   "en": "<b>WI-FI &amp; LINK</b>, in SETTINGS › SYSTEM, on the FM-1 row: the window where you give the FM-1 the name and the password of your Wi-Fi network (they go through the USB cable), choose OFF, JOIN or HOTSPOT, see the state of the network, and forget the networks kept (chapter {ch:net}). The <b>RESET</b> button beside it is RESET GURU-600 (chapter {ch:reset}).",
   "fr": "<b>WI-FI &amp; LINK</b>, dans RÉGLAGES › SYSTÈME, sur la ligne FM-1 : la fenêtre où vous donnez au FM-1 le nom et le mot de passe de votre réseau Wi-Fi (ils passent par le câble USB), choisissez OFF, JOIN ou HOTSPOT, voyez l'état du réseau et oubliez les réseaux gardés (chapitre {ch:net}). Le bouton <b>RÉINITIALISER</b> à côté est RESET GURU-600 (chapitre {ch:reset})."
+ },
+ {
+  "en": "The editor's version is written small, after EDITOR, under the logo.",
+  "fr": "La version de l'éditeur est écrite en petit, après EDITOR, sous le logo."
  },
  {
   "en": "<b>In your language</b>: choose it in SETTINGS › EDITOR › LANGUAGE. The names of the sound and sequencer settings stay in English, as on the FM-1's screen; hovering them shows a tooltip with their translation and what they do.",
@@ -1460,12 +1500,12 @@
   "fr": "La piste choisie, 1 à 4 (ALGORITHM) ; elle s'allume quand une note MIDI lui arrive."
  },
  {
-  "en": "<b>Project</b>",
-  "fr": "<b>Projet</b>"
+  "en": "<b>Entry or project</b>",
+  "fr": "<b>Entrée ou projet</b>"
  },
  {
-  "en": "The project letter, A to D: the PROJECT slot the track's pattern comes from (or, while a song plays, the one its section plays; - for silence). A * after it: the pattern has unsaved changes.",
-  "fr": "La lettre du projet, A à D : l'emplacement PROJECT d'où vient la séquence de la piste (ou, pendant un morceau, celui que joue sa section ; - pour un silence). Un * après elle : la séquence a des modifications non enregistrées."
+  "en": "The entry of its list the selected track is on, A to P (- for a rest: GLO › SONG). A track not on an entry: the letter of the PROJECT slot its steps come from, A to H, with a * after it once they have unsaved changes.",
+  "fr": "L'entrée de sa liste où se trouve la piste choisie, de A à P (- pour un silence : GLO › SONG). Une piste qui n'est sur aucune entrée : la lettre de l'emplacement PROJECT d'où viennent ses pas, de A à H, suivie d'un * quand ils ont des modifications non enregistrées."
  },
  {
   "en": "<b>REC mark</b>",
@@ -1480,16 +1520,16 @@
   "fr": "<b>Lecture et tempo</b>"
  },
  {
-  "en": "A square when the sequencer is stopped, a triangle when it plays (in the accent color during a count-in), a disc while a song plays; then the tempo in BPM, followed by a padlock when BPM LOCK is on. In a quick screen: its name ([EDIT] SET, [FX] HOLD…), with a padlock when it is locked open.",
-  "fr": "Un carré quand le séquenceur est arrêté, un triangle quand il joue (dans la couleur d'accent pendant un décompte), un disque pendant un morceau ; puis le tempo en BPM, suivi d'un cadenas quand BPM LOCK est sur ON. Dans un écran rapide : son nom ([EDIT] SET, [FX] HOLD…), avec un cadenas quand il est verrouillé en position ouverte."
+  "en": "A square when the sequencer is stopped, a triangle when it plays (in the accent color during a count-in), a disc while a song plays (SONG on ON or ONCE); then the tempo in BPM, followed by a padlock when BPM LOCK is on. In a quick screen: its name ([EDIT] SET, [FX] HOLD…), with a padlock when it is locked open.",
+  "fr": "Un carré quand le séquenceur est arrêté, un triangle quand il joue (dans la couleur d'accent pendant un décompte), un disque pendant un morceau (SONG sur ON ou ONCE) ; puis le tempo en BPM, suivi d'un cadenas quand BPM LOCK est sur ON. Dans un écran rapide : son nom ([EDIT] SET, [FX] HOLD…), avec un cadenas quand il est verrouillé en position ouverte."
  },
  {
   "en": "<b>Octave</b>",
   "fr": "<b>Octave</b>"
  },
  {
-  "en": "OCT +1, OCT −2…: the keyboard is off the middle octave. While a song plays: the disc and the number of the section playing.",
-  "fr": "OCT +1, OCT −2… : le clavier n'est pas à l'octave du milieu. Pendant un morceau : le disque et le numéro de la section jouée."
+  "en": "OCT +1, OCT −2…: the keyboard is off the middle octave.",
+  "fr": "OCT +1, OCT −2… : le clavier n'est pas à l'octave du milieu."
  },
  {
   "en": "<b>Battery</b>",
@@ -1616,8 +1656,8 @@
   "fr": "FX, SLICER, INSERT, INSERT 2, INSERT B, INSERT B 2, DLY, REVERB, CHORUS"
  },
  {
-  "en": "SEL, CHORD",
-  "fr": "SEL, CHORD"
+  "en": "SEL, CHORD, FOLLOW",
+  "fr": "SEL, CHORD, FOLLOW"
  },
  {
   "en": "ARP, ARP 2",
@@ -1628,8 +1668,8 @@
   "fr": "STEP, DETAIL, AUTOMATION"
  },
  {
-  "en": "SONG",
-  "fr": "SONG"
+  "en": "SONG, LAUNCH",
+  "fr": "SONG, LAUNCH"
  },
  {
   "en": "USER, PLACE (P600 tracks), PRESETS, PHRASES, PROJECT, TOOLS",
@@ -1762,6 +1802,10 @@
  {
   "en": "Other sound pages: <b>ENV</b> the sound's actual level over the last few seconds, a light marking the present; <b>FLT ENV</b> a plate of columns where the spectrum spreads from the center; <b>LFO</b> a ring the LFO wave deforms; <b>FILTER</b> the spectrum as a landscape, warm below the cutoff, cold above, with a wall of light at the cutoff that brightens with the resonance. With MENU › DISPLAY › LARGE ON, some pages show large values instead. MENU › DISPLAY › SCOPE: OUT (the default) takes the sound after MASTER, so the pictures go flat with MASTER turned down; MIX shows them at any volume.",
   "fr": "Autres pages du son : <b>ENV</b> le volume réel du son au cours des dernières secondes, une lumière marquant l'instant présent ; <b>FLT ENV</b> un plateau de colonnes où le spectre se propage depuis le centre ; <b>LFO</b> un anneau que l'onde du LFO déforme ; <b>FILTER</b> le spectre en paysage, chaud sous la coupure, froid au-dessus, avec un mur de lumière à la coupure qui brille davantage avec la résonance. Avec MENU › DISPLAY › LARGE sur ON, certaines pages affichent de grandes valeurs à la place. MENU › DISPLAY › SCOPE : OUT (par défaut) prend le son après MASTER, donc les images restent plates MASTER baissé ; MIX les montre quel que soit le volume."
+ },
+ {
+  "en": "The LFO ring and the LFO 2 helix always turn the right way, even when the LFO is fast.",
+  "fr": "L'anneau du LFO et l'hélice de LFO 2 tournent toujours dans le bon sens, même quand le LFO va vite."
  },
  {
   "en": "Screen and colors",
@@ -2272,6 +2316,14 @@
   "fr": "Ces pages servent à tous les moteurs. Sur une piste P600, ce sont l'enveloppe d'amplitude et le LFO du Prophet-600 ; chaque son P600 les règle."
  },
  {
+  "en": "ENV on an FM6 track.",
+  "fr": "ENV sur une piste FM6."
+ },
+ {
+  "en": "<b>On an FM6 track, the ENV page does nothing</b> and says so: NOT ACTIVE ON FM6, THIS SOUND HAS ITS OWN ENVELOPE. As on a DX7, each FM6 sound carries its own envelopes, one per operator, and they shape its volume. For a sound that rises or fades differently, choose another FM6 sound, or another engine.",
+  "fr": "<b>Sur une piste FM6, la page ENV n'agit pas</b>, et le dit : NOT ACTIVE ON FM6, THIS SOUND HAS ITS OWN ENVELOPE. Comme sur un DX7, chaque son FM6 porte ses propres enveloppes, une par opérateur, et ce sont elles qui règlent son volume. Pour un son qui monte ou s'éteint autrement, choisissez un autre son FM6, ou un autre moteur."
+ },
+ {
   "en": "ENV: the amplifier envelope",
   "fr": "ENV : l'enveloppe d'amplitude"
  },
@@ -2696,8 +2748,8 @@
   "fr": "Pour aller plus vite, maintenez <b>ENV</b> en tournant <b>PRESETS</b> : chaque cran saute dix sons, dans un sens comme dans l'autre (de 8 à 248 en 24 crans). Relâchez ENV : de nouveau un son à la fois, et la page ENV ne s'ouvre pas."
  },
  {
-  "en": "In all: 324 sounds supplied, 32 USER slots to fill with your sounds, from any engine, and 55 places for your P600 sounds (chapter {ch:keep}).",
-  "fr": "En tout : 324 sons fournis, 32 emplacements USER à remplir avec vos sons, de n'importe quel moteur, et 55 places pour vos sons P600 (chapitre {ch:keep})."
+  "en": "In all: 322 sounds supplied, 32 USER slots to fill with your sounds, from any engine, and 55 places for your P600 sounds (chapter {ch:keep}).",
+  "fr": "En tout : 322 sons fournis, 32 emplacements USER à remplir avec vos sons, de n'importe quel moteur, et 55 places pour vos sons P600 (chapitre {ch:keep})."
  },
  {
   "en": "Numbers",
@@ -2724,8 +2776,8 @@
   "fr": "puis"
  },
  {
-  "en": "The other engines' sounds: ANALOG, FM6, PHASE, LOFI, SAMPLE, VOICE, TRIO, WHEEL, GRAIN, PHYS, NOISE, DRUM (chapter {ch:engines}): 69 sounds.",
-  "fr": "Les sons des autres moteurs : ANALOG, FM6, PHASE, LOFI, SAMPLE, VOICE, TRIO, WHEEL, GRAIN, PHYS, NOISE, DRUM (chapitre {ch:engines}) : 69 sons."
+  "en": "The other engines' sounds: ANALOG, FM6, PHASE, LOFI, SAMPLE, VOICE, TRIO, WHEEL, GRAIN, PHYS, NOISE, DRUM (chapter {ch:engines}): 67 sounds.",
+  "fr": "Les sons des autres moteurs : ANALOG, FM6, PHASE, LOFI, SAMPLE, VOICE, TRIO, WHEEL, GRAIN, PHYS, NOISE, DRUM (chapitre {ch:engines}) : 67 sons."
  },
  {
   "en": "last",
@@ -2764,8 +2816,8 @@
   "fr": "Appuyez sur <b>SAVE</b> jusqu'à <b>PRESETS</b> (page 3 sur une piste P600, page 2 sur les autres)."
  },
  {
-  "en": "No.: the sound, and its number in the list (1/324…). Same as PRESETS.",
-  "fr": "No. : le son, et son numéro dans la liste (1/324…). Même rôle que PRESETS."
+  "en": "No.: the sound, and its number in the list (1/322…). Same as PRESETS.",
+  "fr": "No. : le son, et son numéro dans la liste (1/322…). Même rôle que PRESETS."
  },
  {
   "en": "list",
@@ -3060,8 +3112,8 @@
   "fr": "Les 55 places à vous sont partagées entre les sons enregistrés ici et les sons envoyés depuis un ordinateur (chapitre {ch:import}). Au-delà de 55 : P600 MEMORY FULL. Libérez-en avec ORIG."
  },
  {
-  "en": "Wait 1.5 s after saving before switching off; the sound is written only while the sequencer is stopped. P600: NOT SAVED: the write failed; stop the sequencer and save the place again. If a USR3 sample sent by an older version of the firmware takes the storage area of the P600 sounds, they are kept only until power-off (no message): send a new sample to USR3, or erase it, from the SAMPLES page of the Guru-600 editor.",
-  "fr": "Attendez 1,5 s après l'enregistrement avant d'éteindre ; le son n'est écrit que séquenceur arrêté. P600: NOT SAVED : l'écriture a échoué ; arrêtez le séquenceur et enregistrez de nouveau la place. Si un échantillon USR3 envoyé par une ancienne version du firmware occupe la zone de mémoire des sons P600, ceux-ci ne sont gardés que jusqu'à l'extinction (sans message) : envoyez un nouvel échantillon dans USR3, ou effacez-le, depuis la page SAMPLES de l'éditeur Guru-600."
+  "en": "Wait 1.5 s after saving before switching off; the sound is written only while the sequencer is stopped. P600: NOT SAVED: the write failed; stop the sequencer and save the place again.",
+  "fr": "Attendez 1,5 s après l'enregistrement avant d'éteindre ; le son n'est écrit que séquenceur arrêté. P600: NOT SAVED : l'écriture a échoué ; arrêtez le séquenceur et enregistrez de nouveau la place."
  },
  {
   "en": "NOT A P600 SOUND: the track's engine is not P600. Use SAVE › USER for it.",
@@ -3252,12 +3304,12 @@
   "fr": "Vérifiez qu'il utilise bien le Guru-600 et qu'il est branché en USB, puis cliquez de nouveau sur Connecter."
  },
  {
-  "en": "Press <b>SEL</b>: two pages, SEL (the scale) and CHORD (the chord keys). Both act on the selected track; on a DRUM track the keys keep their drum mapping.",
-  "fr": "Appuyez sur <b>SEL</b> : deux pages, SEL (la gamme) et CHORD (les accords). Les deux agissent sur la piste choisie ; sur une piste DRUM, les touches gardent leur répartition de batterie."
+  "en": "Press <b>SEL</b>: three pages, SEL (the scale), CHORD (the chord keys) and FOLLOW (the chord follow). They act on the selected track; on a DRUM track the keys keep their drum mapping.",
+  "fr": "Appuyez sur <b>SEL</b> : trois pages, SEL (la gamme), CHORD (les accords) et FOLLOW (le chord follow). Elles agissent sur la piste choisie ; sur une piste DRUM, les touches gardent leur répartition de batterie."
  },
  {
-  "en": "SEL 1/2",
-  "fr": "SEL 1/2"
+  "en": "SEL 1/3",
+  "fr": "SEL 1/3"
  },
  {
   "en": "The SEL page.",
@@ -3312,8 +3364,8 @@
   "fr": "Maintenu, SEL ouvre un écran rapide où une touche règle aussitôt la note de départ (chapitre {ch:layers})."
  },
  {
-  "en": "CHORD 2/2",
-  "fr": "CHORD 2/2"
+  "en": "CHORD 2/3",
+  "fr": "CHORD 2/3"
  },
  {
   "en": "The CHORD page.",
@@ -3390,6 +3442,70 @@
  {
   "en": "On the CHORD page, OCT− and OCT+ do not change the octave: they control the LEARN action.",
   "fr": "Sur la page CHORD, OCT− et OCT+ ne changent pas l'octave : ils pilotent l'action LEARN."
+ },
+ {
+  "en": "The chord follow (FOLLOW)",
+  "fr": "Le chord follow (FOLLOW)"
+ },
+ {
+  "en": "A bass line or an arpeggio written once follows the chords another track plays: write it in the key of its ROOT (SEL page), choose the track it follows, and it moves with every chord, live or from the sequencer.",
+  "fr": "Une basse ou un arpège écrit une seule fois suit les accords qu'une autre piste joue : écrivez-le dans la tonalité de sa note ROOT (page SEL), choisissez la piste à suivre, et il se déplace avec chaque accord, joué en direct ou par le séquenceur."
+ },
+ {
+  "en": "FOLLOW 3/3",
+  "fr": "FOLLOW 3/3"
+ },
+ {
+  "en": "The FOLLOW page.",
+  "fr": "La page FOLLOW."
+ },
+ {
+  "en": "The chord follow of the selected track. Press SEL a third time.",
+  "fr": "Le chord follow de la piste choisie. Appuyez une troisième fois sur SEL."
+ },
+ {
+  "en": "The track whose chords this one follows: OFF, or T1 to T4 (never itself).",
+  "fr": "La piste dont celle-ci suit les accords : OFF, ou T1 à T4 (jamais elle-même)."
+ },
+ {
+  "en": "OFF, T1–T4",
+  "fr": "OFF, T1–T4"
+ },
+ {
+  "en": "KEY: every note moves by the distance from ROOT to the chord's note (the nearest way, up to 6 semitones). SCALE: every note moves along the track's own scale by as many degrees: it stays in key. FIT: every note goes to the chord's nearest note.",
+  "fr": "KEY : chaque note se déplace de l'écart entre ROOT et la note de l'accord (par le chemin le plus court, 6 demi-tons au plus). SCALE : chaque note glisse d'autant de degrés dans la gamme de la piste : elle reste dans la tonalité. FIT : chaque note va sur la note de l'accord la plus proche."
+ },
+ {
+  "en": "3 modes",
+  "fr": "3 modes"
+ },
+ {
+  "en": "With KEY and SCALE, the chord's note that counts: ROOT (worked out from its notes, inversions too), LOW (its lowest), HIGH (its highest) or LAST (the one started last).",
+  "fr": "Avec KEY et SCALE, la note de l'accord qui compte : ROOT (déduite de ses notes, renversements compris), LOW (sa plus grave), HIGH (sa plus aiguë) ou LAST (la dernière commencée)."
+ },
+ {
+  "en": "4 choices",
+  "fr": "4 choix"
+ },
+ {
+  "en": "The chord is what the followed track sounds: the notes it starts together (a step's notes, a chord key, keys held at once). A new chord starts when it starts a note while none of its notes is held.",
+  "fr": "L'accord, c'est ce que fait entendre la piste suivie : les notes qu'elle commence ensemble (les notes d'un pas, un accord de touche, des touches tenues à la fois). Un nouvel accord commence quand elle commence une note alors qu'aucune de ses notes n'est tenue."
+ },
+ {
+  "en": "Everything the following track plays moves: its steps, its keys, the MIDI it receives, its arpeggio. Its sequence itself does not change: FOLLOW on OFF, it plays its own notes again.",
+  "fr": "Tout ce que joue la piste qui suit se déplace : ses pas, ses touches, le MIDI reçu, son arpège. Sa séquence elle-même ne change pas : FOLLOW sur OFF, elle rejoue ses propres notes."
+ },
+ {
+  "en": "Until the followed track has played a chord, nothing moves (the page says NO CHORD YET). STOP forgets the chords.",
+  "fr": "Tant que la piste suivie n'a pas joué d'accord, rien ne bouge (la page indique NO CHORD YET). STOP oublie les accords."
+ },
+ {
+  "en": "A DRUM or SLICE track neither follows nor leads. The settings are saved with the project.",
+  "fr": "Une piste DRUM ou SLICE ne suit pas et ne sert pas de guide. Les réglages sont enregistrés avec le projet."
+ },
+ {
+  "en": "Example: T1 plays C, F and G chords; T2 holds a bass line written in C (ROOT C). FOLLOW of T2 on T1, MODE KEY: the bass line plays in C, then in F, then in G.",
+  "fr": "Exemple : T1 joue les accords de do, fa et sol ; T2 contient une basse écrite en do (ROOT C). FOLLOW de T2 sur T1, MODE KEY : la basse joue en do, puis en fa, puis en sol."
  },
  {
   "en": "<b>Felucca</b> · Felucca's scale keyboard page describes the scales, QNT and the chord keys. Details: <a href=\"https://github.com/hugelton/Felucca/wiki/Scale-Keyboard\">github.com/hugelton/Felucca/wiki/Scale-Keyboard</a> (in English).",
@@ -3804,8 +3920,8 @@
   "fr": "<b>2ND CORE</b> : la puce du FM-1 a deux cœurs ; depuis la version 1.4.0, le Guru-600 utilise les deux. Avec 2ND CORE sur ON, une partie du calcul des pistes passe sur le second, et la charge baisse (mesurée sur le FM-1 avec quatre pistes, des effets et un gros accord : de 72 % à 60 %). Il laisse de la marge, pour que le son reste propre quand tout joue en même temps (quatre pistes, les deux INSERT, des sons lourds), et c'est lui qui fait de la place aux huit voix du P600 (MIXER › POLY). En cas de souci, il se désactive de lui-même et tout continue."
  },
  {
-  "en": "The FM-1's radio: Bluetooth MIDI, Wi-Fi and Ableton Link (chapter {ch:net}). The last four rows only show the state: they cannot be changed.",
-  "fr": "La radio du FM-1 : Bluetooth MIDI, Wi-Fi et Ableton Link (chapitre {ch:net}). Les quatre dernières lignes affichent seulement l'état : elles ne se règlent pas."
+  "en": "The FM-1's radio: Bluetooth MIDI, Wi-Fi, MIDI over Wi-Fi and Ableton Link (chapter {ch:net}). The last five rows only show the state: they cannot be changed.",
+  "fr": "La radio du FM-1 : Bluetooth MIDI, Wi-Fi, MIDI par le Wi-Fi et Ableton Link (chapitre {ch:net}). Les cinq dernières lignes affichent seulement l'état : elles ne se règlent pas."
  },
  {
   "en": "Bluetooth MIDI: the FM-1 can be seen, played and heard by a phone, a tablet or a computer. Set at the first power-on by the TURN ON BLUETOOTH? question.",
@@ -3830,6 +3946,10 @@
  {
   "en": "Ableton Link: CLK NOT LINK: HOME › CLOCK › CLK is not on LINK; NO NETWORK: no Wi-Fi network; ALONE: no other Link device found; n PEERS: how many devices play with the FM-1.",
   "fr": "Ableton Link : CLK NOT LINK : HOME › CLOCK › CLK n'est pas sur LINK ; NO NETWORK : pas de réseau Wi-Fi ; ALONE : aucun autre appareil Link trouvé ; n PEERS : le nombre d'appareils qui jouent avec le FM-1."
+ },
+ {
+  "en": "MIDI over Wi-Fi (1.8): NO NETWORK: no Wi-Fi network; SEARCHING: no network MIDI session found yet; INVITING: a session found, the FM-1 joins it; CONNECTED: notes and the editor go through it (chapter {ch:net}).",
+  "fr": "Le MIDI par le Wi-Fi (1.8) : NO NETWORK : pas de réseau Wi-Fi ; SEARCHING : pas encore de session MIDI réseau trouvée ; INVITING : une session trouvée, le FM-1 la rejoint ; CONNECTED : les notes et l'éditeur passent par elle (chapitre {ch:net})."
  },
  {
   "en": "PASSWORD is only for HOTSPOT: it shows the password of the network the FM-1 creates. In JOIN it shows −: a password is never typed on the FM-1, but in the Guru-600 editor (chapter {ch:net}).",
@@ -4060,8 +4180,8 @@
   "fr": "<b>Felucca</b> · La page des fonctions de Felucca décrit sa gestion du MIDI, MIDI LEARN et l'horloge. Détails : <a href=\"https://github.com/hugelton/Felucca/wiki/Features\">github.com/hugelton/Felucca/wiki/Features</a> (en anglais)."
  },
  {
-  "en": "Since version 1.7, the Guru-600 uses the radio built into the FM-1. <b>Bluetooth MIDI</b> lets a phone, a tablet or a computer play the FM-1 without a cable, and the FM-1 play them. <b>Wi-Fi</b> and <b>Ableton Link</b> let the FM-1 play in time with Ableton Live and the many applications that use Link: one tempo, one start, one stop for everyone.",
-  "fr": "Depuis la version 1.7, le Guru-600 utilise la radio intégrée au FM-1. Le <b>Bluetooth MIDI</b> permet à un téléphone, une tablette ou un ordinateur de jouer le FM-1 sans câble, et au FM-1 de les jouer. Le <b>Wi-Fi</b> et <b>Ableton Link</b> permettent au FM-1 de jouer en rythme avec Ableton Live et les nombreuses applications qui utilisent Link : un même tempo, un même départ, un même arrêt pour tous."
+  "en": "Since version 1.7, the Guru-600 uses the radio built into the FM-1. <b>Bluetooth MIDI</b> lets a phone, a tablet or a computer play the FM-1 without a cable, and the FM-1 play them. <b>Wi-Fi</b> and <b>Ableton Link</b> let the FM-1 play in time with Ableton Live and the many applications that use Link: one tempo, one start, one stop for everyone. Since 1.8, the Wi-Fi also carries <b>MIDI</b>, and with it <b>the Guru-600 editor without a cable</b>.",
+  "fr": "Depuis la version 1.7, le Guru-600 utilise la radio intégrée au FM-1. Le <b>Bluetooth MIDI</b> permet à un téléphone, une tablette ou un ordinateur de jouer le FM-1 sans câble, et au FM-1 de les jouer. Le <b>Wi-Fi</b> et <b>Ableton Link</b> permettent au FM-1 de jouer en rythme avec Ableton Live et les nombreuses applications qui utilisent Link : un même tempo, un même départ, un même arrêt pour tous. Depuis la 1.8, le Wi-Fi transporte aussi le <b>MIDI</b>, et avec lui <b>l'éditeur Guru-600 sans câble</b>."
  },
  {
   "en": "Everything is set in MENU › NETWORK (chapter {ch:menu}). The name and password of a Wi-Fi network are typed in the Guru-600 editor (chapter {ch:editor}), since the FM-1 has no keyboard for them.",
@@ -4092,8 +4212,8 @@
   "fr": "Un <b>logo Bluetooth</b> y apparaît tant qu'un appareil Bluetooth MIDI est relié. Les icônes sont collées à la batterie : le Bluetooth au plus près, puis le Wi-Fi."
  },
  {
-  "en": "When the octave is transposed (OCT +1…) or a SONG is playing, that place shows the octave or the section number instead, and the icons are hidden; they come back as soon as the octave is back to 0.",
-  "fr": "Quand l'octave est transposée (OCT +1…) ou qu'un morceau SONG joue, cet endroit affiche à la place l'octave ou le numéro de section, et les icônes s'effacent ; elles reviennent dès que l'octave revient à 0."
+  "en": "When the octave is transposed (OCT +1…), that place shows the octave instead, and the icons are hidden; they come back as soon as the octave is back to 0.",
+  "fr": "Quand l'octave est transposée (OCT +1…), cet endroit affiche l'octave à la place, et les icônes s'effacent ; elles reviennent dès que l'octave revient à 0."
  },
  {
   "en": "At the first power-on: TURN ON BLUETOOTH?",
@@ -4150,6 +4270,10 @@
  {
   "en": "<b>From the FM-1</b>: everything the FM-1 sends over USB MIDI also goes out over Bluetooth: the notes of its keys, the sequencer's notes and its CCs.",
   "fr": "<b>Depuis le FM-1</b> : tout ce que le FM-1 envoie en MIDI USB part aussi en Bluetooth : les notes de ses touches, celles du séquenceur et ses CC."
+ },
+ {
+  "en": "<b>From the MIDI socket</b>: what a keyboard plugged into the FM-1's MIDI socket sends (notes, controllers) also goes out over Bluetooth and over Wi-Fi. It never goes back out over USB, and nothing that comes in over USB, Bluetooth or Wi-Fi is sent back: no loop with music software.",
+  "fr": "<b>Depuis la prise MIDI</b> : ce qu'envoie un clavier branché sur la prise MIDI du FM-1 (notes, contrôleurs) part aussi en Bluetooth et par le Wi-Fi. Cela ne repart jamais vers l'USB, et rien de ce qui arrive par l'USB, le Bluetooth ou le Wi-Fi n'est renvoyé : pas de boucle avec un logiciel de musique."
  },
  {
   "en": "<b>Not over Bluetooth</b>: system exclusive messages (SysEx). The Guru-600 editor, the installation page and the sending of Prophet-600 sounds need the USB cable.",
@@ -4216,12 +4340,12 @@
   "fr": "Réglez MENU › NETWORK › BLUETOOTH sur OFF : le FM-1 disparaît des listes et plus rien ne passe en Bluetooth."
  },
  {
-  "en": "Wi-Fi: the road for Link",
-  "fr": "Wi-Fi : la route de Link"
+  "en": "Wi-Fi: the road for Link and MIDI",
+  "fr": "Wi-Fi : la route de Link et du MIDI"
  },
  {
-  "en": "The Guru-600's Wi-Fi does not go on the internet: it lets Link reach the other devices. MENU › NETWORK › WIFI has three settings:",
-  "fr": "Le Wi-Fi du Guru-600 ne va pas sur internet : il permet à Link de rejoindre les autres appareils. MENU › NETWORK › WIFI a trois réglages :"
+  "en": "The Guru-600's Wi-Fi does not go on the internet: it lets Link and MIDI reach the other devices. MENU › NETWORK › WIFI has three settings:",
+  "fr": "Le Wi-Fi du Guru-600 ne va pas sur internet : il permet à Link et au MIDI de rejoindre les autres appareils. MENU › NETWORK › WIFI a trois réglages :"
  },
  {
   "en": "<b>OFF</b>: no Wi-Fi (the factory setting).",
@@ -4326,6 +4450,90 @@
  {
   "en": "That is normal: the FM-1's network only carries Link. The phone gets internet back when it leaves it.",
   "fr": "C'est normal : le réseau du FM-1 ne sert qu'à Link. Le téléphone retrouve internet en le quittant."
+ },
+ {
+  "en": "MIDI over Wi-Fi and the editor without a cable",
+  "fr": "Le MIDI par le Wi-Fi et l'éditeur sans câble"
+ },
+ {
+  "en": "Once on a Wi-Fi network, the FM-1 looks for a <b>network MIDI session</b> there (Apple's RTP-MIDI): the one a Mac opens in Audio MIDI Setup, or an iPhone or iPad application that offers one. It joins the first it finds by itself. Then what the FM-1 plays goes to the session, what comes from the session plays the FM-1, and the Guru-600 editor works through it, with no USB cable.",
+  "fr": "Une fois sur un réseau Wi-Fi, le FM-1 y cherche une <b>session MIDI réseau</b> (le RTP-MIDI d'Apple) : celle qu'ouvre un Mac dans Configuration audio et MIDI, ou une application d'iPhone ou d'iPad qui en propose une. Il rejoint de lui-même la première qu'il trouve. Ce que joue le FM-1 part alors vers la session, ce qui vient de la session fait jouer le FM-1, et l'éditeur Guru-600 fonctionne à travers elle, sans câble USB."
+ },
+ {
+  "en": "<b>Once:</b>",
+  "fr": "<b>Une seule fois :</b>"
+ },
+ {
+  "en": "Put the FM-1 on your network: WIFI on JOIN (above).",
+  "fr": "Mettez le FM-1 sur votre réseau : WIFI sur JOIN (ci-dessus)."
+ },
+ {
+  "en": "Open <b>Audio MIDI Setup</b> (Applications › Utilities), then the <b>MIDI Studio</b> menu › <b>Open MIDI Network Setup…</b>",
+  "fr": "Ouvrez <b>Configuration audio et MIDI</b> (Applications › Utilitaires), puis le menu <b>Studio MIDI</b> › <b>Ouvrir les réglages de réseau MIDI…</b>"
+ },
+ {
+  "en": "Create a session of the RTP kind, switch it on, and let everyone connect to it (its connection policy).",
+  "fr": "Cliquez sur <b>Créer une session</b> et choisissez <b>RTP</b>. Dans ses détails, cochez <b>Activé</b> et réglez <b>Politique de connexion</b> sur <b>Tout le monde</b>."
+ },
+ {
+  "en": "<b>Each time:</b>",
+  "fr": "<b>À chaque fois :</b>"
+ },
+ {
+  "en": "Switch the FM-1 on, without the USB cable.",
+  "fr": "Allumez le FM-1, sans le câble USB."
+ },
+ {
+  "en": "Wait a few seconds, the time it takes to connect: MENU › NETWORK › <b>MIDI</b> goes from SEARCHING to <b>CONNECTED</b>, and Guru-600 appears among the session's connected peers on the Mac.",
+  "fr": "Attendez quelques secondes, le temps que la connexion se fasse : MENU › NETWORK › <b>MIDI</b> passe de SEARCHING à <b>CONNECTED</b>, et Guru-600 apparaît dans les <b>Pairs connectés</b> de la session sur le Mac."
+ },
+ {
+  "en": "Open the Guru-600 editor and click <b>CONNECT FM-1</b>.",
+  "fr": "Ouvrez l'éditeur Guru-600 et cliquez sur <b>CONNECTER LE FM-1</b>."
+ },
+ {
+  "en": "The editor may be opened first: click CONNECT FM-1 once the FM-1 is connected. Clicked too early, it says that the FM-1 is not in the network session yet: click again a few seconds later.",
+  "fr": "L'éditeur peut être ouvert avant : cliquez sur CONNECTER LE FM-1 une fois le FM-1 connecté. Si vous cliquez trop tôt, il indique que le FM-1 n'est pas encore dans la session réseau : recliquez quelques secondes plus tard."
+ },
+ {
+  "en": "With the USB cable plugged in, the editor takes the USB first.",
+  "fr": "Quand le câble USB est branché, l'éditeur passe d'abord par l'USB."
+ },
+ {
+  "en": "Screen links to the FM-1 by the USB cable; without a cable, use the emulator: it finds the FM-1 in the same network session by itself.",
+  "fr": "Screen se relie au FM-1 par le câble USB ; sans câble, utilisez l'émulateur : il trouve le FM-1 de lui-même dans la même session réseau."
+ },
+ {
+  "en": "What a keyboard plugged into the FM-1's MIDI socket plays also goes to the session, as over Bluetooth (above).",
+  "fr": "Ce que joue un clavier branché sur la prise MIDI du FM-1 part aussi vers la session, comme en Bluetooth (ci-dessus)."
+ },
+ {
+  "en": "<b>One editor at a time.</b> The FM-1 answers one request at a time: two editors open together (two browser tabs, or the application and a tab) lose answers, and disconnect.",
+  "fr": "<b>Un seul éditeur à la fois.</b> Le FM-1 répond à une demande à la fois : deux éditeurs ouverts ensemble (deux onglets, ou l'application et un onglet) perdent des réponses, et se déconnectent."
+ },
+ {
+  "en": "MENU › NETWORK › MIDI: NO NETWORK (no Wi-Fi network), SEARCHING (no session found yet), INVITING (a session found, joining it), CONNECTED.",
+  "fr": "MENU › NETWORK › MIDI : NO NETWORK (pas de réseau Wi-Fi), SEARCHING (pas encore de session trouvée), INVITING (une session trouvée, il la rejoint), CONNECTED."
+ },
+ {
+  "en": "The Wi-Fi delays a note by a few hundredths of a second, now and then by a tenth. That is fine for the editor and for playing loosely; to play tightly in time, the USB cable or Bluetooth MIDI are steadier.",
+  "fr": "Le Wi-Fi retarde une note de quelques centièmes de seconde, parfois d'un dixième. Cela convient à l'éditeur et au jeu détendu ; pour jouer serré en rythme, le câble USB ou le Bluetooth MIDI sont plus réguliers."
+ },
+ {
+  "en": "MIDI stays on SEARCHING.",
+  "fr": "MIDI reste sur SEARCHING."
+ },
+ {
+  "en": "No session is open on the network: on the Mac, check that the session is switched on and lets everyone connect, and that the Mac and the FM-1 are on the same network.",
+  "fr": "Aucune session n'est ouverte sur le réseau : sur le Mac, vérifiez que la session est activée et accepte tout le monde, et que le Mac et le FM-1 sont sur le même réseau."
+ },
+ {
+  "en": "The editor connects, then says FM-1 disconnected.",
+  "fr": "L'éditeur se connecte, puis indique FM-1 déconnecté."
+ },
+ {
+  "en": "Close any other editor open on the computer (another tab, the application), then click CONNECT FM-1 again. A weak Wi-Fi signal can do it too: bring the FM-1 closer to the router.",
+  "fr": "Fermez tout autre éditeur ouvert sur l'ordinateur (un autre onglet, l'application), puis recliquez sur CONNECTER LE FM-1. Un signal Wi-Fi faible peut aussi en être la cause : rapprochez le FM-1 de la box."
  },
  {
   "en": "Ableton Link: playing in time",
@@ -4660,8 +4868,8 @@
   "fr": "Chiptune : impulsion, triangle, dent de scie, bruit et une RAM d'onde, enveloppe en paliers, balayage de hauteur et arpège."
  },
  {
-  "en": "Multisampled instruments (PIANO, FLUTE and SAX) and three user slots USR1 to USR3 that you fill from the Guru-600 editor.",
-  "fr": "Instruments multi-échantillonnés, PIANO, FLUTE et SAX, et trois emplacements utilisateur USR1 à USR3 que vous remplissez depuis l'éditeur Guru-600."
+  "en": "A multisampled PIANO and two user slots, USR1 and USR2, that you fill from the Guru-600 editor.",
+  "fr": "Un PIANO multi-échantillonné et deux emplacements utilisateur, USR1 et USR2, que vous remplissez depuis l'éditeur Guru-600."
  },
  {
   "en": "A singing formant voice: the vowels A E I O U with glides between them (TALK), breath and buzz.",
@@ -4716,16 +4924,16 @@
   "fr": "Échantillons : NO SAMPLE"
  },
  {
-  "en": "SAMPLE, GRAIN and SLICE can play your own samples from the user slots USR1, USR2 and USR3. Send them from the SAMPLES page of the Guru-600 editor (chapter {ch:editor}). The FM-1 cannot record a sample.",
-  "fr": "SAMPLE, GRAIN et SLICE peuvent jouer vos propres échantillons depuis les emplacements USR1, USR2 et USR3. Envoyez-les depuis la page SAMPLES de l'éditeur Guru-600 (chapitre {ch:editor}). Le FM-1 ne sait pas enregistrer un échantillon."
+  "en": "SAMPLE, GRAIN and SLICE can play your own samples from the user slots USR1 and USR2. Send them from the SAMPLES page of the Guru-600 editor (chapter {ch:editor}). The FM-1 cannot record a sample.",
+  "fr": "SAMPLE, GRAIN et SLICE peuvent jouer vos propres échantillons depuis les emplacements USR1 et USR2. Envoyez-les depuis la page SAMPLES de l'éditeur Guru-600 (chapitre {ch:editor}). Le FM-1 ne sait pas enregistrer un échantillon."
  },
  {
   "en": "An empty slot plays a plain sine wave at the note's pitch, and the band says NO SAMPLE, once per track and slot.",
   "fr": "Un emplacement vide joue une simple sinusoïde à la hauteur de la note, et le bandeau indique NO SAMPLE, une fois par piste et par emplacement."
  },
  {
-  "en": "On the Guru-600, the third slot (USR3) holds 68 KB instead of 80 KB.",
-  "fr": "Sur le Guru-600, le troisième emplacement (USR3) contient 68 Ko au lieu de 80."
+  "en": "Each slot holds 80 KB. Since 1.8 the Guru-600 has two slots instead of three, and no built-in flute and saxophone: their room went to the patterns and to MIDI over Wi-Fi. A sound that played the flute or the saxophone now plays the piano; the GRAIN sounds CLOUD PAD and GLITCH take their grains from the piano.",
+  "fr": "Chaque emplacement contient 80 Ko. Depuis la 1.8, le Guru-600 a deux emplacements au lieu de trois, et plus de flûte ni de saxophone intégrés : leur place est allée aux patterns et au MIDI par le Wi-Fi. Un son qui jouait la flûte ou le saxophone joue maintenant le piano ; les sons GRAIN CLOUD PAD et GLITCH prennent leurs grains dans le piano."
  },
  {
   "en": "A DRUM track plays its kit on the keys and shows a grid instead of the piano roll on SEQ › STEP (chapter {ch:seq}). Its sounds ignore the envelope, glide and chord keys.",
@@ -4804,10 +5012,6 @@
   "fr": "—, ACC (accent), SLD (glissé), A+S."
  },
  {
-  "en": "4 choices",
-  "fr": "4 choix"
- },
- {
   "en": "<b>EDIT</b> on STEP: clears the step under the cursor and moves on (STEP CLEARED).",
   "fr": "<b>EDIT</b> sur STEP : efface le pas sous le curseur et avance (STEP CLEARED)."
  },
@@ -4880,8 +5084,8 @@
   "fr": "OCT+ sur + ADD ajoute un verrou ou un détail ; sur un enregistrement, change un verrou en automation ou l'inverse ; sur PLAY, demande CLEAR T1 AUTOMATION?. EDIT supprime la ligne."
  },
  {
-  "en": "128 records at most, shared by the four tracks (AUTOMATION FULL).",
-  "fr": "128 enregistrements au plus, partagés par les quatre pistes (AUTOMATION FULL)."
+  "en": "63 records at most per track, the room of a pattern (AUTOMATION FULL).",
+  "fr": "63 enregistrements au plus par piste, la place d'un pattern (AUTOMATION FULL)."
  },
  {
   "en": "Length, speed and tools",
@@ -4892,8 +5096,8 @@
   "fr": "Maintenez <b>SEQ</b> sur n'importe quelle page : KNOB 1 à 4 règlent LEN (1 à 64 pas), DIV (la durée d'un pas, de 4 mesures à 1/32), SWG (swing) et GATE, et les touches blanches sont les outils : CLEAR, REVERSE, SHIFT, RANDOM, COOK, EUCLID, DOUBLE, HALF… (chapitre {ch:layers}). Toute modification s'annule en maintenant SAVE."
  },
  {
-  "en": "STOP TO EDIT: a song is playing (chapter {ch:song}); stop it to edit the steps.",
-  "fr": "STOP TO EDIT : un morceau est en lecture (chapitre {ch:song}) ; arrêtez-le pour modifier les pas."
+  "en": "The steps can be edited while playing, a song too: what you change is the pattern of the entry the track is on (chapter {ch:song}).",
+  "fr": "Les pas se modifient pendant le jeu, morceau compris : ce que vous changez, c'est le pattern de l'entrée où se trouve la piste (chapitre {ch:song})."
  },
  {
   "en": "Changing the sound never changes the sequence; loading a phrase (SAVE › PHRASES) replaces it, after confirmation if it contains your own steps.",
@@ -4917,7 +5121,7 @@
  },
  {
   "en": "The pattern and its speed.",
-  "fr": "Le motif et sa vitesse."
+  "fr": "Le pattern et sa vitesse."
  },
  {
   "en": "OFF, UP, DN, UPDN, RND, ORD (the order you pressed them), REPEAT, and for chords DNUP, UP+8, CONV, DIVG, PINKY, THUMB, WALK, CHORD.",
@@ -5037,7 +5241,7 @@
  },
  {
   "en": "One of 16 patterns.",
-  "fr": "L'un des 16 motifs."
+  "fr": "L'un des 16 patterns."
  },
  {
   "en": "1/8, 8T, 1/16, 16T, 1/32, 32T.",
@@ -5136,6 +5340,194 @@
   "fr": "<b>Felucca</b> · La page des fonctions de Felucca décrit les effets, le SLICER et les types de réverbération. Détails : <a href=\"https://github.com/hugelton/Felucca/wiki/Features\">github.com/hugelton/Felucca/wiki/Features</a> (en anglais)."
  },
  {
+  "en": "Track, pattern, song, project: four words",
+  "fr": "Piste, pattern, morceau, projet : quatre mots"
+ },
+ {
+  "en": "Four words come back all through this chapter and in the editor. They fit inside each other: each track plays patterns, the patterns of the four tracks in their order make a song, and a project keeps a song.",
+  "fr": "Quatre mots reviennent dans tout ce chapitre et dans l'éditeur. Ils s'emboîtent : chaque piste joue des patterns, les patterns des quatre pistes, dans leur ordre, forment un morceau, et un projet garde un morceau."
+ },
+ {
+  "en": "<b>A pattern</b> is a loop of notes for one track: up to 64 steps, with their LEN, DIV, SWING, GATE and QUANTIZE, and their automation. You write it on the FM-1's SEQ page, or on the editor's SEQUENCER page. The FM-1 keeps up to <b>126 patterns</b>, numbered 01 to 126, in a pool shared by the eight projects.",
+  "fr": "<b>Un pattern</b> est une boucle de notes pour une piste : jusqu'à 64 pas, avec leurs réglages LEN, DIV, SWING, GATE et QUANTIZE, et leur automation. Vous l'écrivez sur la page SEQ du FM-1, ou sur la page SÉQUENCEUR de l'éditeur. Le FM-1 garde jusqu'à <b>126 patterns</b>, numérotés de 01 à 126, dans une réserve commune aux huit projets."
+ },
+ {
+  "en": "<b>A track</b> is one of the FM-1's four instruments, played together: each has its sound, and plays one pattern at a time. ALGORITHM chooses the track you work on; its number is at the top left of the screen.",
+  "fr": "<b>Une piste</b> est l'un des quatre instruments du FM-1, qui jouent ensemble : chacune a son son, et joue un pattern à la fois. ALGORITHM choisit la piste sur laquelle vous travaillez ; son numéro est en haut à gauche de l'écran."
+ },
+ {
+  "en": "<b>The song</b> is the order in which the patterns follow each other. Each of the four tracks has a list of 16 entries, A to P; each entry names a pattern by its number and plays it 1 to 16 times. It is the SONG page, on the FM-1 (GLO) and in the editor.",
+  "fr": "<b>Le morceau</b> est l'ordre dans lequel les patterns se suivent. Chacune des quatre pistes a une liste de 16 entrées, de A à P ; chaque entrée désigne un pattern par son numéro et le joue de 1 à 16 fois. C'est la page SONG du FM-1 (GLO) et la page MORCEAU de l'éditeur."
+ },
+ {
+  "en": "<b>A project</b> is a song kept whole: its lists, the four sounds, the tempo, the mix and the effects. The FM-1 has <b>eight project slots, A to H</b>: SAVE › PROJECT on the FM-1, the PROJECTS page in the editor.",
+  "fr": "<b>Un projet</b> est un morceau gardé en entier : ses listes, les quatre sons, le tempo, le mixage et les effets. Le FM-1 a <b>huit emplacements de projet, de A à H</b> : SAVE › PROJECT sur le FM-1, la page PROJETS dans l'éditeur."
+ },
+ {
+  "en": "Think of a word processor: the song is the document open on the screen, the only one you play and change; the projects are eight files kept on the disk. You save the song into a project, and loading a project brings its song back.",
+  "fr": "Pensez à un traitement de texte : le morceau est le document ouvert à l'écran, le seul que vous jouez et modifiez ; les projets sont huit fichiers rangés sur le disque. Vous enregistrez le morceau dans un projet, et charger un projet fait revenir son morceau."
+ },
+ {
+  "en": "An entry <b>names</b> a pattern, it does not hold it. The same pattern can come back in several entries, a chorus for example: change it once, and it changes everywhere it comes back.",
+  "fr": "Une entrée <b>désigne</b> un pattern, elle ne le contient pas. Le même pattern peut revenir dans plusieurs entrées, un refrain par exemple : modifiez-le une fois, il change partout où il revient."
+ },
+ {
+  "en": "On the FM-1, step by step: your first song",
+  "fr": "Sur le FM-1, pas à pas : votre premier morceau"
+ },
+ {
+  "en": "The sequencer stopped (PLAY lit off). Each step says which button to press or which knob to turn.",
+  "fr": "Séquenceur arrêté (PLAY éteint). Chaque étape dit quel bouton presser ou quel bouton rotatif tourner."
+ },
+ {
+  "en": "<b>Choose the track</b>: turn <b>ALGORITHM</b> until its number, at the top left of the screen, is the one you want (1 to 4).",
+  "fr": "<b>Choisissez la piste</b> : tournez <b>ALGORITHM</b> jusqu'à ce que son numéro, en haut à gauche de l'écran, soit le bon (1 à 4)."
+ },
+ {
+  "en": "<b>Open the song</b>: press <b>GLO</b>. The SONG page shows the four tracks in rows and their entries A, B, C… in columns.",
+  "fr": "<b>Ouvrez le morceau</b> : appuyez sur <b>GLO</b>. La page SONG montre les quatre pistes en lignes et leurs entrées A, B, C… en colonnes."
+ },
+ {
+  "en": "<b>Make a new pattern</b>: <b>KNOB 1</b> on entry A, <b>KNOB 2</b> on NEW, then <b>OCT+</b>. Entry A now holds a new, empty pattern, with its number.",
+  "fr": "<b>Créez un pattern</b> : <b>KNOB 1</b> sur l'entrée A, <b>KNOB 2</b> sur NEW, puis <b>OCT+</b>. L'entrée A contient maintenant un nouveau pattern vide, avec son numéro."
+ },
+ {
+  "en": "<b>Put the track on it</b>: <b>OCT+</b> again, with nothing chosen on KNOB 2. The track's cell in column A fills: it is the entry the track plays, and the pattern you are about to write.",
+  "fr": "<b>Placez la piste dessus</b> : de nouveau <b>OCT+</b>, sans rien choisir sur KNOB 2. La case de la piste dans la colonne A se remplit : c'est l'entrée que joue la piste, et le pattern que vous allez écrire."
+ },
+ {
+  "en": "<b>Write the pattern</b>: press <b>SEQ</b>, then <b>REC</b> (KEYS WRITE STEPS). Each note or chord you play fills a step and the cursor moves on. <b>REC</b> again to finish. Hold <b>SEQ</b> and turn KNOB 1 (LEN) to set how many steps it has.",
+  "fr": "<b>Écrivez le pattern</b> : appuyez sur <b>SEQ</b>, puis sur <b>REC</b> (KEYS WRITE STEPS). Chaque note ou accord joué remplit un pas et le curseur avance. <b>REC</b> de nouveau pour finir. Maintenez <b>SEQ</b> et tournez KNOB 1 (LEN) pour régler son nombre de pas."
+ },
+ {
+  "en": "<b>Add the next part</b>: back on <b>GLO</b>, <b>KNOB 1</b> on entry B, then on KNOB 2: NEW for another pattern, COPY to start from A's (for a variation), or a number to play a pattern again. <b>OCT+</b> to put it there. <b>KNOB 3</b> sets how many times the entry plays (1X to 16X).",
+  "fr": "<b>Ajoutez la partie suivante</b> : de retour sur <b>GLO</b>, <b>KNOB 1</b> sur l'entrée B, puis sur KNOB 2 : NEW pour un autre pattern, COPY pour partir de celui de A (une variation), ou un numéro pour rejouer un pattern. <b>OCT+</b> pour le poser. <b>KNOB 3</b> règle le nombre de passages de l'entrée (1X à 16X)."
+ },
+ {
+  "en": "<b>Write it</b>: <b>OCT+</b> with nothing chosen sends the track to entry B; <b>SEQ</b> to write it, as in step 5.",
+  "fr": "<b>Écrivez-la</b> : <b>OCT+</b> sans choix envoie la piste sur l'entrée B ; <b>SEQ</b> pour l'écrire, comme à l'étape 5."
+ },
+ {
+  "en": "<b>The other tracks</b>: turn ALGORITHM to the next track and do the same, from step 2. Each track has its own list: a bass can change every 4 bars under a beat that never changes.",
+  "fr": "<b>Les autres pistes</b> : tournez ALGORITHM vers la piste suivante et faites de même, depuis l'étape 2. Chaque piste a sa propre liste : une basse peut changer toutes les 4 mesures sous un rythme qui ne change jamais."
+ },
+ {
+  "en": "<b>Play the song</b>: on <b>GLO</b>, <b>KNOB 4</b> on ON, then <b>PLAY</b>. Each track goes through its list; the filled cells show where each one is.",
+  "fr": "<b>Jouez le morceau</b> : sur <b>GLO</b>, <b>KNOB 4</b> sur ON, puis <b>PLAY</b>. Chaque piste parcourt sa liste ; les cases pleines montrent où en est chacune."
+ },
+ {
+  "en": "<b>Keep it</b>: stop (PLAY), press <b>SAVE</b> until the PROJECT page, <b>KNOB 1</b> on a slot (A to H), <b>KNOB 4</b> on SAVE, then <b>OCT+</b>: the NAME screen. <b>OCT+</b> again: SAVED.",
+  "fr": "<b>Gardez-le</b> : arrêtez (PLAY), appuyez sur <b>SAVE</b> jusqu'à la page PROJECT, <b>KNOB 1</b> sur un emplacement (A à H), <b>KNOB 4</b> sur SAVE, puis <b>OCT+</b> : l'écran NAME. De nouveau <b>OCT+</b> : SAVED."
+ },
+ {
+  "en": "<b>Which pattern am I writing?</b> On GLO, the filled cell of the track's row: the number in it is the pattern that SEQ shows and that your notes change.",
+  "fr": "<b>Quel pattern suis-je en train d'écrire ?</b> Sur GLO, la case pleine de la ligne de la piste : le numéro qu'elle porte est le pattern que SEQ affiche et que vos notes modifient."
+ },
+ {
+  "en": "<b>A pattern used in several entries</b> changes everywhere at once when you change it. For a variation, put a COPY in the entry first.",
+  "fr": "<b>Un pattern utilisé dans plusieurs entrées</b> change partout à la fois quand vous le modifiez. Pour une variation, posez d'abord une COPY dans l'entrée."
+ },
+ {
+  "en": "<b>Nothing to save for the patterns</b>: the FM-1 keeps them by itself at STOP and with the automatic save. Only the song as a whole, in a project, needs SAVE.",
+  "fr": "<b>Rien à enregistrer pour les patterns</b> : le FM-1 les garde tout seul au STOP et par la sauvegarde automatique. Seul le morceau entier, dans un projet, demande SAVE."
+ },
+ {
+  "en": "In the editor, step by step",
+  "fr": "Dans l'éditeur, pas à pas"
+ },
+ {
+  "en": "Stop the FM-1. At the top right, choose the track with the buttons 1 to 4.",
+  "fr": "Arrêtez le FM-1. En haut à droite, choisissez la piste avec les boutons 1 à 4."
+ },
+ {
+  "en": "<b>SONG</b> tab: click an empty entry on the track's row, then <b>NEW</b>. A new empty pattern takes the entry, with its number. If the entry does not fill, the track is not on it yet: click <b>GO HERE</b>, or double-click the entry.",
+  "fr": "Onglet <b>MORCEAU</b> : cliquez sur une case vide de la ligne de la piste, puis sur <b>NEW</b>. Un nouveau pattern vide prend la case, avec son numéro. Si la case ne devient pas pleine, la piste n'y est pas encore : cliquez sur <b>GO HERE</b>, ou double-cliquez sur la case."
+ },
+ {
+  "en": "<b>SEQUENCER</b> tab: its title says which pattern you write, <b>PATTERN ▶ 12</b>, the number in the track's colour. Click in the grid to put the notes: each click puts a note at that pitch on that step, up to 4 notes a step. LEN, at the top, sets the number of steps.",
+  "fr": "Onglet <b>SÉQUENCEUR</b> : son titre indique le pattern que vous écrivez, <b>PATTERN ▶ 12</b>, le numéro dans la couleur de la piste. Cliquez dans la grille pour poser les notes : chaque clic met une note à cette hauteur sur ce pas, jusqu'à 4 notes par pas. En haut, LONG. règle le nombre de pas."
+ },
+ {
+  "en": "<b>STOP</b>, at the top: the FM-1 keeps the pattern in its pool. There is nothing else to do.",
+  "fr": "<b>STOP</b>, en haut : le FM-1 range le pattern dans sa réserve. Il n'y a rien d'autre à faire."
+ },
+ {
+  "en": "To build the song, go back to <b>SONG</b> and fill the next entries: NEW for another pattern, COPY to start from the entry's pattern, or a pattern of the list to play it again; ◀ and ▶ set the repeats. Then <b>ON</b> and PLAY: each track goes through its list.",
+  "fr": "Pour construire le morceau, revenez sur <b>MORCEAU</b> et remplissez les cases suivantes : NEW pour un autre pattern, COPY pour partir du pattern de la case, ou un pattern de la liste pour le rejouer ; ◀ et ▶ règlent les répétitions. Puis <b>ON</b> et PLAY : chaque piste parcourt sa liste."
+ },
+ {
+  "en": "To keep the song, <b>PROJECTS</b> tab: <b>SAVE</b> on a slot, A to H.",
+  "fr": "Pour garder le morceau, onglet <b>PROJETS</b> : <b>ENREGISTRER</b> sur un emplacement, de A à H."
+ },
+ {
+  "en": "<b>Another pattern for the track</b>: click the SEQUENCER title (PATTERN ▶ 12) and choose in the list a pattern of the pool, or NEW PATTERN. The entry the track is on takes it, on the SONG page too; the pattern it held stays in the pool.",
+  "fr": "<b>Un autre pattern pour la piste</b> : cliquez sur le titre de SÉQUENCEUR (PATTERN ▶ 12) et choisissez dans la liste un pattern de la réserve, ou NOUVEAU PATTERN. La case où se trouve la piste le prend, sur la page MORCEAU aussi ; le pattern qu'elle contenait reste dans la réserve."
+ },
+ {
+  "en": "<b>A shortcut</b>: a track on an empty entry, write on SEQUENCER at once; at STOP, the FM-1 gives the new pattern the first free number.",
+  "fr": "<b>Un raccourci</b> : si la piste est sur une case vide, écrivez tout de suite sur SÉQUENCEUR ; au STOP, le FM-1 donne au nouveau pattern le premier numéro libre."
+ },
+ {
+  "en": "TRANSPOSE, at the top of SEQUENCER, belongs to the track, not to the pattern: it stays as it is when the track changes pattern.",
+  "fr": "TRANSPOS., en haut de SÉQUENCEUR, appartient à la piste et non au pattern : il reste le même quand la piste change de pattern."
+ },
+ {
+  "en": "Where is what",
+  "fr": "Où trouver quoi"
+ },
+ {
+  "en": "To",
+  "fr": "Pour"
+ },
+ {
+  "en": "On the FM-1",
+  "fr": "Sur le FM-1"
+ },
+ {
+  "en": "In the editor",
+  "fr": "Dans l'éditeur"
+ },
+ {
+  "en": "choose the track",
+  "fr": "choisir la piste"
+ },
+ {
+  "en": "the buttons 1 to 4, top right",
+  "fr": "les boutons 1 à 4, en haut à droite"
+ },
+ {
+  "en": "write a pattern",
+  "fr": "écrire un pattern"
+ },
+ {
+  "en": "SEQUENCER (PATTERN ▶ 12)",
+  "fr": "SÉQUENCEUR (PATTERN ▶ 12)"
+ },
+ {
+  "en": "place the patterns: the song",
+  "fr": "placer les patterns : le morceau"
+ },
+ {
+  "en": "SONG",
+  "fr": "MORCEAU"
+ },
+ {
+  "en": "play the song",
+  "fr": "jouer le morceau"
+ },
+ {
+  "en": "SONG: ON, then ▶ at the top",
+  "fr": "MORCEAU : ON, puis ▶ en haut"
+ },
+ {
+  "en": "save or load a project",
+  "fr": "enregistrer ou charger un projet"
+ },
+ {
+  "en": "PROJECTS",
+  "fr": "PROJETS"
+ },
+ {
   "en": "Projects: everything at once",
   "fr": "Projets : tout à la fois"
  },
@@ -5148,16 +5540,16 @@
   "fr": "SAVE › PROJECT, page 5 sur 6."
  },
  {
-  "en": "Four project slots, A to D. A project holds the four tracks: their sounds, sequences, automation, mix, effects, scales, arpeggiators, and the song.",
-  "fr": "Quatre emplacements de projet, de A à D. Un projet contient les quatre pistes : leurs sons, séquences, automations, mixage, effets, gammes, arpégiateurs, et le morceau."
+  "en": "Eight project slots, A to H. A project holds the four tracks: their sounds, sequences, automation, mix, effects, scales, arpeggiators, their lists and their chord follow. The patterns themselves are kept in the pool, shared by the eight projects (below).",
+  "fr": "Huit emplacements de projet, de A à H. Un projet contient les quatre pistes : leurs sons, séquences, automations, mixage, effets, gammes, arpégiateurs, leurs listes et leur chord follow. Les patterns, eux, sont rangés dans la réserve, commune aux huit projets (ci-dessous)."
  },
  {
-  "en": "The project, A to D (also PRESETS).",
-  "fr": "Le projet, A à D (aussi PRESETS)."
+  "en": "The project, A to H (also PRESETS).",
+  "fr": "Le projet, A à H (aussi PRESETS)."
  },
  {
-  "en": "A–D",
-  "fr": "A–D"
+  "en": "A–H",
+  "fr": "A–H"
  },
  {
   "en": "Select, then OCT+: ERASE PROJECT A?",
@@ -5212,52 +5604,132 @@
   "fr": "OCT+ la charge (REPLACE T1 SEQUENCE? si la piste contient vos propres pas). Maintenez SAVE pour annuler."
  },
  {
-  "en": "Songs: sections in a row",
-  "fr": "Morceaux : des sections à la suite"
+  "en": "Patterns and lists",
+  "fr": "Patterns et listes"
+ },
+ {
+  "en": "The Guru-600 keeps up to <b>126 patterns</b> in a pool shared by the eight projects. A pattern is what a track plays: its steps, its LEN, DIV, SWING, GATE and QUANTIZE, and its automation (63 records at most).",
+  "fr": "Le Guru-600 garde jusqu'à <b>126 patterns</b> dans une réserve commune aux huit projets. Un pattern, c'est ce que joue une piste : ses pas, ses réglages LEN, DIV, SWING, GATE et QUANTIZE, et son automation (63 enregistrements au plus)."
+ },
+ {
+  "en": "Each track has its own <b>list of 16 entries</b>, A to P. An entry holds a pattern (01 to 126), a rest (-, the track is silent), or nothing. It plays 1 to 16 times, or chains into the next entry. The four lists are independent: a two-bar bass line can run under a one-bar beat.",
+  "fr": "Chaque piste a sa propre <b>liste de 16 entrées</b>, de A à P. Une entrée contient un pattern (01 à 126), un silence (-, la piste se tait) ou rien. Elle se joue de 1 à 16 fois, ou s'enchaîne avec l'entrée suivante. Les quatre listes sont indépendantes : une basse de deux mesures peut tourner sous un rythme d'une mesure."
+ },
+ {
+  "en": "A track always plays the entry it is on, and editing the track edits that pattern: a new note, a knob recorded, a LEN changed. The pattern is kept by itself when the track changes entry, when you save a project, and with the automatic save.",
+  "fr": "Une piste joue toujours l'entrée sur laquelle elle se trouve, et modifier la piste modifie ce pattern : une note ajoutée, un bouton enregistré, un LEN changé. Le pattern est gardé tout seul quand la piste change d'entrée, quand vous enregistrez un projet, et par la sauvegarde automatique."
  },
  {
   "en": "GLO › SONG",
   "fr": "GLO › SONG"
  },
  {
-  "en": "GLO › SONG.",
-  "fr": "GLO › SONG."
+  "en": "GLO › SONG, page 1 of 2.",
+  "fr": "GLO › SONG, page 1 sur 2."
  },
  {
-  "en": "Up to 16 sections played one after the other. For each track, a section sets the project (A to D) whose pattern it plays, or - for silence, and its number of repeats.",
-  "fr": "Jusqu'à 16 sections jouées l'une après l'autre. Pour chaque piste, une section indique le projet (A à D) dont elle joue le motif, ou - pour un silence, et son nombre de répétitions."
+  "en": "The four lists: a row per track, the entries in columns. Press <b>GLO</b>.",
+  "fr": "Les quatre listes : une ligne par piste, les entrées en colonnes. Appuyez sur <b>GLO</b>."
  },
  {
-  "en": "The section (also PRESETS); the last row, + ADD, adds one.",
-  "fr": "La section (aussi PRESETS) ; la dernière ligne, + ADD, en ajoute une."
+  "en": "The entry of the selected track, A to P.",
+  "fr": "L'entrée de la piste choisie, de A à P."
  },
  {
-  "en": "The track, T1 to T4.",
-  "fr": "La piste, T1 à T4."
+  "en": "A–P",
+  "fr": "A–P"
  },
  {
-  "en": "T1–T4",
-  "fr": "T1–T4"
+  "en": "What OCT+ puts on the entry: a pattern of the pool (01 to 126), REST, NEW (a new empty pattern), COPY (a copy of the entry's pattern, to change without touching the original) or CLEAR (the entry emptied).",
+  "fr": "Ce qu'OCT+ pose sur l'entrée : un pattern de la réserve (01 à 126), REST (un silence), NEW (un nouveau pattern vide), COPY (une copie du pattern de l'entrée, à modifier sans toucher à l'original) ou CLEAR (l'entrée vidée)."
  },
  {
-  "en": "A, B, C, D or - (also the keys A3, B3, C4, D4).",
-  "fr": "A, B, C, D ou - (aussi les touches A3, B3, C4, D4)."
+  "en": "How many times the entry plays, 1X to 16X; below 1X, CHAIN joins it to the next entry.",
+  "fr": "Le nombre de fois où l'entrée se joue, de 1X à 16X ; sous 1X, CHAIN la relie à l'entrée suivante."
  },
  {
-  "en": "How many times the section plays.",
-  "fr": "Le nombre de répétitions de la section."
+  "en": "CHAIN, 1X–16X",
+  "fr": "CHAIN, 1X–16X"
  },
  {
-  "en": "<b>PLAY</b> (or OCT+) on SONG plays the song from the first section; PLAY again stops it. Elsewhere, PLAY plays the current patterns in a loop.",
-  "fr": "<b>PLAY</b> (ou OCT+) sur SONG joue le morceau depuis la première section ; un nouvel appui sur PLAY l'arrête. Ailleurs, PLAY joue les motifs actuels en boucle."
+  "en": "How the tracks go through their lists while playing: OFF, ON or ONCE (below).",
+  "fr": "La façon dont les pistes parcourent leurs listes pendant le jeu : OFF, ON ou ONCE (ci-dessous)."
  },
  {
-  "en": "While a song plays, the sequences cannot be edited: STOP TO EDIT.",
-  "fr": "Pendant qu'un morceau joue, les séquences ne peuvent pas être modifiées : STOP TO EDIT."
+  "en": "<b>The grid</b>: the tracks 1 to 4 in rows, eight entries at a time. A cell shows its pattern's number, - for a rest, a dot when empty. The coloured cell is the entry each track is on; the outlined one is the cursor. Under the grid: the track, the entry and its pattern (T1 B 02), and the SONG mode.",
+  "fr": "<b>La grille</b> : les pistes 1 à 4 en lignes, huit entrées à la fois. Une case montre le numéro de son pattern, - pour un silence, un point quand elle est vide. La case colorée est l'entrée où se trouve chaque piste ; la case entourée est le curseur. Sous la grille : la piste, l'entrée et son pattern (T1 B 02), et le mode SONG."
  },
  {
-  "en": "ADD A SECTION: the song is empty. PATTERN A EMPTY: the project named in a section has no pattern for that track.",
-  "fr": "ADD A SECTION : le morceau est vide. PATTERN A EMPTY : le projet nommé dans une section n'a pas de motif pour cette piste."
+  "en": "<b>OCT+ with something chosen on PATTERN</b> puts it on the entry. <b>OCT+ with nothing chosen</b> sends the track to the entry: at once when the sequencer is stopped, at the moment set on the LAUNCH page while it plays.",
+  "fr": "<b>OCT+ avec un choix sur PATTERN</b> le pose sur l'entrée. <b>OCT+ sans choix</b> envoie la piste sur l'entrée : tout de suite quand le séquenceur est arrêté, au moment réglé sur la page LAUNCH pendant le jeu."
+ },
+ {
+  "en": "OCT− drops what was chosen on PATTERN; once more, it goes back to HOME. Turning KNOB 1 drops it too.",
+  "fr": "OCT− abandonne le choix fait sur PATTERN ; un second appui revient à HOME. Tourner KNOB 1 l'abandonne aussi."
+ },
+ {
+  "en": "ALGORITHM selects the track, as everywhere. The keys play as usual on this page.",
+  "fr": "ALGORITHM choisit la piste, comme partout. Les touches jouent normalement sur cette page."
+ },
+ {
+  "en": "NEW, COPY and CLEAR need the sequencer stopped (STOP TO EDIT). A pattern of the pool or REST can be put on an entry while playing.",
+  "fr": "NEW, COPY et CLEAR demandent que le séquenceur soit arrêté (STOP TO EDIT). Un pattern de la réserve ou REST peut être posé sur une entrée pendant le jeu."
+ },
+ {
+  "en": "PATTERNS FULL: the 126 patterns are in use. Empty the entries you no longer need with PATTERN › CLEAR: a pattern that no entry names any more frees its number.",
+  "fr": "PATTERNS FULL : les 126 patterns sont utilisés. Videz les entrées dont vous n'avez plus besoin avec PATTERN › CLEAR : un pattern qu'aucune entrée ne nomme plus libère son numéro."
+ },
+ {
+  "en": "A track whose list is empty plays its own steps and does not move: you can keep a track out of the lists.",
+  "fr": "Une piste dont la liste est vide joue ses propres pas et ne bouge pas : vous pouvez garder une piste hors des listes."
+ },
+ {
+  "en": "SONG: OFF, ON, ONCE",
+  "fr": "SONG : OFF, ON, ONCE"
+ },
+ {
+  "en": "<b>OFF</b>: each track loops the entry it is on (an entry chained to the next ones: the whole chain). You move a track yourself with OCT+: a live arrangement.",
+  "fr": "<b>OFF</b> : chaque piste boucle l'entrée où elle se trouve (une entrée enchaînée aux suivantes : toute la chaîne). Vous déplacez vous-même une piste avec OCT+ : un arrangement en direct."
+ },
+ {
+  "en": "<b>ON</b>: each track moves to its next entry once its repeats are played, and starts its list again after the last one. The lists of different lengths run side by side.",
+  "fr": "<b>ON</b> : chaque piste passe à l'entrée suivante une fois ses répétitions jouées, et reprend sa liste après la dernière. Des listes de longueurs différentes tournent côte à côte."
+ },
+ {
+  "en": "<b>ONCE</b>: PLAY starts each list from its first entry; each track plays its list once, then falls silent; the FM-1 stops when all four are done.",
+  "fr": "<b>ONCE</b> : PLAY reprend chaque liste à sa première entrée ; chaque piste joue sa liste une fois, puis se tait ; le FM-1 s'arrête quand les quatre ont fini."
+ },
+ {
+  "en": "In ON and ONCE, a track moves at the end of its repeats, whatever LAUNCH says. While they play, the play symbol of the header becomes the song's disc.",
+  "fr": "En ON et ONCE, une piste change d'entrée à la fin de ses répétitions, quel que soit le réglage de LAUNCH. Pendant le jeu, le symbole de lecture de l'en-tête devient le disque du morceau."
+ },
+ {
+  "en": "The header shows, next to the selected track, the entry it is on (A to P, - for a rest).",
+  "fr": "L'en-tête montre, à côté de la piste choisie, l'entrée où elle se trouve (A à P, - pour un silence)."
+ },
+ {
+  "en": "A step's conditions (1:2 … 4:4, SEQ › DETAIL) count from the first pass of each entry.",
+  "fr": "Les conditions d'un pas (1:2 … 4:4, SEQ › DETAIL) se comptent depuis le premier passage de chaque entrée."
+ },
+ {
+  "en": "GLO › LAUNCH",
+  "fr": "GLO › LAUNCH"
+ },
+ {
+  "en": "GLO › LAUNCH, page 2 of 2.",
+  "fr": "GLO › LAUNCH, page 2 sur 2."
+ },
+ {
+  "en": "When a track you send to another entry (OCT+ on SONG) actually switches, while playing. Press GLO again.",
+  "fr": "Le moment où une piste que vous envoyez sur une autre entrée (OCT+ sur SONG) change vraiment, pendant le jeu. Appuyez de nouveau sur GLO."
+ },
+ {
+  "en": "LOOP: at the end of the track's loop, from its first step. BAR: at the next bar. BEAT: at the next beat. NOW: at once, the new pattern taking over at the step the track is on.",
+  "fr": "LOOP : à la fin de la boucle de la piste, depuis son premier pas. BAR : à la mesure suivante. BEAT : au temps suivant. NOW : tout de suite, le nouveau pattern reprenant au pas où en est la piste."
+ },
+ {
+  "en": "A switch waiting for its moment can be replaced: OCT+ on another entry takes its place. STOP cancels it.",
+  "fr": "Une bascule qui attend son moment peut être remplacée : OCT+ sur une autre entrée prend sa place. STOP l'annule."
  },
  {
   "en": "SAVE › TOOLS: clearing",
@@ -5284,16 +5756,24 @@
   "fr": "À droite une fois : INIT (le premier son du moteur) ; deux fois : CLEAN (sa voix nue)."
  },
  {
-  "en": "DELETE: the song section shown on GLO › SONG.",
-  "fr": "DELETE : la section de morceau affichée sur GLO › SONG."
+  "en": "CLEAR: the selected track's list, every entry emptied (CLEAR T1 LIST?). The patterns stay in the pool.",
+  "fr": "CLEAR : la liste de la piste choisie, toutes ses entrées vidées (CLEAR T1 LIST?). Les patterns restent dans la réserve."
  },
  {
-  "en": "CLEAR: the whole song order.",
-  "fr": "CLEAR : tout l'ordre du morceau."
+  "en": "CLEAR: the four lists (CLEAR ALL LISTS?). The patterns stay in the pool.",
+  "fr": "CLEAR : les quatre listes (CLEAR ALL LISTS?). Les patterns restent dans la réserve."
  },
  {
-  "en": "<b>Felucca</b> · Felucca's features page describes projects, phrases and songs. Details: <a href=\"https://github.com/hugelton/Felucca/wiki/Features\">github.com/hugelton/Felucca/wiki/Features</a> (in English).",
-  "fr": "<b>Felucca</b> · La page des fonctions de Felucca décrit les projets, les phrases et les morceaux. Détails : <a href=\"https://github.com/hugelton/Felucca/wiki/Features\">github.com/hugelton/Felucca/wiki/Features</a> (en anglais)."
+  "en": "LIST and SONG need the sequencer stopped (STOP TO EDIT). NOTHING TO CLEAR: there is nothing there.",
+  "fr": "LIST et SONG demandent que le séquenceur soit arrêté (STOP TO EDIT). NOTHING TO CLEAR : il n'y a rien à effacer."
+ },
+ {
+  "en": "Your music from an earlier version",
+  "fr": "Votre musique d'une version précédente"
+ },
+ {
+  "en": "At the first start of 1.8, the Guru-600 turns your projects into patterns and lists by itself: each track's steps become a pattern on its entry A, and the sections of a song made with an earlier version become entries. If you go back to 1.7, it no longer sees the projects saved with 1.8: make a backup with the editor (BACKUP page) before going back; restored once you are on 1.8 again, it brings them back.",
+  "fr": "Au premier démarrage de la 1.8, le Guru-600 transforme seul vos projets en patterns et en listes : les pas de chaque piste deviennent un pattern sur son entrée A, et les sections d'un morceau fait avec une version précédente deviennent des entrées. Si vous revenez à la 1.7, elle ne voit plus les projets enregistrés avec la 1.8 : faites une sauvegarde avec l'éditeur (page SAUVEGARDE) avant d'y revenir ; restaurée une fois de retour en 1.8, elle les fait revenir."
  },
  {
   "en": "No sound, or not the expected sound",
@@ -5568,8 +6048,8 @@
   "fr": "Mes sons P600 avaient disparu après l'extinction."
  },
  {
-  "en": "The FM-1 was switched off less than about 2 s after saving, or while the sequencer was playing (they are written only when it is stopped). Or a USR3 sample sent by an older firmware takes their storage area: send a new sample to USR3, or erase it, from the SAMPLES page of the Guru-600 editor.",
-  "fr": "Le FM-1 a été éteint moins de 2 s environ après l'enregistrement, ou pendant que le séquenceur jouait (ils ne sont écrits qu'à l'arrêt). Ou un échantillon USR3 envoyé par un ancien firmware occupe leur zone de mémoire : envoyez un nouvel échantillon dans USR3, ou effacez-le, depuis la page SAMPLES de l'éditeur Guru-600."
+  "en": "The FM-1 was switched off less than about 2 s after saving, or while the sequencer was playing (they are written only when it is stopped).",
+  "fr": "Le FM-1 a été éteint moins de 2 s environ après l'enregistrement, ou pendant que le séquenceur jouait (ils ne sont écrits qu'à l'arrêt)."
  },
  {
   "en": "The names are gone after getting sounds back and sending them again.",
@@ -5628,8 +6108,8 @@
   "fr": "L'éditeur Guru-600 peut-il fonctionner en Wi-Fi ou en Bluetooth ?"
  },
  {
-  "en": "Not yet: the editor talks to the FM-1 over USB. Bluetooth carries notes, knobs and the clock; Wi-Fi carries Ableton Link. The editor without a cable is planned for a coming update.",
-  "fr": "Pas encore : l'éditeur parle au FM-1 par l'USB. Le Bluetooth transporte les notes, les boutons et l'horloge ; le Wi-Fi transporte Ableton Link. L'éditeur sans câble est prévu pour une prochaine mise à jour."
+  "en": "Over Wi-Fi, yes, since 1.8: through a network MIDI session on the Mac (chapter {ch:net}). Not over Bluetooth, which carries notes, knobs and the clock.",
+  "fr": "En Wi-Fi, oui, depuis la 1.8 : à travers une session MIDI réseau sur le Mac (chapitre {ch:net}). Pas en Bluetooth, qui transporte les notes, les boutons et l'horloge."
  },
  {
   "en": "Where do I type my Wi-Fi password on the FM-1?",
@@ -5668,12 +6148,8 @@
   "fr": "Pour enregistrer ou effacer, le séquenceur doit être arrêté : appuyez sur PLAY, puis recommencez."
  },
  {
-  "en": "A song is playing: stop it to edit the steps, the song or the tools.",
-  "fr": "Un morceau joue : arrêtez-le pour modifier les pas, le morceau ou les outils."
- },
- {
-  "en": "Not possible while a song is playing: stop it first.",
-  "fr": "Pas pendant qu'un morceau joue : arrêtez-le d'abord."
+  "en": "The sequencer is playing: NEW, COPY and CLEAR on GLO › SONG, and LIST and SONG on SAVE › TOOLS, need it stopped.",
+  "fr": "Le séquenceur joue : NEW, COPY et CLEAR sur GLO › SONG, ainsi que LIST et SONG sur SAVE › TOOLS, demandent qu'il soit arrêté."
  },
  {
   "en": "On the SONG page, REC does not arm recording: go to a SEQ page.",
@@ -5833,7 +6309,7 @@
  },
  {
   "en": "A note cannot be longer: the next note or the end of the pattern is in the way.",
-  "fr": "Une note ne peut pas être plus longue : la note suivante ou la fin du motif l'en empêche."
+  "fr": "Une note ne peut pas être plus longue : la note suivante ou la fin du pattern l'en empêche."
  },
  {
   "en": "A NUDGE is not applied while the track's QUANTIZE is ON (SEQ › AUTOMATION).",
@@ -5848,8 +6324,8 @@
   "fr": "Un pas accentué joue toujours à pleine vélocité."
  },
  {
-  "en": "All 128 automation records are in use: delete some on SEQ › AUTOMATION.",
-  "fr": "Les 128 enregistrements d'automation sont tous utilisés : supprimez-en sur SEQ › AUTOMATION."
+  "en": "The track already has its 63 automation records: delete some on SEQ › AUTOMATION.",
+  "fr": "La piste a déjà ses 63 enregistrements d'automation : supprimez-en sur SEQ › AUTOMATION."
  },
  {
   "en": "SEQ quick screen: the tool's result.",
@@ -5864,8 +6340,12 @@
   "fr": "Effacé."
  },
  {
-  "en": "The song cannot play: it is empty / stop first / a section names an empty pattern.",
-  "fr": "Le morceau ne peut pas jouer : il est vide / arrêtez d'abord / une section nomme un motif vide."
+  "en": "The pool is full: its 126 patterns are in use, or they are so full of notes that fewer fit (64 at least). Empty the entries you no longer need with PATTERN › CLEAR (GLO › SONG).",
+  "fr": "La réserve est pleine : ses 126 patterns sont utilisés, ou ils sont si chargés en notes que moins y tiennent (64 au moins). Videz les entrées dont vous n'avez plus besoin avec PATTERN › CLEAR (GLO › SONG)."
+ },
+ {
+  "en": "The projects' memory is full: this happens only with very full projects, and seven always fit. Erase a project you no longer need (SAVE › PROJECT › ERASE).",
+  "fr": "La mémoire des projets est pleine : cela n'arrive qu'avec des projets très chargés, et sept tiennent toujours. Effacez un projet dont vous n'avez plus besoin (SAVE › PROJECT › ERASE)."
  },
  {
   "en": "The second-core setting takes effect at the next power-on / it switched itself off.",
@@ -5964,8 +6444,8 @@
   "fr": "Efface les pas de la piste / son automation."
  },
  {
-  "en": "Deletes the song section / the whole song order.",
-  "fr": "Supprime la section du morceau / tout l'ordre du morceau."
+  "en": "Empties the track's list / the four lists; the patterns stay in the pool.",
+  "fr": "Vide la liste de la piste / les quatre listes ; les patterns restent dans la réserve."
  },
  {
   "en": "Initializes the track's sound / resets it to its plain voice, with no effects and no modulation.",
@@ -6160,8 +6640,8 @@
   "fr": "Envoyer des sons depuis un ordinateur, et les récupérer"
  },
  {
-  "en": "Scales, chords and the chord memory",
-  "fr": "Gammes, accords et mémoire d'accords"
+  "en": "Scales, chords and the chord follow",
+  "fr": "Gammes, accords et chord follow"
  },
  {
   "en": "The quick screens",
@@ -6176,8 +6656,8 @@
   "fr": "La molette, le MIDI et MIDI LEARN"
  },
  {
-  "en": "Bluetooth, Wi-Fi and Ableton Link",
-  "fr": "Bluetooth, Wi-Fi et Ableton Link"
+  "en": "Bluetooth, Wi-Fi, MIDI and Ableton Link",
+  "fr": "Bluetooth, Wi-Fi, MIDI et Ableton Link"
  },
  {
   "en": "Resets, calibration and rescue",
@@ -6204,8 +6684,8 @@
   "fr": "Les effets"
  },
  {
-  "en": "Projects, phrases and songs",
-  "fr": "Projets, phrases et morceaux"
+  "en": "Projects, patterns and songs",
+  "fr": "Projets, patterns et morceaux"
  },
  {
   "en": "Questions and answers, and every message",

@@ -43,17 +43,42 @@ static int motion_param(uint32_t id)
                                         * levels, SPREAD (#148: continuous, as PAN), 1.5's INSERT (TYPE too: a lock
                                         * switches it for a step, fx.c track_insert fades over), E0..E7) */
 }
-static int motion_valid(const motion_store_t *m)
+static int motion_valid_ev(const motion_event_t *ev, uint32_t count, uint32_t on, uint32_t max)
 {
-    uint32_t i, j;
-    if (m->count > MOTION_MAX || (m->on & ~((1u << NTRK) - 1u))) return 0;
-    for (i = 0; i < m->count; i++) {
-        const motion_event_t *e = &m->event[i];
+    uint32_t i, j, per[NTRK] = {0};
+    if (count > max || (on & ~((1u << NTRK) - 1u))) return 0;
+    for (i = 0; i < count; i++) {
+        const motion_event_t *e = &ev[i];
         if (!motion_param(MOTION_ID(e)) || e->value < -64 || e->value > 127) return 0;
         for (j = 0; j < i; j++)
-            if (m->event[j].place == e->place && MOTION_ID(&m->event[j]) == MOTION_ID(e)) return 0;
+            if (ev[j].place == e->place && MOTION_ID(&ev[j]) == MOTION_ID(e)) return 0;
+        per[(e->place >> 6) & 3u]++;
     }
+    (void)per;
     return 1;
+}
+static int motion_valid(const motion_store_t *m) { return motion_valid_ev(m->event, m->count, m->on, MOTION_MAX); }
+static int motion_disk_valid(const motion_disk_t *m) { return motion_valid_ev(m->event, m->count, m->on, MOTION_DISK); }
+/* Guru-600 1.8: the live store (up to MOTION_MAX) <-> a FUN10 project's (MOTION_DISK; a track's records past what fits
+ * are left out, the first ones of each track kept in turn) */
+static void motion_to_disk(motion_disk_t *d, const motion_store_t *m)
+{
+    uint32_t i, n = 0;
+    memset(d, 0, sizeof *d);
+    for (i = 0; i < m->count && n < MOTION_DISK; i++) d->event[n++] = m->event[i];
+    d->count = (uint8_t)n; d->on = m->on;
+}
+static void motion_from_disk(motion_store_t *m, const motion_disk_t *d)
+{
+    uint32_t i, n = 0, per[NTRK] = {0};
+    memset(m, 0, sizeof *m);
+    for (i = 0; i < d->count && i < MOTION_DISK; i++) {     /* (a track's MOTION_TRK at most) */
+        uint32_t k = (d->event[i].place >> 6) & 3u;
+        if (per[k] >= MOTION_TRK) continue;
+        per[k]++;
+        m->event[n++] = d->event[i];
+    }
+    m->count = (uint8_t)n; m->on = d->on;
 }
 static int motion_enabled(const track_t *t) { return (motion.on >> trk_index(t)) & 1u; }
 static uint32_t motion_count(const track_t *t)
@@ -175,7 +200,9 @@ static int motion_put(track_t *t, uint32_t step, uint32_t id, int16_t value, uin
     f = motion_guard();
     for (i = 0; i < motion.count; i++)
         if (motion.event[i].place == (k << 6 | step) && MOTION_ID(&motion.event[i]) == id) break;
-    if (i == MOTION_MAX) { motion_full = 1; motion_unguard(f); return 2; }
+    if (i == MOTION_MAX || (i == motion.count && motion_count(t) >= MOTION_TRK)) {   /* (1.8: a track's MOTION_TRK) */
+        motion_full = 1; motion_unguard(f); return 2;
+    }
     motion.event[i].place = (uint8_t)(k << 6 | step);
     motion.event[i].param = (uint8_t)(id | kind);
     motion.event[i].value = (int8_t)value;
@@ -299,7 +326,7 @@ static void motion_snapshot_track(track_t *t, motion_store_t *out)
 static int motion_replace_track(track_t *t, const motion_store_t *in)
 {
     uint32_t k = trk_index(t), n = motion.count - motion_count(t), f;
-    if (!motion_valid(in) || n + in->count > MOTION_MAX) return 2;
+    if (!motion_valid(in) || n + in->count > MOTION_MAX || in->count > MOTION_TRK) return 2;   /* (1.8: a pattern's) */
     for (uint32_t i = 0; i < in->count; i++) if ((in->event[i].place >> 6) != k) return 1;
     f = motion_guard();
     motion_clear(t);

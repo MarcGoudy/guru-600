@@ -18,7 +18,7 @@
 <img src="https://img.shields.io/badge/languages-7-8b5cf6?style=flat-square" alt="7 languages">
 </p>
 
-<p align="center"><b>1.7 新增：Bluetooth MIDI、Wi-Fi、Ableton Link，以及原生集成的 m-bootloader。</b>用 iPad、手机或电脑无线控制 FM-1，并与 Ableton Live 及所有 Link 应用同步演奏。</p>
+<p align="center"><b>1.8 新增：八个工程与 126 个样式、歌曲、和弦跟随，以及全程无线。</b>编辑器和模拟器现在可以通过 Wi-Fi 无线连接 FM-1。</p>
 
 <br>
 
@@ -35,7 +35,24 @@
 
 <br>
 
-## 1.7 新增：无线连接
+## 1.8 新增
+
+<table>
+<tr>
+<td width="33%" valign="top" align="center"><img src="media/n-song.webp" width="240" alt="GLO › SONG"><br><br><b>样式与歌曲</b><br><sub>八个工程共享 126 个样式，每条音轨一份 16 项的列表，歌曲依次播放列表，演奏中即可切换样式，按小节或立即切换。</sub></td>
+<td width="33%" valign="top" align="center"><img src="media/n-follow.webp" width="240" alt="SEL › FOLLOW"><br><br><b>和弦跟随</b><br><sub>只需写一次的贝斯或琶音会跟随另一条音轨弹奏的和弦：以 C 写成，会随和弦转到 F，再转到 G。</sub></td>
+<td width="33%" valign="top" align="center"><img src="media/n-midi-wifi.webp" width="240" alt="MENU › NETWORK › MIDI"><br><br><b>全程无线</b><br><sub>MIDI 也可经由 Wi-Fi 传输：编辑器和模拟器无需连线即可连接 FM-1，接在其 MIDI 接口上的键盘也能无线使用。</sub></td>
+</tr>
+<tr>
+<td width="33%" valign="top" align="center"><img src="media/n-projects.webp" width="240" alt="SAVE › PROJECT"><br><br><b>八个工程</b><br><sub>A 至 H 共八个槽位：每个工程保存一首完整的歌曲，包括音色、速度和混音。样式库经过压缩，腾出了空间。</sub></td>
+<td width="33%" valign="top" align="center"><img src="media/n-editor.webp" width="240" alt="SEQUENCER"><br><br><b>更清晰的编辑器</b><br><sub>标签页按三种颜色分组；SEQUENCER 页显示正在编写的样式（PATTERN ▶ 12），点击即可换成另一个。</sub></td>
+<td width="33%" valign="top" align="center"><img src="media/n-env-fm6.webp" width="240" alt="ENV"><br><br><b>FM6 与 ENV 页面</b><br><sub>在 FM6 音轨上，ENV 页面会提示它不起作用：每个 FM6 音色都有自己的包络。</sub></td>
+</tr>
+</table>
+
+<br>
+
+## 自 1.7 起：无线连接
 
 <table>
 <tr>
@@ -134,7 +151,7 @@
 <details>
 <summary><b>编辑器可以不接线使用吗？</b></summary>
 <br>
-暂时还不行：编辑器通过 USB 与 FM-1 通信。Bluetooth 传输音符、旋钮和时钟；Wi-Fi 传输 Ableton Link。无线编辑器计划在后续更新中推出。
+可以，自 1.8 起：通过 Mac 的网络 MIDI 会话（音频 MIDI 设置）经由 Wi-Fi 使用。模拟器的连接方式相同；Screen 需要 USB 线。固件更新仍需通过线缆进行。
 </details>
 
 <details>

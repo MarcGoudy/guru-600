@@ -12,6 +12,9 @@
  * Flash access goes through three hooks (also used by the host test):
  *   st_read(off, dst, n)   st_erase(off)   st_prog(off, src, n)
  */
+#ifndef FL_EXT_LO                               /* (host tests: no hal/fm1_flash.h; Guru-600 1.6.1's projects' place) */
+#define FL_EXT_LO 0x000EA000u
+#endif
 #define ST_MAGIC 0x554C4546u                   /* "FELU" */
 #define ST_SECTOR 4096u
 #define ST_PAYLOAD_OFF 256u
@@ -186,3 +189,7 @@ static int st_save(uint32_t obj, const void *src, uint32_t len) { return st_save
 /* (Guru-600 1.6.1's st_migrate moved the projects out of [0x97000, 0xA0000) at power-on: 1.7's app area takes that
  * range, and 1.7 is only installed over 1.6.1 (the installer's page installs 1.6.1 first), so it has no migration:
  * reading the old places now would read code) */
+
+/* Guru-600 1.8: the packing and the store of packed records (the pattern pool, the projects), on the same hooks */
+#include "lz.c"
+#include "crs.c"

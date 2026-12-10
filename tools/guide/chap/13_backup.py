@@ -15,14 +15,15 @@ CH("backup", "BACKUP: the whole FM-1 in one file", "BACKUP : tout le FM-1 dans u
     "La liste montre chaque partie du FM-1 et sa taille. LED allumée : la partie contient quelque chose ; EMPTY : rien à "
     "enregistrer. TOTAL : la taille de l'ensemble.") +
  table([("Line", "Ligne"), ("What it is", "Ce que c'est")], [
-     ["<b>CURRENT MUSIC</b>", ("The music as it is now: the four tracks, their sounds, steps and automation, the mix, the song.",
-                               "La musique telle qu'elle est : les quatre pistes, leurs sons, pas et automations, le mixage, le morceau.")],
+     ["<b>CURRENT MUSIC</b>", ("The music as it is now: the four tracks, their sounds, steps and automation, the mix, the lists of the song.",
+                               "La musique telle qu'elle est : les quatre pistes, leurs sons, pas et automations, le mixage, les listes du morceau.")],
+     ["<b>PATTERNS</b>", ("The pool of 126 patterns the lists of the song play (chapter {ch:song}).", "La réserve de 126 patterns que jouent les listes du morceau (chapitre {ch:song}).")],
      ["<b>SETTINGS</b>", ("The settings of the MENU (chapter {ch:settings}).", "Les réglages du MENU (chapitre {ch:settings}).")],
      ["<b>PROJECT A … D</b>", ("The four saved projects (chapter {ch:projects}).", "Les quatre projets enregistrés (chapitre {ch:projects}).")],
      ["<b>USER SOUNDS 1–16, 17–32</b>", ("The 32 USER sounds.", "Les 32 sons USER.")],
      ["<b>USER SOUNDS' FM6 PATCHES</b>", ("The FM6 patches of the USER sounds made with the FM6 engine.",
                                           "Les patchs FM6 des sons USER faits avec le moteur FM6.")],
-     ["<b>SAMPLE USR1 … USR3</b>", ("The three user samples (chapter {ch:samples}).", "Les trois échantillons de l'utilisateur (chapitre {ch:samples}).")],
+     ["<b>SAMPLE USR1, USR2</b>", ("The two user samples (chapter {ch:samples}).", "Les deux échantillons de l'utilisateur (chapitre {ch:samples}).")],
      ["<b>P600 PLACES</b>", ("The P600 sounds you saved over the 255 places (SAVE TO THIS PLACE, chapter {ch:sound}).",
                              "Les sons P600 enregistrés sur les 255 places (SAVE TO THIS PLACE, chapitre {ch:sound}).")],
      ["<b>FM6 VOICE BANK</b>", ("The FM6 voice bank loaded in the FM-1.", "La banque de voix FM6 chargée dans le FM-1.")],

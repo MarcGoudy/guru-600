@@ -47,6 +47,56 @@
 #define MIR_ROWS 124u            /* the rows remembered of a large rectangle (the graph strip: gfx.c CV_MAX) */
 #define MIR_SLOTS 2u             /* .. of that many (the graph, a banner)*/
 #define MIR_RAW 520u             /* RLE bytes per frame (a whole row of 240 always fits: 2 + 480 + 2) */
+/* (Guru-600 1.8, Marc: « je veux que tout fonctionne dans la 1.8 ») Screen and the emulator over Wi-Fi MIDI too: asked
+ * over Wi-Fi (usb.c sx_net as the frame came), the screen and the panel go back there (radio_guru.c nw_sysex_out: a
+ * long frame in pieces). The air is slower than the cable and loses a packet now and then (UDP, no journal): the
+ * animations get a smaller share, and the whole screen goes again every MIR_NET_FULL_MS once nothing has gone for
+ * MIR_NET_STILL_MS, which mends anything lost (measured on the FM-1, 9/12: a whole screen, 16.5 KB, takes 230 ms on the
+ * air, ~70 KB/s, the UI waiting meanwhile: so never while things move) */
+#define MIR_RATE_NET 120         /* bytes a millisecond for the animations, over Wi-Fi at 11 Mb/s (~350 KB/s measured
+                                  * on the FM-1, 9/12: a whole screen, 16.5 KB, in 47 ms; at 2 Mb/s it took 232) */
+#define MIR_RATE_SLOW 40         /* .. when the air is slow (wifi_own_tune.c falls back to 1 Mb/s on a weak signal) */
+#define MIR_SLOW_US16 (6u * 16u) /* the air is slow above 6 us a byte sent (16ths): 11 Mb/s ~2.8, 2 Mb/s ~14 */
+#define MIR_MIN_MS_NET 40u       /* a rectangle at most this often, over Wi-Fi (light: frame 4) */
+#define MIR_NET_FULL_MS 60000u   /* (the whole screen holds the UI 0.24 s: rarely, and the air seldom loses one) */
+#define MIR_NET_STILL_MS 1500u
+static uint8_t mir_net, lnk_net;           /* the screen / the panel link asked over Wi-Fi: they go back that way */
+static uint32_t mir_full_ms, mir_sent_ms;   /* the last whole screen again; the last frame sent */
+static uint32_t mir_us16_own;               /* over Wi-Fi: us a byte sent (16ths, a running mean of the larger frames) */
+#define mir_us16 mir_us16_own
+#if FM1B_WIFI
+#undef mir_us16
+#define mir_us16 (nx_us16 > mir_us16_own ? nx_us16 : mir_us16_own)   /* (1.8: the packets gathered, radio_guru.c, are what the air takes) */
+#endif
+#define mir_slow (mir_us16 > MIR_SLOW_US16)
+/* (9/12, measured while playing: the air's speed swings, a send then holds the FM-1 up to a second) over Wi-Fi the
+ * share is counted in time, not bytes: a quarter of each millisecond (MIR_TB_PER_MS us) may go to sending, saved up for
+ * MIR_TB_MAX us; what every send took (mir_send's, and the gathered packets', radio_guru.c) is taken from it; a large
+ * rectangle waits while it is spent (the catch-up sends the last picture) */
+#define MIR_TB_PER_MS 250
+#define MIR_TB_MAX 40000
+static int32_t mir_tb;
+static uint32_t mir_tb_ms, mir_tb_seen;
+static int32_t mir_tcredit(void)
+{
+    uint32_t dt = fm1_ms - mir_tb_ms;
+    mir_tb_ms = fm1_ms;
+    if (dt > (uint32_t)MIR_TB_MAX / MIR_TB_PER_MS)
+        dt = (uint32_t)MIR_TB_MAX / MIR_TB_PER_MS;
+    mir_tb += (int32_t)dt * MIR_TB_PER_MS;
+#if FM1B_WIFI
+    mir_tb -= (int32_t)(nx_us_all - mir_tb_seen);   /* (the gathered packets' time since) */
+    mir_tb_seen = nx_us_all;
+#endif
+    if (mir_tb > MIR_TB_MAX)
+        mir_tb = MIR_TB_MAX;
+    return mir_tb;
+}
+/* (9/12, Marc: « au début, mais après ça lag ») over Wi-Fi the share follows the air as measured: a quarter of the time
+ * at most (250 / us a byte = bytes a ms), whatever its speed, and for every large rectangle, not only the animations:
+ * the FM-1 never waits on the air more than that; the picture is what slows down */
+#define MIR_RATE_NOW (mir_net ? (mir_us16 ? (int32_t)(4000u / mir_us16 < (uint32_t)MIR_RATE_NET ? 4000u / mir_us16 + 1u : (uint32_t)MIR_RATE_NET) : MIR_RATE_NET) : MIR_RATE)
+#define MIR_MIN_NOW (mir_net ? MIR_MIN_MS_NET : MIR_MIN_MS)
 
 static struct {
     uint32_t last_ms;            /* the computer's last word */
@@ -91,9 +141,9 @@ static int32_t mir_credit(void)
 {
     uint32_t dt = fm1_ms - mir.credit_ms;
     mir.credit_ms = fm1_ms;
-    if (dt > (uint32_t)MIR_CREDIT / MIR_RATE)
-        dt = (uint32_t)MIR_CREDIT / MIR_RATE;
-    mir.credit += (int32_t)dt * MIR_RATE;
+    if (dt > (uint32_t)MIR_CREDIT / (uint32_t)MIR_RATE_NOW)
+        dt = (uint32_t)MIR_CREDIT / (uint32_t)MIR_RATE_NOW;
+    mir.credit += (int32_t)dt * MIR_RATE_NOW;
     if (mir.credit > MIR_CREDIT)
         mir.credit = MIR_CREDIT;
     return mir.credit;
@@ -102,13 +152,30 @@ static int32_t mir_credit(void)
 static void mir_send(uint32_t n)
 {
     uint32_t t0 = fm1_ticks();
+    mir_sent_ms = fm1_ms;
     mir_out[n++] = 0xF7;
     mir.st_bytes += n;
     mir_credit();
     mir.credit -= (int32_t)n;                         /* (all of it counts: the link is one) */
-    if (ota_wire_send(mir_out, n) < 0)               /* (no host, or it stopped reading for 200 ms: off) */
-        mir_on = 0;
-    mir.st_us += (fm1_ticks() - t0) / FM1_TICKS_PER_US;
+    if (ota_wire_send_to(mir_out, n, mir_net) < 0) {   /* (no host, or it stopped reading for 200 ms: off) */
+        if (mir_net) {                               /* (1.8: the air busy a moment: everything again, a little later) */
+            memset(mir.seen, 0, sizeof mir.seen);
+            memset(mir.slot, 0, sizeof mir.slot);
+            mir.pend = 1;
+            mir.skip_ms = fm1_ms;
+        } else
+            mir_on = 0;
+    }
+    {
+        uint32_t us = (fm1_ticks() - t0) / FM1_TICKS_PER_US;
+        mir.st_us += us;
+        if (mir_net)
+            mir_tb -= (int32_t)us;
+        if (mir_net && n >= 256u) {                   /* (1.8: how fast the air is now, from what a frame took) */
+            uint32_t v = us * 16u / n;
+            mir_us16_own = mir_us16_own ? mir_us16_own - mir_us16_own / 8u + v / 8u : v;
+        }
+    }
 }
 
 /* rectangle (x, y, w, h) about to get picture sum: 0 send it, 4 send it light (an animation), 1 it has it
@@ -129,11 +196,12 @@ static uint32_t mir_due(uint32_t sub, uint32_t x, uint32_t y, uint32_t w, uint32
             }
             light = now - mir.seen[i].chg < MIR_ANIM_MS && sub == 1u && w * h >= MIR_LIGHT_PX;
             mir.seen[i].chg = now;
-            if (w * h >= MIR_LIGHT_PX && (now - mir.seen[i].ms < MIR_MIN_MS || (light && mir_credit() < 0))) {
+            if (w * h >= MIR_LIGHT_PX && (now - mir.seen[i].ms < MIR_MIN_NOW || (light && mir_credit() < 0) ||
+                                          (mir_net && mir_tcredit() < 0))) {
                                              /* (a small one always goes at once: it costs little, and waiting
                                               * for the catch-up would leave it wrong while anything moves) */
                 if (w * h >= MIR_LIGHT_PX) {
-                    if (now - mir.seen[i].ms < MIR_MIN_MS) mir.st_min++; else mir.st_cred++;
+                    if (now - mir.seen[i].ms < MIR_MIN_NOW) mir.st_min++; else mir.st_cred++;
                 }
                 mir.pend = 1;
                 mir.skip_ms = now;
@@ -251,6 +319,54 @@ static void mir_flush(uint32_t sub, uint32_t x, uint32_t y, uint32_t w, uint32_t
     mir_send(k);
 }
 
+/* (Guru-600 1.8, over Wi-Fi: the air carries ~70 KB/s, a seventh of the cable) an animation as frame 4, the light
+ * picture the app still reads (screen.rs): half size, each 2 x 2 block's mean as one byte (r * 42 + g * 6 + b, r and b
+ * 0..5, g 0..6), runs of it (t >= 0x80: one byte for (t & 0x7F) + 1; else t + 1 bytes as they are); a quarter or less
+ * of the exact rows. The exact picture follows once it stops (the catch-up, MIR_PEND_MS) */
+static void mir_half(uint32_t x, uint32_t y, uint32_t w, uint32_t h, const uint16_t *px)
+{
+    uint8_t row[120];
+    uint32_t cw = (w + 1u) / 2u, r, r0 = 0, k = 0, i;
+    for (r = 0; r < h && mir_on; r += 2u) {
+        for (i = 0; i < cw; i++) {                   /* the block's mean, as RGB565 (px: the panel's byte order) */
+            uint32_t R = 0, G = 0, B = 0, c = 0, dy, dx;
+            for (dy = 0; dy < 2u && r + dy < h; dy++)
+                for (dx = 0; dx < 2u && 2u * i + dx < w; dx++) {
+                    uint32_t q = px[(r + dy) * w + 2u * i + dx];
+                    q = (q & 0xFFu) << 8 | (q >> 8 & 0xFFu);
+                    R += q >> 11; G += q >> 5 & 63u; B += q & 31u; c++;
+                }
+            R = (R * 5u + c * 31u / 2u) / (c * 31u);
+            G = (G * 6u + c * 63u / 2u) / (c * 63u);
+            B = (B * 5u + c * 31u / 2u) / (c * 31u);
+            row[i] = (uint8_t)(R * 42u + G * 6u + B);
+        }
+        if (k && k + cw + (cw + 127u) / 128u + 2u > MIR_RAW) {   /* (this half row might not fit: the rows so far) */
+            mir_flush(4, x, y + r0, w, r - r0, k);
+            r0 = r;
+            k = 0;
+        }
+        for (i = 0; i < cw;) {
+            uint32_t n = 1, s0 = i;
+            while (i + n < cw && n < 128u && row[i + n] == row[i])
+                n++;
+            if (n >= 3u) {                           /* a run */
+                mir_raw[k++] = (uint8_t)(0x80u | (n - 1u));
+                mir_raw[k++] = row[i];
+                i += n;
+                continue;
+            }
+            while (i < cw && i - s0 < 128u && !(i + 2u < cw && row[i] == row[i + 1u] && row[i] == row[i + 2u]))
+                i++;
+            mir_raw[k++] = (uint8_t)(i - s0 - 1u);   /* bytes as they are, up to the next run */
+            for (n = s0; n < i; n++)
+                mir_raw[k++] = row[n];
+        }
+    }
+    if (k && mir_on)
+        mir_flush(4, x, y + r0, w, h - r0, k);
+}
+
 /* rows r0 .. r1-1 of a strip, exactly (frames 1 of whole rows) */
 static void mir_rows(uint32_t x, uint32_t y, uint32_t w, const uint16_t *px, uint32_t r0, uint32_t r1)
 {
@@ -302,7 +418,13 @@ static void mir_blit(uint32_t x, uint32_t y, uint32_t w, uint32_t h, const uint1
         for (i = 0; i < MIR_SLOTS; i++)
             mir.slot[i].age = (uint8_t)(i == sl ? 0u : mir.slot[i].age + (mir.slot[i].age < 255u));
     }
-    if (due == 4u && sl < MIR_SLOTS && mir.slot[sl].used) {   /* an animation: only the rows that changed .. */
+    if (due == 4u && mir_net && mir_slow && w <= 240u) {   /* (1.8) over a slow air: an animation light, at half size (above) */
+        mir.st_light++;
+        mir_half(x, y, w, h, px);
+        if (sl < MIR_SLOTS)
+            mir.slot[sl].used = 0;                   /* (the computer holds no exact rows there now) */
+        sl = MIR_SLOTS;
+    } else if (due == 4u && sl < MIR_SLOTS && mir.slot[sl].used) {   /* an animation: only the rows that changed .. */
         for (r = 0; r < h && mir_on;) {
             uint32_t e;
             if (rs[r] == mir.slot[sl].row[r]) {
@@ -346,6 +468,8 @@ static struct {
 #ifdef FM1_NENC
     int32_t enc[FM1_NENC];       /* detents not sent yet (the USB busy) */
 #endif
+    uint8_t st[9];               /* (1.8) the place last told (lnk_where), st[8]: told at least once */
+    uint32_t st_ms;
     uint32_t qb[8], qn[8];       /* (Marc, 5/12) the keys' changes not sent yet, in order: a press let go before the USB */
     uint8_t qh, qt;              /* took it (the screen going out in Screen) is still sent, then its release */
 } lnk __attribute__((section(".pool")));
@@ -354,7 +478,59 @@ static struct {
  * is not lost: what it said is sent again at the next pass (the keys, the detents, the pot kept until gone) */
 static int lnk_send(const uint8_t *f, uint32_t n)
 {
-    return ota_wire_send(f, n) < 0 ? -1 : 0;
+    return ota_wire_send_to(f, n, lnk_net) < 0 ? -1 : 0;
+}
+
+/* (Guru-600 1.8, Marc 9/12: over Wi-Fi « c'est comme s'il ne prenait pas tous les crans ») where this FM-1 is: HOME or
+ * its page, the menu and its row, the selected track, the step bank and cursor. Told to the linked emulator on each
+ * change (and every 2 s), F0 7D 47 36 50 6 home page page' menu row sel bank cursor F7: the application hands it to
+ * its own firmware (frame 49 6, lnk_apply), which goes there. A detent lost on the air, or a hold the air shortened,
+ * no longer leaves the two apart */
+static void lnk_where(uint8_t *v)
+{
+    v[0] = ui.home ? 1u : 0u;
+    v[1] = (uint8_t)(ui.page & 0x7Fu);
+    v[2] = (uint8_t)(ui.page >> 7);
+    v[3] = (uint8_t)(ui.menu & 0x7Fu);
+    v[4] = (uint8_t)(ui.menu_sel & 0x7Fu);
+    v[5] = (uint8_t)(song.sel & 0x7Fu);
+    v[6] = (uint8_t)(ui.bank & 0x7Fu);
+    v[7] = (uint8_t)(ui.cursor & 0x7Fu);
+}
+static void lnk_apply(const uint8_t *v)              /* (the emulator's firmware: the FM-1's place, frame 49 6) */
+{
+    uint32_t page = (uint32_t)v[1] | (uint32_t)v[2] << 7;
+    if (v[5] < NTRK && v[5] != song.sel)
+        track_select(v[5]);
+    if (v[3] != ui.menu) {
+        if (!v[3])
+            menu_close();
+        else {
+            ui.menu = v[3];
+            ui.confirm = 0;
+            song.seq_mode = 0;
+            ui.force = 1;
+        }
+    }
+    if (v[3]) {
+        if (v[4] < MI_COUNT && v[4] != ui.menu_sel) {
+            ui.menu_sel = v[4];
+            ui.menu_row[menu_tab()] = (uint8_t)(ui.menu_sel - mtab_first(menu_tab()));
+            ui.force = 1;
+        }
+        return;
+    }
+    if (v[0]) {
+        if (!ui.home)
+            go_home();
+    } else if (page < NPAGES && (ui.home || ui.page != page)) {
+        ui.page = (uint8_t)page;
+        ui.fam_last[PAGES[page].fam] = (uint8_t)page;
+        ui.home = 0;
+        page_entered();
+    }
+    ui.bank = v[6];
+    ui.cursor = v[7];
 }
 
 static void lnk_tick(void)
@@ -405,6 +581,20 @@ static void lnk_tick(void)
 #else
     (void)p; (void)r; (void)e;
 #endif
+    {                                                /* (1.8) where it is, when it changes (and every 2 s) */
+        uint8_t w[8], f[15];
+        lnk_where(w);
+        if (!lnk.st[8] || memcmp(w, lnk.st, 8) || fm1_ms - lnk.st_ms > 2000u) {
+            f[0] = 0xF0; f[1] = 0x7D; f[2] = 0x47; f[3] = 0x36; f[4] = 50; f[5] = 6;
+            memcpy(f + 6, w, 8);
+            f[14] = 0xF7;
+            if (!lnk_send(f, sizeof f)) {
+                memcpy(lnk.st, w, 8);
+                lnk.st[8] = 1;
+                lnk.st_ms = fm1_ms;
+            }
+        }
+    }
     {
         int32_t v = master_knob / 16;
         if (lnk.pot < 0 || v - lnk.pot > 3 || lnk.pot - v > 3 || (v != lnk.pot && (v == 0 || v == 1023))) {
@@ -426,9 +616,12 @@ static void lnk_tick(void)
  * read no more, so the compiler could drop « lnk_quick = 0 » (main.c): the mark stayed, every start quick */
 static volatile uint32_t lnk_quick __attribute__((section(".noinit")));
 #endif
-static void lnk_restart(void)
+/* what this FM-1 plays kept in its flash: the autosave, the settings, the places (the restart below; and over Wi-Fi alone,
+ * frame 50 5, 1.8: the radio would take long to come back after a restart, so the emulator reads the memory as kept
+ * now, both going HOME) */
+static void lnk_keep(void)
 {
-#if FELUCCA_FLASH && defined(FM1_P3_PR_PWR)              /* (the device: not the host tests) */
+#if FELUCCA_FLASH && defined(FM1_P3_PR_PWR)
     if (flash_ok) {
         project_capture(&proj_scratch);
         proj_wire_gen++;
@@ -443,6 +636,12 @@ static void lnk_restart(void)
         }
 #endif
     }
+#endif
+}
+static void lnk_restart(void)
+{
+#if FELUCCA_FLASH && defined(FM1_P3_PR_PWR)              /* (the device: not the host tests) */
+    lnk_keep();
     lnk_quick = LNK_QUICK;
     fm1_reboot();
 #endif
@@ -455,7 +654,18 @@ static void mir_frame(const uint8_t *f, uint32_t n)
         lnk_restart();
         return;
     }
+    if (f[3] == 50u && n >= 5u && f[4] == 5u) {     /* (1.8) the panel link over Wi-Fi: kept, no restart */
+        lnk_keep();
+        return;
+    }
     if (f[3] == 50u && n >= 5u && f[4] == 4u) {     /* (Marc, 5/12) the panel link: to HOME, as the emulator starts there */
+        /* (1.8, Marc 9/12: over Wi-Fi the menu went out of step) no restart over Wi-Fi: what a start forgets is forgotten
+         * here too, the RAM's own way about (the row each MENU tab comes back to, the page each family comes back to,
+         * the step cursor), so that the emulator, just started, and this FM-1 take the same detents the same way */
+        ui.menu_sel = 0;
+        memset(ui.menu_row, 0, sizeof ui.menu_row);
+        memset(ui.fam_last, 0, sizeof ui.fam_last);
+        ui.bank = ui.cursor = ui.lane = 0;
         if (ui.menu)
             menu_close();                            /* (it goes HOME too) */
         else
@@ -464,9 +674,11 @@ static void mir_frame(const uint8_t *f, uint32_t n)
     }
     if (f[3] == 50u) {                               /* the panel link (above): on, again, or off */
         uint32_t on = n >= 5u && f[4] == 1u, e;
+        lnk_net = sx_net;                            /* (1.8: over Wi-Fi, the panel goes back that way) */
         lnk.last_ms = fm1_ms;
         mir.last_ms = fm1_ms;                        /* (it keeps the keys held from it alive too) */
         if (on && !lnk.on) {                         /* (asked: everything as it is now, at once) */
+            lnk.st[8] = 0;
             lnk.btn = lnk.notes = 0xFFFFFFFFu;
             lnk.qh = lnk.qt = 0;
             lnk.pot = -1;
@@ -487,7 +699,14 @@ static void mir_frame(const uint8_t *f, uint32_t n)
     mir.last_ms = fm1_ms;
     if (f[3] == 48u) {
         uint32_t on = n >= 5u && f[4] == 1u;
+        if (on && mir_on && mir_net != sx_net) {     /* (1.8: asked now the other way: everything again, that way) */
+            memset(mir.seen, 0, sizeof mir.seen);
+            memset(mir.slot, 0, sizeof mir.slot);
+            ui.force = 1;
+        }
+        mir_net = sx_net;
         if (on && !mir_on) {                         /* (asked: everything once, from the top) */
+            mir_full_ms = fm1_ms;                    /* (1.8: that is the whole screen already) */
             memset(mir.seen, 0, sizeof mir.seen);
             memset(mir.slot, 0, sizeof mir.slot);
             memset(mir.led, 0xFF, sizeof mir.led);   /* (the LEDs too: sent at once) */
@@ -500,7 +719,7 @@ static void mir_frame(const uint8_t *f, uint32_t n)
         if (!on)
             mir.stats = 0;
         mir_on = (uint8_t)on;
-        usb_tx_fast = (uint8_t)on;                   /* (usb.c: the link at full speed while it runs) */
+        usb_tx_fast = (uint8_t)(on && !mir_net);     /* (usb.c: the link at full speed while it runs) */
         if (!on)
             fm1_remote_btn = fm1_remote_notes = 0;
         return;
@@ -508,6 +727,8 @@ static void mir_frame(const uint8_t *f, uint32_t n)
     if (n >= 11u && f[4] == 0u) {                    /* the keys held */
         fm1_remote_btn = ((uint32_t)f[5] | (uint32_t)f[6] << 7) & 0x3FFFu;
         fm1_remote_notes = ((uint32_t)f[7] | (uint32_t)f[8] << 7 | (uint32_t)f[9] << 14 | (uint32_t)f[10] << 21) & 0x7FFFFFFu;
+    } else if (n >= 13u && f[4] == 6u) {             /* (1.8) the linked FM-1's place: go there (lnk_apply) */
+        lnk_apply(f + 5);
     } else if (n >= 7u && f[4] == 1u && f[5] < NE) { /* an encoder of the matrix: to its panel role */
         uint32_t r;
         int32_t c = (int32_t)f[6] - 64;
@@ -572,26 +793,47 @@ static void mir_tick(void)
         f[6] = (uint8_t)(ux.theme & 0x7Fu); f[7] = (uint8_t)(ux.theme >> 7 & 0x7Fu); f[8] = (uint8_t)(ux.theme >> 14);
         f[9] = 0xF7;
         mir.busy = 1;
-        if (ota_wire_send(f, sizeof f) >= 0) {
+        if (ota_wire_send_to(f, sizeof f, mir_net) >= 0) {
             mir.theme = ux.theme;
             mir.theme_ok = 1;
         }
         mir.busy = 0;
     }
     if (mir_on && mir.stats && !mir.busy && fm1_ms - mir.st_ms >= 1000u) {   /* F0 7D 47 36 48 5 <8 x 3 x 7 bits> F7 */
-        uint32_t v[8], i, k = 6;
+        uint32_t v[13], i, k = 6;
         v[0] = mir.st_big; v[1] = mir.st_sent; v[2] = mir.st_min; v[3] = mir.st_cred;
+#if FM1B_WIFI
+        mir.st_us += nx_st_us;                       /* (the gathered packets' sending too) */
+        nx_st_us = 0;
+#endif
         v[4] = mir.st_us / 1000u; v[5] = mir.st_bytes; v[6] = fm1_ms - mir.st_ms; v[7] = mir.st_light;
+        v[8] = v[9] = v[10] = v[11] = v[12] = 0;
+#if FM1B_WIFI
+        {                                            /* (1.8, tests) the air: signal, retried, lost, fallen back, falls */
+            struct plat_wifi_quality q;
+            struct plat_wifi_tune t;
+            if (plat_wifi_quality(&q)) { v[8] = (uint32_t)(-q.rssi) & 0x7Fu; v[9] = q.retried; v[10] = q.lost; }
+            if (plat_wifi_tune_info(&t)) { v[11] = t.rate_slow; v[12] = t.falls; }
+            v[11] |= mir_us16 << 1;
+        }
+#endif
         mir.busy = 1;
         mir_out[0] = 0xF0; mir_out[1] = 0x7D; mir_out[2] = 0x47; mir_out[3] = 0x36; mir_out[4] = 48; mir_out[5] = 5;
-        for (i = 0; i < 8u; i++) {
+        for (i = 0; i < 13u; i++) {
             mir_out[k++] = (uint8_t)(v[i] & 0x7Fu); mir_out[k++] = (uint8_t)(v[i] >> 7 & 0x7Fu); mir_out[k++] = (uint8_t)(v[i] >> 14 & 0x7Fu);
         }
         mir_out[k++] = 0xF7;
-        ota_wire_send(mir_out, k);
+        ota_wire_send_to(mir_out, k, mir_net);
         mir.busy = 0;
         mir.st_ms = fm1_ms;
         mir.st_big = mir.st_sent = mir.st_min = mir.st_cred = mir.st_us = mir.st_bytes = mir.st_light = 0;
+    }
+    if (mir_on && mir_net && !mir.busy && fm1_ms - mir_full_ms > MIR_NET_FULL_MS && fm1_ms - mir_sent_ms > MIR_NET_STILL_MS) {   /* (1.8: what the air lost) */
+        mir_full_ms = fm1_ms;
+        memset(mir.seen, 0, sizeof mir.seen);
+        memset(mir.slot, 0, sizeof mir.slot);
+        memset(mir.led, 0xFF, sizeof mir.led);
+        ui.force = 1;
     }
     if (mir_on && mir.pend && fm1_ms - mir.skip_ms > MIR_PEND_MS) {
         mir.pend = 0;

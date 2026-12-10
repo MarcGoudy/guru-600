@@ -1,0 +1,10 @@
+[
+ {
+  "name": "bt_ask",
+  "prelude": false,
+  "keys": [
+   "wait 1500"
+  ],
+  "flash": false
+ }
+]

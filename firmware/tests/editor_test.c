@@ -9,6 +9,7 @@ static unsigned char host_samples[3][0x14000];
 #define FELUCCA_VERSION "TEST"
 #define FELUCCA_CDC 1                                    /* (as the firmware: MENU > USB SERIAL switches the console) */
 #define main hostsim_main
+#define LISTS_REAL 1                               /* (Guru-600 1.8: the pool and the lists, lists_real.h) */
 #include "hostsim.c"
 #undef main
 #define MENU_N (32u + FELUCCA_CPU2)                  /* 1.6.1 (core.h FELUCCA_CPU2, the default): 2ND CORE, id 32; Guru-600:
@@ -77,6 +78,16 @@ static int st_read(uint32_t off, void *p, uint32_t n) { (void)off; (void)p; (voi
 static int st_prog(uint32_t off, const void *p, uint32_t n) { (void)off; (void)p; (void)n; return -1; }
 static int st_erase(uint32_t off) { (void)off; return -1; }
 #include "../firmware/src/storage.c"
+#define LISTS_RAM_NOR 1
+#include "lists_real.h"                   /* (Guru-600 1.8) */
+/* (1.8) a project record of any format (zero padded to a store) into slot s of the projects' store */
+static int proj_plant(uint32_t s, const void *b, uint32_t n)
+{
+    static project_store_t t;
+    memset(&t, 0, sizeof t);
+    memcpy(&t, b, n < sizeof t ? n : sizeof t);
+    return proj_put(s, &t);
+}
 #include "../firmware/src/editor.c"
 
 static int check(const char *what, int ok)
@@ -91,7 +102,10 @@ static void reset(void)
     memset(&chain, 0, sizeof chain); chain_defaults(&chain_config);
     memset(&ed_w, 0, sizeof ed_w); memset(&ui, 0, sizeof ui);
     memset(&favorites, 0, sizeof favorites); memset(&settings, 0, sizeof settings); settings_init();
-    memset(proj_slot, 0, sizeof proj_slot); memset(up_bank, 0, sizeof up_bank);
+    proj_one_s = 0xFFu;   /* (1.8: the projects' store; no copy in RAM) */
+#if !FELUCCA_FLASH
+    memset(proj_ram, 0, sizeof proj_ram);
+#endif memset(up_bank, 0, sizeof up_bank);
     memset(&um, 0, sizeof um); memset(usr_nz, 0, sizeof usr_nz);
     host_progress = 1; host_erases = host_writes = host_wire_n = 0;
     transport_req = panic_req = 0; sx_ready = sx_collect = sx_busy = 0;
@@ -155,22 +169,23 @@ static int motion_locks(void)
     /* 1.2 (INFO 41 01 00 01): 128 records; ops 1..7 reply as before (max 64, at most 64 records), op 8 all of them */
     {
         uint32_t i, ok = 1;
-        for (i = 0; i < MOTION_MAX - 1u; i++)            /* 127 on track 2: two ids a step */
+        const uint32_t M = MOTION_TRK;                   /* (Guru-600 1.8: a track holds a pattern's 63) */
+        for (i = 0; i < M - 1u; i++)                     /* 62 on track 2 */
             ok &= !motion_set_event(&trk[1], i % NSTEP, i < NSTEP ? P_REV : P_DLY, (int16_t)(i % 100u));
         a[1] = 5; a[2] = 63; a[3] = P_PAN; a[4] = (uint8_t)((-3 + 8192) & 127); a[5] = (uint8_t)((-3 + 8192) >> 7);
-        n = request(ED_MOTION, a, 6);                   /* the 128th: a lock of PAN -3 */
-        ok &= host_wire[6] == 0 && motion.count == MOTION_MAX && host_wire[8] == 64 && host_wire[9] == 64 &&
-              n == 5u + 5u + 64u * 4u + 64u + 1u;
-        bad += check("MOTION 1.2: 128 records on one track; op 5's reply as before: max 64, its first 64 listed", ok);
+        n = request(ED_MOTION, a, 6);                   /* the 63rd: a lock of PAN -3 */
+        ok &= host_wire[6] == 0 && motion.count == M && host_wire[8] == M && host_wire[9] == 64 &&
+              n == 5u + 5u + M * 4u + M + 1u;
+        bad += check("MOTION 1.8: a track's 63 records; op 5's reply as before (max 64), all listed", ok);
         a[1] = 3; a[2] = 0; a[3] = P_CHOR; a[4] = 0; a[5] = 64;
         n = request(ED_MOTION, a, 6);
-        bad += check("  the 129th: rc 2 (full)", host_wire[6] == 2 && motion.count == MOTION_MAX);
+        bad += check("  the 64th on the track: rc 2 (full)", host_wire[6] == 2 && motion.count == M);
         a[1] = 8; n = request(ED_MOTION, a, 2);
-        ok = n == 5u + 7u + 128u * 4u + 128u + 1u && host_wire[8] == 0 && host_wire[9] == 1 && host_wire[10] == 0 &&
-             host_wire[11] == 1 && host_wire[12 + 127u * 4u] == 63 && host_wire[13 + 127u * 4u] == P_PAN &&
-             ed_rv(&host_wire[14 + 127u * 4u]) == -3 && host_wire[12 + 128u * 4u + 127u] == 1 &&
-             host_wire[12 + 128u * 4u] == 0 && n <= sizeof ed_out;
-        bad += check("  op 8: count and max as two 7-bit bytes (128), all 128 records, then their kinds", ok);
+        ok = n == 5u + 7u + M * 4u + M + 1u && host_wire[8] == M && host_wire[9] == 0 && host_wire[10] == M &&
+             host_wire[11] == 0 && host_wire[12 + (M - 1u) * 4u] == 63 && host_wire[13 + (M - 1u) * 4u] == P_PAN &&
+             ed_rv(&host_wire[14 + (M - 1u) * 4u]) == -3 && host_wire[12 + M * 4u + M - 1u] == 1 &&
+             host_wire[12 + M * 4u] == 0 && n <= sizeof ed_out;
+        bad += check("  op 8: count and max (a track's 63) as two 7-bit bytes, all the records, then their kinds", ok);
         a[1] = 8; a[2] = 0;
         bad += check("  op 8 with a further byte: no reply", !request(ED_MOTION, a, 3));
         motion_clear(&trk[1]);
@@ -199,7 +214,8 @@ static int preferences(void)
         host_wire[e - 26] == 0x4E && host_wire[e - 25] == 1 && host_wire[e - 24] == MENU_N &&   /* MENU settings: 33 items (1.6.1: 2ND CORE; a FELUCCA_CPU2=0 build 32) */
         host_wire[e - 23] == 0x52 && host_wire[e - 22] == 1 && host_wire[e - 21] == 4 &&   /* RATCH */
         host_wire[e - 20] == 0x4C && host_wire[e - 19] == 1 && host_wire[e - 18] == 1 &&   /* 1.1 parameter locks */
-        host_wire[e - 17] == 0x41 && host_wire[e - 16] == 1 && host_wire[e - 15] == 0 && host_wire[e - 14] == 1 &&   /* 1.2: 128 */
+        host_wire[e - 17] == 0x41 && host_wire[e - 16] == 1 && host_wire[e - 15] == (MOTION_MAX & 127u) &&
+        host_wire[e - 14] == MOTION_MAX >> 7 &&   /* 1.2: 128; Guru-600 1.8: 252 (63 a track) */
         host_wire[e - 13] == 0x54 && host_wire[e - 12] == 1 && host_wire[e - 11] == NUDGE_DIV &&   /* 1.2: NUDGE */
         host_wire[e - 10] == 0x57 && host_wire[e - 9] == 1 && host_wire[e - 8] == NTRK &&   /* 1.2: SONG lanes */
         host_wire[e - 7] == 0x56 && host_wire[e - 6] == 1 && host_wire[e - 5] == 32 &&   /* 1.4.1: FM6 voice bank */
@@ -501,7 +517,7 @@ static int song_protocol(void)
             trk[0].p[P_SQNT] = 1; chain.running = 1;
             request(ED_SET, q, 4);
             chain.running = 0;
-            bad += check("SET of QUANTIZE waits while a song plays (its slots set it)", trk[0].p[P_SQNT] == 1);
+            bad += check("SET of QUANTIZE while a song plays: set (1.8: the lists' patterns own no parameter)", trk[0].p[P_SQNT] == 0);
         }
     }
     return bad;
@@ -509,7 +525,7 @@ static int song_protocol(void)
 
 static int malformed_saves(void)
 {
-    static const uint8_t slot[] = {1, 4}, name[] = {0, 'X', 0, 'Y'};
+    static const uint8_t slot[] = {1, 8}, name[] = {0, 'X', 0, 'Y'};   /* (1.8: A..H, 8 the first invalid) */
     const uint8_t save[] = {1, 0};
     project_store_t old;
     int bad = 0;
@@ -519,10 +535,10 @@ static int malformed_saves(void)
     bad += check("UP_STORE rejects bytes after its name terminator without saving",
                  request(ED_UP_STORE, name, sizeof name) == 8u && host_wire[6] == 1 && !up_used(0));
     bad += check("a successful PROJECT save confirms its slot", request(ED_PROJECT, save, sizeof save) == 9u && project_used(0));
-    old = proj_slot[0];
+    old = *proj_get(0);
     TSEL->p[P_LEVEL] = 21; song.playing = 1; host_progress = 0;
     bad += check("PROJECT never confirms an old used slot when STOP timed out",
-                 !request(ED_PROJECT, save, sizeof save) && !memcmp(&old, &proj_slot[0], sizeof old));
+                 !request(ED_PROJECT, save, sizeof save) && !memcmp(&old, proj_get(0), sizeof old));
     return bad;
 }
 

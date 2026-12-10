@@ -883,11 +883,14 @@ static int pc_test(void)
     }
     bad += check("  every engine: 0.. its presets in PRESETS' order (no alias twice); past the last ignored", ok);
     set_engine_of(t, ENGI_SAMPLE);
+    /* (Guru-600 1.8: FLUTE and SAX retired, aliases of PIANO as TRANH and PERC: SAMPLE has one preset, PIANO) */
+    pc(0, 0); frame();
+    ok = t->preset == 0u && str_eq(ENGINES[ENGI_SAMPLE]->presets[t->preset].name, "PIANO");
     pc(0, 1); frame();
-    ok = str_eq(ENGINES[ENGI_SAMPLE]->presets[t->preset].name, "FLUTE");
+    ok &= t->preset == 0u;
     pc(0, 4); frame();
-    ok &= t->eng_req == ENGI_SAMPLE && str_eq(ENGINES[ENGI_SAMPLE]->presets[t->preset].name, "FLUTE");
-    bad += check("  SAMPLE: PC 1 is FLUTE (not PIANO's alias); PC 4 (once PERC) does not turn the track into DRUM", ok);
+    ok &= t->eng_req == ENGI_SAMPLE && t->preset == 0u;
+    bad += check("  SAMPLE: PC 0 is PIANO; PC 1 (once FLUTE) and PC 4 (once PERC) past the last: ignored, never DRUM", ok);
 
     /* DRUM: the kits as KIT steps through them */
     {

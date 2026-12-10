@@ -84,6 +84,30 @@
   "fr": "Ensuite, l'éditeur se connecte tout seul à l'ouverture et quand vous branchez le FM-1. Débranché, le voyant s'éteint et l'étiquette revient à CONNECT FM-1 ; les valeurs restent affichées."
  },
  {
+  "en": "Without a cable, over Wi-Fi (1.8)",
+  "fr": "Sans câble, par le Wi-Fi (1.8)"
+ },
+ {
+  "en": "With the FM-1 on your Wi-Fi network and a network MIDI session open on the Mac (the FM-1's user guide, chapter on Bluetooth, Wi-Fi and MIDI, gives the settings), the editor finds the FM-1 in the session when no FM-1 is plugged in by USB.",
+  "fr": "Quand le FM-1 est sur votre réseau Wi-Fi et qu'une session MIDI réseau est ouverte sur le Mac (la notice du FM-1, chapitre sur le Bluetooth, le Wi-Fi et le MIDI, en donne les réglages), l'éditeur trouve le FM-1 dans la session si aucun FM-1 n'est branché en USB."
+ },
+ {
+  "en": "Switch the FM-1 on, without the cable, and wait a few seconds, the time it takes to connect: on the FM-1, MENU › NETWORK › MIDI shows CONNECTED.",
+  "fr": "Allumez le FM-1, sans le câble, et attendez quelques secondes, le temps que la connexion se fasse : sur le FM-1, MENU › NETWORK › MIDI affiche CONNECTED."
+ },
+ {
+  "en": "Click <b>CONNECT FM-1</b>. Clicked too early, the editor says that the FM-1 is not in the network session yet: click again a few seconds later.",
+  "fr": "Cliquez sur <b>CONNECT FM-1</b>. Si vous cliquez trop tôt, l'éditeur indique que le FM-1 n'est pas encore dans la session réseau : recliquez quelques secondes plus tard."
+ },
+ {
+  "en": "Everything in this guide works over Wi-Fi, a little more slowly than by USB.",
+  "fr": "Tout ce que décrit ce guide fonctionne par le Wi-Fi, un peu moins vite que par l'USB."
+ },
+ {
+  "en": "<b>One editor at a time</b>: two editors open together (two tabs, or the application and a tab) disturb each other and disconnect.",
+  "fr": "<b>Un seul éditeur à la fois</b> : deux éditeurs ouverts ensemble (deux onglets, ou l'application et un onglet) se gênent et se déconnectent."
+ },
+ {
   "en": "With the Guru-600 application on a Mac",
   "fr": "Avec l'application Guru-600 sur Mac"
  },
@@ -192,8 +216,8 @@
   "fr": "Les onglets et les boutons à côté"
  },
  {
-  "en": "SOUND, SEQUENCER, SONG, ARP, FX, MOD, TRACKS, PROJECTS, SAMPLES, BACKUP, SETTINGS: click one to show its page. Each has its chapter in this guide. A click on the Guru-600 logo brings back the SOUND page.",
-  "fr": "SOUND, SEQUENCER, SONG, ARPÉGIATEUR, EFFETS, MODULATION, TRACKS, PROJECTS, SAMPLES, BACKUP, SETTINGS : cliquez sur l'un d'eux pour afficher sa page. Chacun a son chapitre dans ce guide. Un clic sur le logo Guru-600 ramène à la page SOUND."
+  "en": "SOUND, MOD, FX, SAMPLES, ARP, SEQUENCER, TRACKS, SONG, PROJECTS, BACKUP, SETTINGS: click one to show its page. Each has its chapter in this guide. A click on the Guru-600 logo brings back the SOUND page. They go in three families joined by a line: the sound (SOUND to SAMPLES), the music (ARP to PROJECTS), the machine (BACKUP, SETTINGS); the tab shown lights in its family's color, yellow, orange or red.",
+  "fr": "SON, MODULATION, EFFETS, SAMPLES, ARPÉGIATEUR, SÉQUENCEUR, PISTES, MORCEAU, PROJETS, SAUVEGARDE, RÉGLAGES : cliquez sur l'un d'eux pour afficher sa page. Chacun a son chapitre dans ce guide. Un clic sur le logo Guru-600 ramène à la page SON. Ils forment trois familles reliées par un trait : le son (SON à SAMPLES), la musique (ARPÉGIATEUR à PROJETS), la machine (SAUVEGARDE, RÉGLAGES) ; l'onglet affiché s'allume dans la couleur de sa famille, jaune, orange ou rouge."
  },
  {
   "en": "The bulb button. LIT or FLAT: the lights glow as on a lit panel, or plain colors. Kept by the browser (also SETTINGS › EDITOR › LIGHTING).",
@@ -772,28 +796,672 @@
   "fr": "Sur le FM-1, maintenez SAVE 1 s : cela annule le dernier chargement de son de la piste, et le son modifié revient."
  },
  {
-  "en": "Each track has its own sequence of up to 64 steps, with chords, ties, accents, slides, chance, velocity and repeats. The SEQUENCER page shows the selected track's: its settings at the top, the notes in the middle (STEPS), the details of each step below (DETAIL), and the automation on the right. ▶ at the top starts the four tracks together.",
-  "fr": "Chaque piste a sa propre séquence, jusqu'à 64 pas, avec accords, liaisons, accents, glissés, probabilité, vélocité et répétitions. La page SEQUENCER montre celle de la piste choisie : ses réglages en haut, les notes au milieu (STEPS), le détail de chaque pas en dessous (DETAIL), et l'automation à droite. ▶ en haut lance les quatre pistes ensemble."
+  "en": "The MOD page gathers what moves the sound beyond the Prophet-600's panel: the modulation matrix, the LFO's other settings, the voice modes and the envelope's destinations. ACTIVE, on the right, lists everything that modulates the sound now.",
+  "fr": "La page MODULATION rassemble ce qui fait bouger le son au-delà de la façade du Prophet-600 : la matrice de modulation, les autres réglages du LFO, les modes de voix et les destinations de l'enveloppe. ACTIVE, à droite, liste tout ce qui module le son en ce moment."
  },
  {
-  "en": "The SEQUENCER page.",
-  "fr": "La page SEQUENCER."
+  "en": "The MOD page.",
+  "fr": "La page MODULATION."
  },
  {
-  "en": "SEQUENCE",
-  "fr": "SEQUENCE"
+  "en": "Loading a P600 sound resets this page, except TO AMP and the amounts of slots 3 and 4. Keep your settings with STORE THE TRACK'S SOUND (a USER sound) or a project (chapter {ch:projects}).",
+  "fr": "Charger un son P600 réinitialise cette page, sauf TO AMP et les quantités des emplacements 3 et 4. Gardez vos réglages avec STORE THE TRACK'S SOUND (un son USER) ou un projet (chapitre {ch:projects})."
  },
  {
-  "en": "The number of steps of the sequence. The steps beyond it are dimmed.",
-  "fr": "Le nombre de pas de la séquence. Les pas au-delà sont assombris."
+  "en": "MOD MATRIX",
+  "fr": "MOD MATRIX"
  },
  {
-  "en": "The length of a step, in note values of the tempo.",
-  "fr": "La durée d'un pas, en valeurs de notes du tempo."
+  "en": "The modulation matrix: four slots per track, each sending a source to a destination, in addition to the routings above.",
+  "fr": "La matrice de modulation : quatre emplacements par piste, chacun envoyant une source vers une destination, en plus des liaisons ci-dessus."
+ },
+ {
+  "en": "The source: OFF, LFO, ENV, VEL (velocity), KEY (the note), RAND (random per note), MODW (mod wheel), AT (aftertouch), EXPR (expression pedal), S&H, SLEW (a smoothed S&H).",
+  "fr": "La source : OFF, LFO, ENV, VEL (vélocité), KEY (la note), RAND (au hasard à chaque note), MODW (molette), AT (aftertouch), EXPR (pédale d'expression), S&H, SLEW (un S&H adouci)."
+ },
+ {
+  "en": "11 choices",
+  "fr": "11 choix"
+ },
+ {
+  "en": "The destination: PITCH, CUT, SHP, AMP, PAN, the effect sends DIST CHO DLY REV, RATE (the LFO's speed), VIB (vibrato depth), the P600's own settings (WAVE A, FREQ A, WAVE B, FREQ B, CUTOFF, RESONANCE, MIXER, ENV AMOUNT), DEPTH (the LFO's depth), VEL (the note's velocity), TIME (a step plays slightly late).",
+  "fr": "La destination : PITCH, CUT, SHP, AMP, PAN, les envois d'effets DIST CHO DLY REV, RATE (vitesse du LFO), VIB (profondeur du vibrato), les réglages propres au P600 (WAVE A, FREQ A, WAVE B, FREQ B, CUTOFF, RESONANCE, MIXER, ENV AMOUNT), DEPTH (profondeur du LFO), VEL (vélocité de la note), TIME (un pas joue légèrement en retard)."
+ },
+ {
+  "en": "23 choices",
+  "fr": "23 choix"
+ },
+ {
+  "en": "The amount, positive or negative. A double click: 0.",
+  "fr": "La quantité, positive ou négative. Un double clic : 0."
+ },
+ {
+  "en": "Fields ◀ ▶: click an arrow, or scroll over the field. After the last value comes the first.",
+  "fr": "Champs ◀ ▶ : cliquez sur une flèche, ou faites défiler au-dessus du champ. Après la dernière valeur revient la première."
+ },
+ {
+  "en": "<b>On a P600 track, slots 3 and 4 belong to the sound</b>: VEL › CUT (EXTRAS › VEL > FLT on the SOUND page) and MODW › DEPTH (EXTRAS › WHEEL). Their amounts are those knobs. Slots 1 and 2 are free for your own modulations.",
+  "fr": "<b>Sur une piste P600, les emplacements 3 et 4 appartiennent au son</b> : VEL › CUT (EXTRAS › VEL > FLT sur la page SOUND) et MODW › DEPTH (EXTRAS › WHEEL). Leurs quantités sont ces boutons. Les emplacements 1 et 2 sont libres pour les vôtres."
+ },
+ {
+  "en": "MODW, AT and EXPR come from a MIDI keyboard (or SELECT = MODW for the mod wheel). Until a value is received, MODW and AT are at 0 and EXPR at full.",
+  "fr": "MODW, AT et EXPR viennent d'un clavier MIDI (ou de SELECT = MODW pour la molette). Tant que rien n'est reçu, MODW et AT valent 0 et EXPR le maximum."
+ },
+ {
+  "en": "The editor's MOD wheel, under the keyboard, also drives MODW.",
+  "fr": "La molette MOD de l'éditeur, sous le clavier, pilote aussi MODW."
+ },
+ {
+  "en": "OFF (FREQUENCY on the SOUND page sets the speed) or a note value, 4BAR to 1/32, that follows the tempo.",
+  "fr": "OFF (FREQUENCY sur la page SOUND règle la vitesse) ou une valeur de note, de 4BAR à 1/32, qui suit le tempo."
+ },
+ {
+  "en": "NOTE: the wave restarts at each note. FREE: it runs freely.",
+  "fr": "NOTE : l'onde repart à chaque note. FREE : elle tourne librement."
+ },
+ {
+  "en": "2 choices",
+  "fr": "2 choix"
+ },
+ {
+  "en": "BI: up and down around the setting. UNI: only above it.",
+  "fr": "BI : au-dessus et au-dessous du réglage. UNI : seulement au-dessus."
+ },
+ {
+  "en": "Where the wave starts at each note.",
+  "fr": "Où l'onde commence à chaque note."
+ },
+ {
+  "en": "Time for the LFO to come in after the note starts: a delayed vibrato.",
+  "fr": "Temps d'arrivée du LFO après le début de la note : un vibrato retardé."
+ },
+ {
+  "en": "Volume: tremolo.",
+  "fr": "Volume : trémolo."
+ },
+ {
+  "en": "VOICE",
+  "fr": "VOICE"
+ },
+ {
+  "en": "How many notes the track plays at once. POLY (up to six notes), MONO (one note, each note restarts the envelopes), LEGATO (one note, the envelopes restart only after a gap), UNISON (all the voices on one note: the SOUND page's UNISON).",
+  "fr": "Combien de notes la piste joue à la fois. POLY (jusqu'à six notes), MONO (une note, chaque note relance les enveloppes), LEGATO (une note, les enveloppes ne repartent qu'après un silence), UNISON (toutes les voix sur une note : l'UNISON de la page SOUND)."
+ },
+ {
+  "en": "4 modes",
+  "fr": "4 modes"
+ },
+ {
+  "en": "How the glide is timed: RATE (a constant speed: a wide interval takes longer) or TIME (always the same time).",
+  "fr": "Mode du glide : RATE (vitesse constante : un grand intervalle prend plus de temps) ou TIME (toujours le même temps)."
+ },
+ {
+  "en": "In MONO and LEGATO, which note sounds when you hold several: LAST, LOW or HIGH.",
+  "fr": "En MONO et LEGATO, la note qui sonne quand vous en tenez plusieurs : LAST (la dernière), LOW (la plus grave) ou HIGH (la plus aiguë)."
+ },
+ {
+  "en": "3 choices",
+  "fr": "3 choix"
+ },
+ {
+  "en": "How notes take voices: ROTATE (in rotation, so a note's release keeps ringing) or REUSE (a repeated note takes its own voice back).",
+  "fr": "Attribution des voix : ROTATE (à tour de rôle : la fin d'une note continue ainsi de sonner) ou REUSE (une note répétée reprend sa propre voix)."
+ },
+ {
+  "en": "The four tracks share the FM-1's eight voices: a P600 track takes six at most, fewer if the other tracks are playing many notes.",
+  "fr": "Les quatre pistes se partagent les huit voix du FM-1 : une piste P600 en prend six au plus, moins si les autres pistes jouent beaucoup de notes."
+ },
+ {
+  "en": "ENVELOPE",
+  "fr": "ENVELOPE"
+ },
+ {
+  "en": "The amplifier's envelope (AMPLIFIER on the SOUND page) also moves other settings, by a positive or negative amount.",
+  "fr": "L'enveloppe de l'amplificateur (AMPLIFIER sur la page SOUND) fait aussi bouger d'autres réglages, d'une quantité positive ou négative."
+ },
+ {
+  "en": "ON: ATTACK, DECAY and RELEASE become note values (1/16, 1/4, 2BAR…) that follow the tempo.",
+  "fr": "ON : ATTACK, DECAY et RELEASE deviennent des valeurs de notes (1/16, 1/4, 2BAR…) qui suivent le tempo."
+ },
+ {
+  "en": "To the cutoff, on top of the filter's own envelope.",
+  "fr": "Vers la coupure, en plus de l'enveloppe propre au filtre."
+ },
+ {
+  "en": "To the pitch.",
+  "fr": "Vers la hauteur."
+ },
+ {
+  "en": "To the pulse widths.",
+  "fr": "Vers les largeurs d'impulsion."
+ },
+ {
+  "en": "ACTIVE",
+  "fr": "ACTIVE"
+ },
+ {
+  "en": "Every modulation at work, as <i>source</i> → <i>destination</i> and its amount: the matrix slots in use, the LFO's destinations (SOUND page and TO AMP), the POLY-MOD and the envelope's destinations. — : none.",
+  "fr": "Chaque modulation à l'œuvre, sous la forme <i>source</i> → <i>destination</i> et sa quantité : les emplacements de la matrice utilisés, les destinations du LFO (page SOUND et TO AMP), la POLY-MOD et les destinations de l'enveloppe. — : aucune."
+ },
+ {
+  "en": "A modulation does nothing.",
+  "fr": "Une modulation ne fait rien."
+ },
+ {
+  "en": "Its SOURCE, DESTINATION or AMOUNT is at OFF or 0; MODW, AT and EXPR need a MIDI keyboard or the editor's MOD wheel.",
+  "fr": "Sa SOURCE, sa DESTINATION ou son AMOUNT est sur OFF ou 0 ; MODW, AT et EXPR demandent un clavier MIDI ou la molette MOD de l'éditeur."
+ },
+ {
+  "en": "My modulations are gone.",
+  "fr": "Mes modulations ont disparu."
+ },
+ {
+  "en": "A P600 sound was loaded: it resets the page. Keep them in a USER sound or a project.",
+  "fr": "Un son P600 a été chargé : il réinitialise la page. Gardez-les dans un son USER ou un projet."
+ },
+ {
+  "en": "The FX page follows the sound's path. Under <b>TRACK</b> <i>n</i>, the selected track's own effects: DIST and INSERT, then the SLICER, then the SENDS. Under <b>ALL TRACKS</b>, the effects the four tracks share, in the order of the sends (CHORUS, DELAY, REVERB), and MASTER on the right. A shared effect the track sends nothing to is dimmed and says <b>TRACK</b> <i>n</i> <b>· SEND 0 %</b>: its knobs still work for the other tracks.",
+  "fr": "La page EFFETS suit le trajet du son. Sous <b>TRACK</b> <i>n</i>, les effets propres à la piste choisie : DIST et INSERT, puis le SLICER, puis les SENDS. Sous <b>ALL TRACKS</b>, les effets communs aux quatre pistes, dans l'ordre des envois (CHORUS, DELAY, REVERB), et MASTER à droite. Un effet commun auquel la piste n'envoie rien est estompé et indique <b>TRACK</b> <i>n</i> <b>· SEND 0 %</b> : ses boutons agissent toujours pour les autres pistes."
+ },
+ {
+  "en": "The FX page.",
+  "fr": "La page EFFETS."
+ },
+ {
+  "en": "INSERT",
+  "fr": "INSERT"
+ },
+ {
+  "en": "<b>DIST</b>, the first knob: the track's own distortion, at the very start of its path. It is part of the sound: loading a sound sets it again.",
+  "fr": "<b>DIST</b>, le premier bouton : la distorsion propre à la piste, au tout début de son trajet. Elle fait partie du son : charger un son la redéfinit."
+ },
+ {
+  "en": "An effect inserted on the track. Choose its <b>TYPE</b>; its three knobs take the names of that type. <b>MIX</b>: how much of the effect is heard against the dry sound.",
+  "fr": "Un effet inséré sur la piste. Choisissez son <b>TYPE</b> ; ses trois boutons prennent les noms de ce type. <b>MIX</b> : la part d'effet entendue par rapport au son direct."
+ },
+ {
+  "en": "Two INSERTs follow each other on the track: the sound goes through INSERT 1, then INSERT 2 (for example a phaser then a flanger). The buttons <b>1</b> and <b>2</b> above DIST choose which one the TYPE grid and the knobs set. In the grid, the type of the INSERT chosen is lit, the other's dimmer, each marked with its number.",
+  "fr": "Deux INSERT se suivent sur la piste : le son passe par l'INSERT 1, puis par l'INSERT 2 (par exemple un phaser puis un flanger). Les boutons <b>1</b> et <b>2</b> au-dessus de DIST choisissent celui que règlent la grille TYPE et les boutons. Dans la grille, le type de l'INSERT choisi est allumé, celui de l'autre plus faiblement, chacun marqué de son numéro."
+ },
+ {
+  "en": "TYPE",
+  "fr": "TYPE"
+ },
+ {
+  "en": "What it is",
+  "fr": "Ce que c'est"
+ },
+ {
+  "en": "Knobs",
+  "fr": "Boutons"
+ },
+ {
+  "en": "No insert effect.",
+  "fr": "Pas d'effet inséré."
+ },
+ {
+  "en": "Distortions, from the gentlest to the harshest.",
+  "fr": "Des saturations, de la plus douce à la plus dure."
+ },
+ {
+  "en": "Fewer bits and a lower sample rate: a lo-fi sound.",
+  "fr": "Moins de bits et une fréquence d'échantillonnage plus basse : un son lo-fi."
+ },
+ {
+  "en": "BITS (1 … 16), RATE (689 Hz … 44k), LPF",
+  "fr": "BITS (1 … 16), RATE (689 Hz … 44k), LPF"
+ },
+ {
+  "en": "Phaser, flanger, chorus on the track alone.",
+  "fr": "Phaser, flanger, chorus sur la piste seule."
+ },
+ {
+  "en": "A three-band equaliser: LOW (below 250 Hz), MID, HIGH (above 2.4 kHz). Choosing EQ sets the three bands to 0 dB, where the sound is unchanged. Lower HIGH to soften a sound that whistles.",
+  "fr": "Un égaliseur à trois bandes : LOW (sous 250 Hz), MID, HIGH (au-dessus de 2,4 kHz). Choisir EQ met les trois bandes à 0 dB, où le son ne change pas. Baissez HIGH pour adoucir un son qui siffle."
+ },
+ {
+  "en": "LOW, MID, HIGH (−16 … +15.5 dB)",
+  "fr": "LOW, MID, HIGH (−16 … +15,5 dB)"
+ },
+ {
+  "en": "SLICER",
+  "fr": "SLICER"
+ },
+ {
+  "en": "A rhythmic gate or stutter, in time with the tempo.",
+  "fr": "Un hachage ou un bégaiement rythmique, calé sur le tempo."
+ },
+ {
+  "en": "OFF, GATE (cuts the sound in rhythm), STUT (repeats it).",
+  "fr": "OFF, GATE (coupe le son en rythme), STUT (le répète)."
+ },
+ {
+  "en": "OFF, GATE, STUT",
+  "fr": "OFF, GATE, STUT"
+ },
+ {
+  "en": "One of 16 rhythmic patterns.",
+  "fr": "L'un des 16 patterns rythmiques."
+ },
+ {
+  "en": "How deep it cuts.",
+  "fr": "La profondeur du hachage."
+ },
+ {
+  "en": "The length of each slice.",
+  "fr": "La durée de chaque tranche."
+ },
+ {
+  "en": "1/8, 8T, 1/16, 16T, 1/32, 32T",
+  "fr": "1/8, 8T, 1/16, 16T, 1/32, 32T"
+ },
+ {
+  "en": "SENDS",
+  "fr": "SENDS"
+ },
+ {
+  "en": "How much of the track goes to CHORUS, DELAY and REVERB, the shared effects below. The same knobs as FX SENDS on the SOUND page and on the TRACKS page. They are part of the sound: loading a sound sets them again.",
+  "fr": "La part de la piste envoyée vers CHORUS, DELAY et REVERB, les effets communs du dessous. Les mêmes boutons que FX SENDS sur la page SOUND et sur la page TRACKS. Ils font partie du son : charger un son les redéfinit."
+ },
+ {
+  "en": "CHORUS, DELAY, REVERB (all tracks)",
+  "fr": "CHORUS, DELAY, REVERB (toutes les pistes)"
+ },
+ {
+  "en": "The speed of the chorus.",
+  "fr": "La vitesse du chorus."
+ },
+ {
+  "en": "Hz",
+  "fr": "Hz"
+ },
+ {
+  "en": "How wide the chorus sways.",
+  "fr": "L'ampleur du chorus."
+ },
+ {
+  "en": "The time between repeats, in note values of the tempo (D: dotted, T: triplet).",
+  "fr": "Le temps entre les répétitions, en valeurs de notes du tempo (D : pointée, T : triolet)."
  },
  {
   "en": "4BAR … 1/32",
   "fr": "4BAR … 1/32"
+ },
+ {
+  "en": "How long the repeats last: the higher, the more of them. They always fade away in the end.",
+  "fr": "La durée des répétitions : plus il est haut, plus elles sont nombreuses. Elles finissent toujours par s'éteindre."
+ },
+ {
+  "en": "The tone of the repeats: darker to brighter.",
+  "fr": "Le timbre des répétitions : plus sombre à plus clair."
+ },
+ {
+  "en": "The level of the delay.",
+  "fr": "Le niveau du delay."
+ },
+ {
+  "en": "ROOM, SPRING or HALL.",
+  "fr": "ROOM, SPRING ou HALL."
+ },
+ {
+  "en": "ROOM, SPRING, HALL",
+  "fr": "ROOM, SPRING, HALL"
+ },
+ {
+  "en": "The size of the space.",
+  "fr": "La taille de l'espace."
+ },
+ {
+  "en": "How quickly the high frequencies fade.",
+  "fr": "La vitesse à laquelle les aigus s'éteignent."
+ },
+ {
+  "en": "These settings are kept with the project, not with the sounds.",
+  "fr": "Ces réglages sont enregistrés avec le projet, pas avec les sons."
+ },
+ {
+  "en": "MASTER",
+  "fr": "MASTER"
+ },
+ {
+  "en": "The tuning of all the tracks, in cents. The same as TUNE on the SETTINGS page (chapter {ch:settings}).",
+  "fr": "L'accord de toutes les pistes, en cents. Le même que TUNE sur la page SETTINGS (chapitre {ch:settings})."
+ },
+ {
+  "en": "−50 … +50 ct",
+  "fr": "−50 … +50 ct"
+ },
+ {
+  "en": "The swing of the whole song.",
+  "fr": "Le swing de tout le morceau."
+ },
+ {
+  "en": "The knobs of CHORUS, DELAY or REVERB do nothing?",
+  "fr": "Les boutons de CHORUS, DELAY ou REVERB ne font rien ?"
+ },
+ {
+  "en": "The box is dimmed: the track sends nothing to it (SEND 0 %). Turn its send up under SENDS.",
+  "fr": "Le cadre est estompé : la piste ne lui envoie rien (SEND 0 %). Montez son envoi dans SENDS."
+ },
+ {
+  "en": "No reverb?",
+  "fr": "Pas de réverbération ?"
+ },
+ {
+  "en": "The track's REVERB send is at 0 %: turn it up under SENDS.",
+  "fr": "L'envoi REVERB de la piste est à 0 % : montez-le dans SENDS."
+ },
+ {
+  "en": "No delay?",
+  "fr": "Pas de delay ?"
+ },
+ {
+  "en": "The track's DELAY send or DELAY's MIX is at 0 %.",
+  "fr": "L'envoi DELAY de la piste ou le MIX du DELAY est à 0 %."
+ },
+ {
+  "en": "The FM-1 has two slots for your own samples: <b>USR1</b> and <b>USR2</b>. The SAMPLE, GRAIN and SLICE engines play them. The SAMPLES page fills them from sound files on the computer.",
+  "fr": "Le FM-1 a deux emplacements pour vos propres échantillons : <b>USR1</b> et <b>USR2</b>. Les moteurs SAMPLE, GRAIN et SLICE les jouent. La page SAMPLES les remplit à partir de fichiers son de l'ordinateur."
+ },
+ {
+  "en": "The SAMPLES page: one column per slot.",
+  "fr": "La page SAMPLES : une colonne par emplacement."
+ },
+ {
+  "en": "What a slot holds",
+  "fr": "Ce que contient un emplacement"
+ },
+ {
+  "en": "Up to 16 files, each one a <b>zone</b>: it plays from its <b>root note</b>, on the keys around it.",
+  "fr": "Jusqu'à 16 fichiers, chacun une <b>zone</b> : il joue depuis sa <b>note de base</b>, sur les touches autour d'elle."
+ },
+ {
+  "en": "A name of 8 characters at most.",
+  "fr": "Un nom de 8 caractères au plus."
+ },
+ {
+  "en": "USR1 and USR2: 79.5 KiB each, about 7 seconds of sound. Since 1.8 there is no USR3: its room holds the patterns of the song; a sample kept there in an earlier version is lost.",
+  "fr": "USR1 et USR2 : 79,5 Kio chacun, environ 7 secondes de son. Depuis la 1.8, il n'y a plus de USR3 : sa place accueille les patterns du morceau ; un échantillon qui y était rangé dans une version précédente est perdu."
+ },
+ {
+  "en": "The top line of each column shows what the slot holds now on the FM-1: its name and number of zones (or EMPTY), and how full it is.",
+  "fr": "La ligne du haut de chaque colonne montre ce que contient l'emplacement sur le FM-1 : son nom et son nombre de zones (ou EMPTY), et son remplissage."
+ },
+ {
+  "en": "Sending samples",
+  "fr": "Envoyer des échantillons"
+ },
+ {
+  "en": "Drop one or more sound files on the frame <b>DROP WAV FILES HERE</b> of the slot, or click <b>CHOOSE FILES</b>. WAV files are best; most other sound files the browser can play work too.",
+  "fr": "Déposez un ou plusieurs fichiers son sur le cadre <b>DROP WAV FILES HERE</b> de l'emplacement, ou cliquez sur <b>CHOOSE FILES</b>. Les fichiers WAV conviennent le mieux ; la plupart des autres fichiers son que le navigateur sait lire marchent aussi."
+ },
+ {
+  "en": "Check the list: for each file, its root note, the keys it plays (from–to) and its length. Click <b>▶</b> to hear it as the FM-1 will store it; <b>✕</b> removes it.",
+  "fr": "Vérifiez la liste : pour chaque fichier, sa note de base, les touches qu'il joue (de–à) et sa durée. Cliquez sur <b>▶</b> pour l'écouter tel que le FM-1 le gardera ; <b>✕</b> le retire."
+ },
+ {
+  "en": "Change a root note if needed: click it, type the note (<b>C4</b>, <b>F#3</b>, <b>Bb2</b>…) and press Enter. The keys of every zone follow.",
+  "fr": "Changez une note de base si besoin : cliquez dessus, tapez la note (<b>C4</b>, <b>F#3</b>, <b>Bb2</b>…) et appuyez sur Entrée. Les touches de chaque zone suivent."
+ },
+ {
+  "en": "Check the <b>NAME</b> (it takes the first file's name), then click <b>SEND TO USR</b><i>n</i> and confirm.",
+  "fr": "Vérifiez le <b>NAME</b> (il reprend le nom du premier fichier), puis cliquez sur <b>SEND TO USR</b><i>n</i> et confirmez."
+ },
+ {
+  "en": "The bar shows the progress, then the message <b>Sent to USR</b><i>n</i>. The top line shows the new contents.",
+  "fr": "La barre montre l'avancement, puis le message <b>Envoyé dans USR</b><i>n</i>. La ligne du haut affiche le nouveau contenu."
+ },
+ {
+  "en": "Sending replaces everything the slot held. A sound that played that slot now plays the new samples.",
+  "fr": "L'envoi remplace tout ce que contenait l'emplacement. Un son qui jouait cet emplacement joue désormais les nouveaux échantillons."
+ },
+ {
+  "en": "Root notes and keys",
+  "fr": "Notes de base et touches"
+ },
+ {
+  "en": "A file named with a note, such as <b>piano_C4.wav</b> or <b>F#3.wav</b>, takes that note as its root (C4 = middle C). Any other file takes <b>C4</b>.",
+  "fr": "Un fichier dont le nom contient une note, comme <b>piano_C4.wav</b> ou <b>F#3.wav</b>, prend cette note comme note de base (C4 = do du milieu). Tout autre fichier prend <b>C4</b>."
+ },
+ {
+  "en": "The keys are shared out between the zones: each one plays up to halfway to the next root. The lowest goes down to the bottom of the keyboard, the highest up to the top.",
+  "fr": "Les touches sont réparties entre les zones : chacune joue jusqu'à mi-chemin de la note de base suivante. La plus grave descend jusqu'en bas du clavier, la plus aiguë monte jusqu'en haut."
+ },
+ {
+  "en": "Two files cannot share a root note: their notes turn red, the line under the list says TWO FILES ON ONE ROOT NOTE and SEND stays grey. Change one of them.",
+  "fr": "Deux fichiers ne peuvent pas avoir la même note de base : leurs notes passent en rouge, la ligne sous la liste indique TWO FILES ON ONE ROOT NOTE et SEND reste gris. Changez l'une des deux."
+ },
+ {
+  "en": "Size",
+  "fr": "Taille"
+ },
+ {
+  "en": "The line under the list shows the size of the files against the slot's room. The files are stored at 22,050 Hz, in mono. Over the slot's room, the line turns red (TOO LONG FOR THE SLOT) and SEND stays grey: remove a file, or shorten your files on the computer.",
+  "fr": "La ligne sous la liste montre la taille des fichiers par rapport à la place de l'emplacement. Les fichiers sont gardés à 22 050 Hz, en mono. Au-delà de la place disponible, la ligne passe en rouge (TOO LONG FOR THE SLOT) et SEND reste gris : retirez un fichier, ou raccourcissez vos fichiers sur l'ordinateur."
+ },
+ {
+  "en": "Erasing a slot",
+  "fr": "Effacer un emplacement"
+ },
+ {
+  "en": "Click <b>ERASE</b> and confirm. The slot becomes EMPTY; a sound that played it plays a plain sine wave, and the FM-1 shows NO SAMPLE.",
+  "fr": "Cliquez sur <b>ERASE</b> et confirmez. L'emplacement devient EMPTY ; un son qui le jouait joue une simple sinusoïde, et le FM-1 affiche NO SAMPLE."
+ },
+ {
+  "en": "Playing your samples",
+  "fr": "Jouer vos échantillons"
+ },
+ {
+  "en": "On the FM-1, choose the SAMPLE, GRAIN or SLICE engine for a track (on the TRACKS page, chapter {ch:tracks}, or on the device), then its sound USR1, USR2 or USR3.",
+  "fr": "Sur le FM-1, choisissez le moteur SAMPLE, GRAIN ou SLICE pour une piste (sur la page TRACKS, chapitre {ch:tracks}, ou sur l'appareil), puis son son USR1, USR2 ou USR3."
+ },
+ {
+  "en": "This file could not be read.",
+  "fr": "Ce fichier n'a pas pu être lu."
+ },
+ {
+  "en": "The browser cannot decode it. Save it as WAV on the computer and drop it again.",
+  "fr": "Le navigateur ne sait pas le décoder. Enregistrez-le en WAV sur l'ordinateur et déposez-le de nouveau."
+ },
+ {
+  "en": "16 files at most: the others were left out.",
+  "fr": "16 fichiers au plus : les autres ont été laissés de côté."
+ },
+ {
+  "en": "A slot holds 16 zones. Use another slot for the rest.",
+  "fr": "Un emplacement contient 16 zones. Utilisez un autre emplacement pour le reste."
+ },
+ {
+  "en": "SEND stays grey.",
+  "fr": "SEND reste gris."
+ },
+ {
+  "en": "It needs at least one file, a NAME, no root note twice and a size that fits; the FM-1 must be connected.",
+  "fr": "Il faut au moins un fichier, un NAME, aucune note de base en double et une taille qui tient ; le FM-1 doit être branché."
+ },
+ {
+  "en": "The samples are not in the backup file.",
+  "fr": "Les échantillons ne sont pas dans le fichier de sauvegarde."
+ },
+ {
+  "en": "They are: SAMPLE USR1 and USR2 in the BACKUP list (chapter {ch:backup}). Keep your original files too.",
+  "fr": "Si : SAMPLE USR1 et USR2 dans la liste de BACKUP (chapitre {ch:backup}). Gardez aussi vos fichiers d'origine."
+ },
+ {
+  "en": "The ARP page gathers what turns the keys you play into music: the arpeggiator, the scale the keys play in, and the chord keys. These settings belong to the selected track, with any engine: they stay when you change sounds.",
+  "fr": "La page ARPÉGIATEUR rassemble ce qui transforme les touches jouées en musique : l'arpégiateur, la gamme dans laquelle jouent les touches, et les accords. Ces réglages appartiennent à la piste choisie, quel que soit son moteur : ils restent quand vous changez de son."
+ },
+ {
+  "en": "The ARP page.",
+  "fr": "La page ARPÉGIATEUR."
+ },
+ {
+  "en": "ARPEGGIATOR",
+  "fr": "ARPEGGIATOR"
+ },
+ {
+  "en": "The arpeggiator plays the notes you hold one after the other, in time with the tempo. Set MODE to OFF to play normally again.",
+  "fr": "L'arpégiateur joue l'une après l'autre les notes tenues, en rythme avec le tempo. Réglez MODE sur OFF pour revenir au jeu normal."
+ },
+ {
+  "en": "The order in which the arpeggio plays the held notes. OFF, UP, DN, UPDN, RND, ORD (the order you pressed them), REPEAT, and for chords DNUP, UP+8, CONV, DIVG, PINKY, THUMB, WALK, CHORD.",
+  "fr": "L'ordre dans lequel l'arpège joue les notes tenues. OFF, UP, DN, UPDN, RND, ORD (l'ordre d'appui), REPEAT, et pour les accords DNUP, UP+8, CONV, DIVG, PINKY, THUMB, WALK, CHORD."
+ },
+ {
+  "en": "15 modes",
+  "fr": "15 modes"
+ },
+ {
+  "en": "The note value of each step, 4 bars to 1/32.",
+  "fr": "La valeur de chaque note, de 4 mesures à 1/32."
+ },
+ {
+  "en": "10 values",
+  "fr": "10 valeurs"
+ },
+ {
+  "en": "How many octaves it climbs.",
+  "fr": "Le nombre d'octaves parcourues."
+ },
+ {
+  "en": "The length of each note.",
+  "fr": "La longueur de chaque note."
+ },
+ {
+  "en": "Delays every other note: a lilt.",
+  "fr": "Retarde une note sur deux : un balancement."
+ },
+ {
+  "en": "The chance that each note plays.",
+  "fr": "La probabilité que chaque note joue."
+ },
+ {
+  "en": "ON: the notes keep playing after you let go (latch); a new chord replaces them.",
+  "fr": "ON : les notes continuent après le relâchement (verrouillage) ; un nouvel accord les remplace."
+ },
+ {
+  "en": "NOTE: by pitch. PLAY: in the order you played.",
+  "fr": "NOTE : par hauteur. PLAY : dans l'ordre joué."
+ },
+ {
+  "en": "SCALE",
+  "fr": "SCALE"
+ },
+ {
+  "en": "The scale's root note, C to B.",
+  "fr": "La note de départ de la gamme, de C à B."
+ },
+ {
+  "en": "12 notes",
+  "fr": "12 notes"
+ },
+ {
+  "en": "The scale: CHR (chromatic: no scale), MAJ, MIN, DOR, MIX, PEN, MPEN, HARM, PHRY, LYD, LOC, MEL, BLUES, WHOLE, DIMHW, DIMWH.",
+  "fr": "La gamme : CHR (chromatique : pas de gamme), MAJ, MIN, DOR, MIX, PEN, MPEN, HARM, PHRY, LYD, LOC, MEL, BLUES, WHOLE, DIMHW, DIMWH."
+ },
+ {
+  "en": "16 scales",
+  "fr": "16 gammes"
+ },
+ {
+  "en": "Whether the keys play only the scale's notes. How the keys follow the scale: OFF (every key plays its own note), SNAP (a note outside the scale is moved down into it), WHITE (the scale on the white keys only: C4 plays ROOT, the black keys are silent), SEQ (like SNAP, and the sequence also plays in the scale), SEQ+T (like SEQ, and TRANSPOSE transposes the sequence too).",
+  "fr": "Si les touches ne jouent que les notes de la gamme. Comment les touches suivent la gamme : OFF (chaque touche joue sa note), SNAP (une note hors gamme est ramenée dans la gamme, vers le bas), WHITE (la gamme sur les seules touches blanches : C4 joue ROOT, les noires sont muettes), SEQ (comme SNAP, et la séquence joue aussi dans la gamme), SEQ+T (comme SEQ, et TRANSPOSE transpose aussi la séquence)."
+ },
+ {
+  "en": "5 modes",
+  "fr": "5 modes"
+ },
+ {
+  "en": "Transposes what the keys play, in semitones.",
+  "fr": "Transpose ce que jouent les touches, en demi-tons."
+ },
+ {
+  "en": "−24 / +24 st",
+  "fr": "−24 / +24 st"
+ },
+ {
+  "en": "<b>KEY</b>, on the right: the notes of the scale, lit on one octave (the root marked with a dot), and their number.",
+  "fr": "<b>KEY</b>, à droite : les notes de la gamme, allumées sur une octave (la note de départ marquée d'un point), et leur nombre."
+ },
+ {
+  "en": "CHORD",
+  "fr": "CHORD"
+ },
+ {
+  "en": "One finger plays a chord.",
+  "fr": "Un doigt joue un accord."
+ },
+ {
+  "en": "The chord a single key plays. The chord keys: OFF, DIA3 (the scale's triads: every chord is in key), DIA7 (the scale's sevenths), MAJ, MIN, DOM7, MAJ7, MIN7, SUS4, POW (fixed shapes on every key), MEM (your own chord, learned on the FM-1).",
+  "fr": "L'accord que joue une seule touche. Les accords : OFF, DIA3 (les triades de la gamme : chaque accord est dans la tonalité), DIA7 (les septièmes de la gamme), MAJ, MIN, DOM7, MAJ7, MIN7, SUS4, POW (des formes fixes sur chaque touche), MEM (votre propre accord, appris sur le FM-1)."
+ },
+ {
+  "en": "The voicing: CLOSE, OPEN (spread out), INV1, INV2 (inversions), +OCT (the root added an octave below; a seventh then drops its fifth).",
+  "fr": "La disposition : CLOSE (serré), OPEN (écarté), INV1, INV2 (renversements), +OCT (la fondamentale ajoutée à l'octave inférieure ; une septième perd alors sa quinte)."
+ },
+ {
+  "en": "5 choices",
+  "fr": "5 choix"
+ },
+ {
+  "en": "DIA3 and DIA7 follow the scale set above (with SCALE on CHR, the major scale of ROOT); a key outside the scale takes the scale note below it. A chord uses as many voices as it has notes. In MONO, LEGATO or UNISON, the track plays only the chord's root; DRUM and SLICE tracks ignore the chord keys.",
+  "fr": "DIA3 et DIA7 suivent la gamme réglée plus haut (avec SCALE sur CHR, la gamme majeure de ROOT) ; une touche hors gamme prend la note de la gamme juste en dessous. Un accord utilise autant de voix qu'il a de notes. En MONO, LEGATO ou UNISON, la piste ne joue que la fondamentale de l'accord ; les pistes DRUM et SLICE ignorent les accords."
+ },
+ {
+  "en": "It plays by itself?",
+  "fr": "Il joue tout seul ?"
+ },
+ {
+  "en": "HOLD is ON: set it to OFF, or set MODE to OFF.",
+  "fr": "HOLD est sur ON : repassez-le sur OFF, ou réglez MODE sur OFF."
+ },
+ {
+  "en": "The keys play strange notes?",
+  "fr": "Les touches jouent des notes étranges ?"
+ },
+ {
+  "en": "SCALE is not on CHR, QUANTIZE is not OFF, TRANSPOSE is not 0, or CHORD is not OFF: reset them.",
+  "fr": "SCALE n'est pas sur CHR, QUANTIZE pas sur OFF, TRANSPOSE pas à 0, ou CHORD pas sur OFF : rétablissez ces réglages."
+ },
+ {
+  "en": "Recording your own chord (MEM).",
+  "fr": "Enregistrer votre propre accord (MEM)."
+ },
+ {
+  "en": "It is learned on the FM-1: SEL › CHORD, LEARN (see the Guru-600 user guide).",
+  "fr": "Il s'apprend sur le FM-1 : SEL › CHORD, LEARN (voir la notice du Guru-600)."
+ },
+ {
+  "en": "Each track plays a <b>pattern</b>: up to 64 steps, with chords, ties, accents, slides, chance, velocity and repeats. The SEQUENCER page shows the selected track's pattern: its settings at the top, the notes in the middle (STEPS), the details of each step below (DETAIL), and the automation on the right. ▶ at the top starts the four tracks together.",
+  "fr": "Chaque piste joue un <b>pattern</b> : jusqu'à 64 pas, avec accords, liaisons, accents, glissés, probabilité, vélocité et répétitions. La page SÉQUENCEUR montre le pattern de la piste choisie : ses réglages en haut, les notes au milieu (STEPS), le détail de chaque pas en dessous (DETAIL), et l'automation à droite. ▶ en haut lance les quatre pistes ensemble."
+ },
+ {
+  "en": "The SEQUENCER page.",
+  "fr": "La page SÉQUENCEUR."
+ },
+ {
+  "en": "PATTERN ▶ 12: which pattern you write",
+  "fr": "PATTERN ▶ 12 : le pattern que vous écrivez"
+ },
+ {
+  "en": "The title of the first section says which pattern of the pool the track plays, and so which one your notes change: <b>PATTERN ▶ 12</b>, the number in the track's color, as its row on the SONG page. NEW PATTERN: the track is on an empty entry; at STOP, the FM-1 gives what you wrote the first free number. REST: the entry is a rest.",
+  "fr": "Le titre de la première section indique quel pattern de la réserve joue la piste, et donc celui que vos notes modifient : <b>PATTERN ▶ 12</b>, le numéro dans la couleur de la piste, comme sa ligne sur la page MORCEAU. NOUVEAU PATTERN : la piste est sur une entrée vide ; au STOP, le FM-1 donne à ce que vous avez écrit le premier numéro libre. SILENCE : l'entrée est un silence."
+ },
+ {
+  "en": "<b>Click the title</b> to choose another pattern for the track: the patterns of the pool, or NEW PATTERN (the FM-1 stopped). The entry the track is on takes it, on the SONG page too; the pattern it held stays in the pool.",
+  "fr": "<b>Cliquez sur le titre</b> pour donner un autre pattern à la piste : les patterns de la réserve, ou NOUVEAU PATTERN (le FM-1 arrêté). L'entrée où se trouve la piste le prend, sur la page MORCEAU aussi ; le pattern qu'elle contenait reste dans la réserve."
+ },
+ {
+  "en": "A pattern that comes back in several entries changes everywhere at once: for a variation, take a COPY first (SONG page).",
+  "fr": "Un pattern qui revient dans plusieurs entrées change partout à la fois : pour une variation, faites d'abord une COPY (page MORCEAU)."
+ },
+ {
+  "en": "The number of steps of the pattern. The steps beyond it are dimmed.",
+  "fr": "Le nombre de pas du pattern. Les pas au-delà sont assombris."
+ },
+ {
+  "en": "The length of a step, in note values of the tempo.",
+  "fr": "La durée d'un pas, en valeurs de notes du tempo."
  },
  {
   "en": "Delays every other step: a shuffle.",
@@ -808,8 +1476,8 @@
   "fr": "Allumé : les pas jouent sur la grille. Éteint : ils jouent leur NUDGE (en avance ou en retard, comme enregistrés)."
  },
  {
-  "en": "Transposes what the keys play, in semitones; the sequence too when QUANTIZE on the ARP page is SEQ+T. The same as TRANSPOSE on the ARP page.",
-  "fr": "Transpose ce que jouent les touches, en demi-tons ; la séquence aussi quand le QUANTIZE de la page ARPÉGIATEUR est sur SEQ+T. Le même que TRANSPOSE sur la page ARPÉGIATEUR."
+  "en": "Transposes what the keys play, in semitones; the sequence too when QUANTIZE on the ARP page is SEQ+T. The same as TRANSPOSE on the ARP page. It belongs to the track, not to the pattern: it stays when the track changes pattern.",
+  "fr": "Transpose ce que jouent les touches, en demi-tons ; la séquence aussi quand le QUANTIZE de la page ARPÉGIATEUR est sur SEQ+T. Le même que TRANSPOSE sur la page ARPÉGIATEUR. Il appartient à la piste et non au pattern : il reste le même quand la piste change de pattern."
  },
  {
   "en": "−24 … +24 st",
@@ -980,614 +1648,6 @@
   "fr": "Un morceau est en lecture (chapitre {ch:song}) : arrêtez-le pour modifier les pas."
  },
  {
-  "en": "A song is a list of up to 16 <b>sections</b>. Each section says, for each of the four tracks, which project's part it plays (A, B, C or D, saved on the PROJECTS page, chapter {ch:projects}) or that it is silent (–), and how many times the section repeats.",
-  "fr": "Un morceau est une liste de 16 <b>sections</b> au plus. Chaque section indique, pour chacune des quatre pistes, la partie de quel projet elle joue (A, B, C ou D, enregistrés sur la page PROJECTS, chapitre {ch:projects}) ou qu'elle se tait (–), et combien de fois la section se répète."
- },
- {
-  "en": "The SONG page.",
-  "fr": "La page SONG."
- },
- {
-  "en": "Before you start",
-  "fr": "Avant de commencer"
- },
- {
-  "en": "Make a first part of the music on the four tracks and save it as project A (PROJECTS page).",
-  "fr": "Faites une première partie de la musique sur les quatre pistes et enregistrez-la comme projet A (page PROJECTS)."
- },
- {
-  "en": "Change it into a second part (a chorus, a break…) and save it as B; then C and D if you need them.",
-  "fr": "Transformez-la en une deuxième partie (un refrain, un pont…) et enregistrez-la comme B ; puis C et D si besoin."
- },
- {
-  "en": "The SLOTS LEDs on the right show which projects are saved.",
-  "fr": "Les voyants SLOTS à droite montrent quels projets sont enregistrés."
- },
- {
-  "en": "SECTIONS",
-  "fr": "SECTIONS"
- },
- {
-  "en": "<b>ADD</b>: adds a section at the end, a copy of the last one.",
-  "fr": "<b>ADD</b> : ajoute une section à la fin, copie de la dernière."
- },
- {
-  "en": "Click a track's letter to change it: A, B, C, D, then – (the track is silent in that section).",
-  "fr": "Cliquez sur la lettre d'une piste pour la changer : A, B, C, D, puis – (la piste se tait dans cette section)."
- },
- {
-  "en": "<b>▲ ▼</b> beside ×<i>n</i>: how many times the section plays (1 to 16).",
-  "fr": "<b>▲ ▼</b> à côté de ×<i>n</i> : combien de fois la section joue (1 à 16)."
- },
- {
-  "en": "Click a row to choose it (its number lights yellow), then:",
-  "fr": "Cliquez sur une ligne pour la choisir (son numéro s'éclaire en jaune), puis :"
- },
- {
-  "en": "Inserts a new section (A A A A ×1) at the chosen row.",
-  "fr": "Insère une nouvelle section (A A A A ×1) à la ligne choisie."
- },
- {
-  "en": "Deletes the chosen section.",
-  "fr": "Supprime la section choisie."
- },
- {
-  "en": "Moves the chosen section one row up or down.",
-  "fr": "Monte ou descend la section choisie d'une ligne."
- },
- {
-  "en": "Deletes every section, after a confirmation.",
-  "fr": "Supprime toutes les sections, après confirmation."
- },
- {
-  "en": "Each change is sent to the FM-1 at once.",
-  "fr": "Chaque changement est envoyé aussitôt au FM-1."
- },
- {
-  "en": "Playing the song",
-  "fr": "Jouer le morceau"
- },
- {
-  "en": "Plays the sections from the first one. Lit green while the song plays. The section playing is lit in the list; the panel shows SECTION <i>n</i> / <i>total</i> and REPEAT <i>n</i> / <i>total</i>.",
-  "fr": "Joue les sections depuis la première. Éclairé en vert pendant le morceau. La section jouée s'éclaire dans la liste ; le panneau indique SECTION <i>n</i> / <i>total</i> et REPEAT <i>n</i> / <i>total</i>."
- },
- {
-  "en": "Stops the song.",
-  "fr": "Arrête le morceau."
- },
- {
-  "en": "While a song plays, the steps cannot be edited: stop it first.",
-  "fr": "Pendant le morceau, les pas ne peuvent pas être modifiés : arrêtez-le d'abord."
- },
- {
-  "en": "Slot A is empty: save a pattern in it (PROJECTS) first.",
-  "fr": "L'emplacement A est vide : enregistrez-y d'abord un motif (PROJECTS)."
- },
- {
-  "en": "A section uses a project that is not saved. Save it on PROJECTS, or change the letter.",
-  "fr": "Une section utilise un projet qui n'est pas enregistré. Enregistrez-le sur PROJECTS, ou changez la lettre."
- },
- {
-  "en": "The FM-1 is busy: try again.",
-  "fr": "Le FM-1 est occupé : réessayez."
- },
- {
-  "en": "Wait a moment and do it again.",
-  "fr": "Attendez un instant et recommencez."
- },
- {
-  "en": "Is the song kept?",
-  "fr": "Le morceau est-il gardé ?"
- },
- {
-  "en": "Yes, with the music of the moment, and in a project when you save one (PROJECTS) and in a backup (BACKUP).",
-  "fr": "Oui, avec la musique du moment, et dans un projet quand vous en enregistrez un (PROJECTS) et dans une sauvegarde (BACKUP)."
- },
- {
-  "en": "The ARP page gathers what turns the keys you play into music: the arpeggiator, the scale the keys play in, and the chord keys. These settings belong to the selected track, with any engine: they stay when you change sounds.",
-  "fr": "La page ARPÉGIATEUR rassemble ce qui transforme les touches jouées en musique : l'arpégiateur, la gamme dans laquelle jouent les touches, et les accords. Ces réglages appartiennent à la piste choisie, quel que soit son moteur : ils restent quand vous changez de son."
- },
- {
-  "en": "The ARP page.",
-  "fr": "La page ARPÉGIATEUR."
- },
- {
-  "en": "ARPEGGIATOR",
-  "fr": "ARPEGGIATOR"
- },
- {
-  "en": "The arpeggiator plays the notes you hold one after the other, in time with the tempo. Set MODE to OFF to play normally again.",
-  "fr": "L'arpégiateur joue l'une après l'autre les notes tenues, en rythme avec le tempo. Réglez MODE sur OFF pour revenir au jeu normal."
- },
- {
-  "en": "The order in which the arpeggio plays the held notes. OFF, UP, DN, UPDN, RND, ORD (the order you pressed them), REPEAT, and for chords DNUP, UP+8, CONV, DIVG, PINKY, THUMB, WALK, CHORD.",
-  "fr": "L'ordre dans lequel l'arpège joue les notes tenues. OFF, UP, DN, UPDN, RND, ORD (l'ordre d'appui), REPEAT, et pour les accords DNUP, UP+8, CONV, DIVG, PINKY, THUMB, WALK, CHORD."
- },
- {
-  "en": "15 modes",
-  "fr": "15 modes"
- },
- {
-  "en": "The note value of each step, 4 bars to 1/32.",
-  "fr": "La valeur de chaque note, de 4 mesures à 1/32."
- },
- {
-  "en": "10 values",
-  "fr": "10 valeurs"
- },
- {
-  "en": "How many octaves it climbs.",
-  "fr": "Le nombre d'octaves parcourues."
- },
- {
-  "en": "The length of each note.",
-  "fr": "La longueur de chaque note."
- },
- {
-  "en": "Delays every other note: a lilt.",
-  "fr": "Retarde une note sur deux : un balancement."
- },
- {
-  "en": "The chance that each note plays.",
-  "fr": "La probabilité que chaque note joue."
- },
- {
-  "en": "ON: the notes keep playing after you let go (latch); a new chord replaces them.",
-  "fr": "ON : les notes continuent après le relâchement (verrouillage) ; un nouvel accord les remplace."
- },
- {
-  "en": "NOTE: by pitch. PLAY: in the order you played.",
-  "fr": "NOTE : par hauteur. PLAY : dans l'ordre joué."
- },
- {
-  "en": "2 choices",
-  "fr": "2 choix"
- },
- {
-  "en": "SCALE",
-  "fr": "SCALE"
- },
- {
-  "en": "The scale's root note, C to B.",
-  "fr": "La note de départ de la gamme, de C à B."
- },
- {
-  "en": "12 notes",
-  "fr": "12 notes"
- },
- {
-  "en": "The scale: CHR (chromatic: no scale), MAJ, MIN, DOR, MIX, PEN, MPEN, HARM, PHRY, LYD, LOC, MEL, BLUES, WHOLE, DIMHW, DIMWH.",
-  "fr": "La gamme : CHR (chromatique : pas de gamme), MAJ, MIN, DOR, MIX, PEN, MPEN, HARM, PHRY, LYD, LOC, MEL, BLUES, WHOLE, DIMHW, DIMWH."
- },
- {
-  "en": "16 scales",
-  "fr": "16 gammes"
- },
- {
-  "en": "Whether the keys play only the scale's notes. How the keys follow the scale: OFF (every key plays its own note), SNAP (a note outside the scale is moved down into it), WHITE (the scale on the white keys only: C4 plays ROOT, the black keys are silent), SEQ (like SNAP, and the sequence also plays in the scale), SEQ+T (like SEQ, and TRANSPOSE transposes the sequence too).",
-  "fr": "Si les touches ne jouent que les notes de la gamme. Comment les touches suivent la gamme : OFF (chaque touche joue sa note), SNAP (une note hors gamme est ramenée dans la gamme, vers le bas), WHITE (la gamme sur les seules touches blanches : C4 joue ROOT, les noires sont muettes), SEQ (comme SNAP, et la séquence joue aussi dans la gamme), SEQ+T (comme SEQ, et TRANSPOSE transpose aussi la séquence)."
- },
- {
-  "en": "5 modes",
-  "fr": "5 modes"
- },
- {
-  "en": "Transposes what the keys play, in semitones.",
-  "fr": "Transpose ce que jouent les touches, en demi-tons."
- },
- {
-  "en": "−24 / +24 st",
-  "fr": "−24 / +24 st"
- },
- {
-  "en": "<b>KEY</b>, on the right: the notes of the scale, lit on one octave (the root marked with a dot), and their number.",
-  "fr": "<b>KEY</b>, à droite : les notes de la gamme, allumées sur une octave (la note de départ marquée d'un point), et leur nombre."
- },
- {
-  "en": "CHORD",
-  "fr": "CHORD"
- },
- {
-  "en": "One finger plays a chord.",
-  "fr": "Un doigt joue un accord."
- },
- {
-  "en": "The chord a single key plays. The chord keys: OFF, DIA3 (the scale's triads: every chord is in key), DIA7 (the scale's sevenths), MAJ, MIN, DOM7, MAJ7, MIN7, SUS4, POW (fixed shapes on every key), MEM (your own chord, learned on the FM-1).",
-  "fr": "L'accord que joue une seule touche. Les accords : OFF, DIA3 (les triades de la gamme : chaque accord est dans la tonalité), DIA7 (les septièmes de la gamme), MAJ, MIN, DOM7, MAJ7, MIN7, SUS4, POW (des formes fixes sur chaque touche), MEM (votre propre accord, appris sur le FM-1)."
- },
- {
-  "en": "11 choices",
-  "fr": "11 choix"
- },
- {
-  "en": "The voicing: CLOSE, OPEN (spread out), INV1, INV2 (inversions), +OCT (the root added an octave below; a seventh then drops its fifth).",
-  "fr": "La disposition : CLOSE (serré), OPEN (écarté), INV1, INV2 (renversements), +OCT (la fondamentale ajoutée à l'octave inférieure ; une septième perd alors sa quinte)."
- },
- {
-  "en": "5 choices",
-  "fr": "5 choix"
- },
- {
-  "en": "DIA3 and DIA7 follow the scale set above (with SCALE on CHR, the major scale of ROOT); a key outside the scale takes the scale note below it. A chord uses as many voices as it has notes. In MONO, LEGATO or UNISON, the track plays only the chord's root; DRUM and SLICE tracks ignore the chord keys.",
-  "fr": "DIA3 et DIA7 suivent la gamme réglée plus haut (avec SCALE sur CHR, la gamme majeure de ROOT) ; une touche hors gamme prend la note de la gamme juste en dessous. Un accord utilise autant de voix qu'il a de notes. En MONO, LEGATO ou UNISON, la piste ne joue que la fondamentale de l'accord ; les pistes DRUM et SLICE ignorent les accords."
- },
- {
-  "en": "It plays by itself?",
-  "fr": "Il joue tout seul ?"
- },
- {
-  "en": "HOLD is ON: set it to OFF, or set MODE to OFF.",
-  "fr": "HOLD est sur ON : repassez-le sur OFF, ou réglez MODE sur OFF."
- },
- {
-  "en": "The keys play strange notes?",
-  "fr": "Les touches jouent des notes étranges ?"
- },
- {
-  "en": "SCALE is not on CHR, QUANTIZE is not OFF, TRANSPOSE is not 0, or CHORD is not OFF: reset them.",
-  "fr": "SCALE n'est pas sur CHR, QUANTIZE pas sur OFF, TRANSPOSE pas à 0, ou CHORD pas sur OFF : rétablissez ces réglages."
- },
- {
-  "en": "Recording your own chord (MEM).",
-  "fr": "Enregistrer votre propre accord (MEM)."
- },
- {
-  "en": "It is learned on the FM-1: SEL › CHORD, LEARN (see the Guru-600 user guide).",
-  "fr": "Il s'apprend sur le FM-1 : SEL › CHORD, LEARN (voir la notice du Guru-600)."
- },
- {
-  "en": "The FX page follows the sound's path. Under <b>TRACK</b> <i>n</i>, the selected track's own effects: DIST and INSERT, then the SLICER, then the SENDS. Under <b>ALL TRACKS</b>, the effects the four tracks share, in the order of the sends (CHORUS, DELAY, REVERB), and MASTER on the right. A shared effect the track sends nothing to is dimmed and says <b>TRACK</b> <i>n</i> <b>· SEND 0 %</b>: its knobs still work for the other tracks.",
-  "fr": "La page EFFETS suit le trajet du son. Sous <b>TRACK</b> <i>n</i>, les effets propres à la piste choisie : DIST et INSERT, puis le SLICER, puis les SENDS. Sous <b>ALL TRACKS</b>, les effets communs aux quatre pistes, dans l'ordre des envois (CHORUS, DELAY, REVERB), et MASTER à droite. Un effet commun auquel la piste n'envoie rien est estompé et indique <b>TRACK</b> <i>n</i> <b>· SEND 0 %</b> : ses boutons agissent toujours pour les autres pistes."
- },
- {
-  "en": "The FX page.",
-  "fr": "La page EFFETS."
- },
- {
-  "en": "INSERT",
-  "fr": "INSERT"
- },
- {
-  "en": "<b>DIST</b>, the first knob: the track's own distortion, at the very start of its path. It is part of the sound: loading a sound sets it again.",
-  "fr": "<b>DIST</b>, le premier bouton : la distorsion propre à la piste, au tout début de son trajet. Elle fait partie du son : charger un son la redéfinit."
- },
- {
-  "en": "An effect inserted on the track. Choose its <b>TYPE</b>; its three knobs take the names of that type. <b>MIX</b>: how much of the effect is heard against the dry sound.",
-  "fr": "Un effet inséré sur la piste. Choisissez son <b>TYPE</b> ; ses trois boutons prennent les noms de ce type. <b>MIX</b> : la part d'effet entendue par rapport au son direct."
- },
- {
-  "en": "Two INSERTs follow each other on the track: the sound goes through INSERT 1, then INSERT 2 (for example a phaser then a flanger). The buttons <b>1</b> and <b>2</b> above DIST choose which one the TYPE grid and the knobs set. In the grid, the type of the INSERT chosen is lit, the other's dimmer, each marked with its number.",
-  "fr": "Deux INSERT se suivent sur la piste : le son passe par l'INSERT 1, puis par l'INSERT 2 (par exemple un phaser puis un flanger). Les boutons <b>1</b> et <b>2</b> au-dessus de DIST choisissent celui que règlent la grille TYPE et les boutons. Dans la grille, le type de l'INSERT choisi est allumé, celui de l'autre plus faiblement, chacun marqué de son numéro."
- },
- {
-  "en": "TYPE",
-  "fr": "TYPE"
- },
- {
-  "en": "What it is",
-  "fr": "Ce que c'est"
- },
- {
-  "en": "Knobs",
-  "fr": "Boutons"
- },
- {
-  "en": "No insert effect.",
-  "fr": "Pas d'effet inséré."
- },
- {
-  "en": "Distortions, from the gentlest to the harshest.",
-  "fr": "Des saturations, de la plus douce à la plus dure."
- },
- {
-  "en": "Fewer bits and a lower sample rate: a lo-fi sound.",
-  "fr": "Moins de bits et une fréquence d'échantillonnage plus basse : un son lo-fi."
- },
- {
-  "en": "BITS (1 … 16), RATE (689 Hz … 44k), LPF",
-  "fr": "BITS (1 … 16), RATE (689 Hz … 44k), LPF"
- },
- {
-  "en": "Phaser, flanger, chorus on the track alone.",
-  "fr": "Phaser, flanger, chorus sur la piste seule."
- },
- {
-  "en": "A three-band equaliser: LOW (below 250 Hz), MID, HIGH (above 2.4 kHz). Choosing EQ sets the three bands to 0 dB, where the sound is unchanged. Lower HIGH to soften a sound that whistles.",
-  "fr": "Un égaliseur à trois bandes : LOW (sous 250 Hz), MID, HIGH (au-dessus de 2,4 kHz). Choisir EQ met les trois bandes à 0 dB, où le son ne change pas. Baissez HIGH pour adoucir un son qui siffle."
- },
- {
-  "en": "LOW, MID, HIGH (−16 … +15.5 dB)",
-  "fr": "LOW, MID, HIGH (−16 … +15,5 dB)"
- },
- {
-  "en": "SLICER",
-  "fr": "SLICER"
- },
- {
-  "en": "A rhythmic gate or stutter, in time with the tempo.",
-  "fr": "Un hachage ou un bégaiement rythmique, calé sur le tempo."
- },
- {
-  "en": "OFF, GATE (cuts the sound in rhythm), STUT (repeats it).",
-  "fr": "OFF, GATE (coupe le son en rythme), STUT (le répète)."
- },
- {
-  "en": "OFF, GATE, STUT",
-  "fr": "OFF, GATE, STUT"
- },
- {
-  "en": "One of 16 rhythmic patterns.",
-  "fr": "L'un des 16 motifs rythmiques."
- },
- {
-  "en": "How deep it cuts.",
-  "fr": "La profondeur du hachage."
- },
- {
-  "en": "The length of each slice.",
-  "fr": "La durée de chaque tranche."
- },
- {
-  "en": "1/8, 8T, 1/16, 16T, 1/32, 32T",
-  "fr": "1/8, 8T, 1/16, 16T, 1/32, 32T"
- },
- {
-  "en": "SENDS",
-  "fr": "SENDS"
- },
- {
-  "en": "How much of the track goes to CHORUS, DELAY and REVERB, the shared effects below. The same knobs as FX SENDS on the SOUND page and on the TRACKS page. They are part of the sound: loading a sound sets them again.",
-  "fr": "La part de la piste envoyée vers CHORUS, DELAY et REVERB, les effets communs du dessous. Les mêmes boutons que FX SENDS sur la page SOUND et sur la page TRACKS. Ils font partie du son : charger un son les redéfinit."
- },
- {
-  "en": "CHORUS, DELAY, REVERB (all tracks)",
-  "fr": "CHORUS, DELAY, REVERB (toutes les pistes)"
- },
- {
-  "en": "The speed of the chorus.",
-  "fr": "La vitesse du chorus."
- },
- {
-  "en": "Hz",
-  "fr": "Hz"
- },
- {
-  "en": "How wide the chorus sways.",
-  "fr": "L'ampleur du chorus."
- },
- {
-  "en": "The time between repeats, in note values of the tempo (D: dotted, T: triplet).",
-  "fr": "Le temps entre les répétitions, en valeurs de notes du tempo (D : pointée, T : triolet)."
- },
- {
-  "en": "How long the repeats last: the higher, the more of them. They always fade away in the end.",
-  "fr": "La durée des répétitions : plus il est haut, plus elles sont nombreuses. Elles finissent toujours par s'éteindre."
- },
- {
-  "en": "The tone of the repeats: darker to brighter.",
-  "fr": "Le timbre des répétitions : plus sombre à plus clair."
- },
- {
-  "en": "The level of the delay.",
-  "fr": "Le niveau du delay."
- },
- {
-  "en": "ROOM, SPRING or HALL.",
-  "fr": "ROOM, SPRING ou HALL."
- },
- {
-  "en": "ROOM, SPRING, HALL",
-  "fr": "ROOM, SPRING, HALL"
- },
- {
-  "en": "The size of the space.",
-  "fr": "La taille de l'espace."
- },
- {
-  "en": "How quickly the high frequencies fade.",
-  "fr": "La vitesse à laquelle les aigus s'éteignent."
- },
- {
-  "en": "These settings are kept with the project, not with the sounds.",
-  "fr": "Ces réglages sont enregistrés avec le projet, pas avec les sons."
- },
- {
-  "en": "MASTER",
-  "fr": "MASTER"
- },
- {
-  "en": "The tuning of all the tracks, in cents. The same as TUNE on the SETTINGS page (chapter {ch:settings}).",
-  "fr": "L'accord de toutes les pistes, en cents. Le même que TUNE sur la page SETTINGS (chapitre {ch:settings})."
- },
- {
-  "en": "−50 … +50 ct",
-  "fr": "−50 … +50 ct"
- },
- {
-  "en": "The swing of the whole song.",
-  "fr": "Le swing de tout le morceau."
- },
- {
-  "en": "The knobs of CHORUS, DELAY or REVERB do nothing?",
-  "fr": "Les boutons de CHORUS, DELAY ou REVERB ne font rien ?"
- },
- {
-  "en": "The box is dimmed: the track sends nothing to it (SEND 0 %). Turn its send up under SENDS.",
-  "fr": "Le cadre est estompé : la piste ne lui envoie rien (SEND 0 %). Montez son envoi dans SENDS."
- },
- {
-  "en": "No reverb?",
-  "fr": "Pas de réverbération ?"
- },
- {
-  "en": "The track's REVERB send is at 0 %: turn it up under SENDS.",
-  "fr": "L'envoi REVERB de la piste est à 0 % : montez-le dans SENDS."
- },
- {
-  "en": "No delay?",
-  "fr": "Pas de delay ?"
- },
- {
-  "en": "The track's DELAY send or DELAY's MIX is at 0 %.",
-  "fr": "L'envoi DELAY de la piste ou le MIX du DELAY est à 0 %."
- },
- {
-  "en": "The MOD page gathers what moves the sound beyond the Prophet-600's panel: the modulation matrix, the LFO's other settings, the voice modes and the envelope's destinations. ACTIVE, on the right, lists everything that modulates the sound now.",
-  "fr": "La page MODULATION rassemble ce qui fait bouger le son au-delà de la façade du Prophet-600 : la matrice de modulation, les autres réglages du LFO, les modes de voix et les destinations de l'enveloppe. ACTIVE, à droite, liste tout ce qui module le son en ce moment."
- },
- {
-  "en": "The MOD page.",
-  "fr": "La page MODULATION."
- },
- {
-  "en": "Loading a P600 sound resets this page, except TO AMP and the amounts of slots 3 and 4. Keep your settings with STORE THE TRACK'S SOUND (a USER sound) or a project (chapter {ch:projects}).",
-  "fr": "Charger un son P600 réinitialise cette page, sauf TO AMP et les quantités des emplacements 3 et 4. Gardez vos réglages avec STORE THE TRACK'S SOUND (un son USER) ou un projet (chapitre {ch:projects})."
- },
- {
-  "en": "MOD MATRIX",
-  "fr": "MOD MATRIX"
- },
- {
-  "en": "The modulation matrix: four slots per track, each sending a source to a destination, in addition to the routings above.",
-  "fr": "La matrice de modulation : quatre emplacements par piste, chacun envoyant une source vers une destination, en plus des liaisons ci-dessus."
- },
- {
-  "en": "The source: OFF, LFO, ENV, VEL (velocity), KEY (the note), RAND (random per note), MODW (mod wheel), AT (aftertouch), EXPR (expression pedal), S&H, SLEW (a smoothed S&H).",
-  "fr": "La source : OFF, LFO, ENV, VEL (vélocité), KEY (la note), RAND (au hasard à chaque note), MODW (molette), AT (aftertouch), EXPR (pédale d'expression), S&H, SLEW (un S&H adouci)."
- },
- {
-  "en": "The destination: PITCH, CUT, SHP, AMP, PAN, the effect sends DIST CHO DLY REV, RATE (the LFO's speed), VIB (vibrato depth), the P600's own settings (WAVE A, FREQ A, WAVE B, FREQ B, CUTOFF, RESONANCE, MIXER, ENV AMOUNT), DEPTH (the LFO's depth), VEL (the note's velocity), TIME (a step plays slightly late).",
-  "fr": "La destination : PITCH, CUT, SHP, AMP, PAN, les envois d'effets DIST CHO DLY REV, RATE (vitesse du LFO), VIB (profondeur du vibrato), les réglages propres au P600 (WAVE A, FREQ A, WAVE B, FREQ B, CUTOFF, RESONANCE, MIXER, ENV AMOUNT), DEPTH (profondeur du LFO), VEL (vélocité de la note), TIME (un pas joue légèrement en retard)."
- },
- {
-  "en": "23 choices",
-  "fr": "23 choix"
- },
- {
-  "en": "The amount, positive or negative. A double click: 0.",
-  "fr": "La quantité, positive ou négative. Un double clic : 0."
- },
- {
-  "en": "Fields ◀ ▶: click an arrow, or scroll over the field. After the last value comes the first.",
-  "fr": "Champs ◀ ▶ : cliquez sur une flèche, ou faites défiler au-dessus du champ. Après la dernière valeur revient la première."
- },
- {
-  "en": "<b>On a P600 track, slots 3 and 4 belong to the sound</b>: VEL › CUT (EXTRAS › VEL > FLT on the SOUND page) and MODW › DEPTH (EXTRAS › WHEEL). Their amounts are those knobs. Slots 1 and 2 are free for your own modulations.",
-  "fr": "<b>Sur une piste P600, les emplacements 3 et 4 appartiennent au son</b> : VEL › CUT (EXTRAS › VEL > FLT sur la page SOUND) et MODW › DEPTH (EXTRAS › WHEEL). Leurs quantités sont ces boutons. Les emplacements 1 et 2 sont libres pour les vôtres."
- },
- {
-  "en": "MODW, AT and EXPR come from a MIDI keyboard (or SELECT = MODW for the mod wheel). Until a value is received, MODW and AT are at 0 and EXPR at full.",
-  "fr": "MODW, AT et EXPR viennent d'un clavier MIDI (ou de SELECT = MODW pour la molette). Tant que rien n'est reçu, MODW et AT valent 0 et EXPR le maximum."
- },
- {
-  "en": "The editor's MOD wheel, under the keyboard, also drives MODW.",
-  "fr": "La molette MOD de l'éditeur, sous le clavier, pilote aussi MODW."
- },
- {
-  "en": "OFF (FREQUENCY on the SOUND page sets the speed) or a note value, 4BAR to 1/32, that follows the tempo.",
-  "fr": "OFF (FREQUENCY sur la page SOUND règle la vitesse) ou une valeur de note, de 4BAR à 1/32, qui suit le tempo."
- },
- {
-  "en": "NOTE: the wave restarts at each note. FREE: it runs freely.",
-  "fr": "NOTE : l'onde repart à chaque note. FREE : elle tourne librement."
- },
- {
-  "en": "BI: up and down around the setting. UNI: only above it.",
-  "fr": "BI : au-dessus et au-dessous du réglage. UNI : seulement au-dessus."
- },
- {
-  "en": "Where the wave starts at each note.",
-  "fr": "Où l'onde commence à chaque note."
- },
- {
-  "en": "Time for the LFO to come in after the note starts: a delayed vibrato.",
-  "fr": "Temps d'arrivée du LFO après le début de la note : un vibrato retardé."
- },
- {
-  "en": "Volume: tremolo.",
-  "fr": "Volume : trémolo."
- },
- {
-  "en": "VOICE",
-  "fr": "VOICE"
- },
- {
-  "en": "How many notes the track plays at once. POLY (up to six notes), MONO (one note, each note restarts the envelopes), LEGATO (one note, the envelopes restart only after a gap), UNISON (all the voices on one note: the SOUND page's UNISON).",
-  "fr": "Combien de notes la piste joue à la fois. POLY (jusqu'à six notes), MONO (une note, chaque note relance les enveloppes), LEGATO (une note, les enveloppes ne repartent qu'après un silence), UNISON (toutes les voix sur une note : l'UNISON de la page SOUND)."
- },
- {
-  "en": "4 modes",
-  "fr": "4 modes"
- },
- {
-  "en": "How the glide is timed: RATE (a constant speed: a wide interval takes longer) or TIME (always the same time).",
-  "fr": "Mode du glide : RATE (vitesse constante : un grand intervalle prend plus de temps) ou TIME (toujours le même temps)."
- },
- {
-  "en": "In MONO and LEGATO, which note sounds when you hold several: LAST, LOW or HIGH.",
-  "fr": "En MONO et LEGATO, la note qui sonne quand vous en tenez plusieurs : LAST (la dernière), LOW (la plus grave) ou HIGH (la plus aiguë)."
- },
- {
-  "en": "3 choices",
-  "fr": "3 choix"
- },
- {
-  "en": "How notes take voices: ROTATE (in rotation, so a note's release keeps ringing) or REUSE (a repeated note takes its own voice back).",
-  "fr": "Attribution des voix : ROTATE (à tour de rôle : la fin d'une note continue ainsi de sonner) ou REUSE (une note répétée reprend sa propre voix)."
- },
- {
-  "en": "The four tracks share the FM-1's eight voices: a P600 track takes six at most, fewer if the other tracks are playing many notes.",
-  "fr": "Les quatre pistes se partagent les huit voix du FM-1 : une piste P600 en prend six au plus, moins si les autres pistes jouent beaucoup de notes."
- },
- {
-  "en": "ENVELOPE",
-  "fr": "ENVELOPE"
- },
- {
-  "en": "The amplifier's envelope (AMPLIFIER on the SOUND page) also moves other settings, by a positive or negative amount.",
-  "fr": "L'enveloppe de l'amplificateur (AMPLIFIER sur la page SOUND) fait aussi bouger d'autres réglages, d'une quantité positive ou négative."
- },
- {
-  "en": "ON: ATTACK, DECAY and RELEASE become note values (1/16, 1/4, 2BAR…) that follow the tempo.",
-  "fr": "ON : ATTACK, DECAY et RELEASE deviennent des valeurs de notes (1/16, 1/4, 2BAR…) qui suivent le tempo."
- },
- {
-  "en": "To the cutoff, on top of the filter's own envelope.",
-  "fr": "Vers la coupure, en plus de l'enveloppe propre au filtre."
- },
- {
-  "en": "To the pitch.",
-  "fr": "Vers la hauteur."
- },
- {
-  "en": "To the pulse widths.",
-  "fr": "Vers les largeurs d'impulsion."
- },
- {
-  "en": "ACTIVE",
-  "fr": "ACTIVE"
- },
- {
-  "en": "Every modulation at work, as <i>source</i> → <i>destination</i> and its amount: the matrix slots in use, the LFO's destinations (SOUND page and TO AMP), the POLY-MOD and the envelope's destinations. — : none.",
-  "fr": "Chaque modulation à l'œuvre, sous la forme <i>source</i> → <i>destination</i> et sa quantité : les emplacements de la matrice utilisés, les destinations du LFO (page SOUND et TO AMP), la POLY-MOD et les destinations de l'enveloppe. — : aucune."
- },
- {
-  "en": "A modulation does nothing.",
-  "fr": "Une modulation ne fait rien."
- },
- {
-  "en": "Its SOURCE, DESTINATION or AMOUNT is at OFF or 0; MODW, AT and EXPR need a MIDI keyboard or the editor's MOD wheel.",
-  "fr": "Sa SOURCE, sa DESTINATION ou son AMOUNT est sur OFF ou 0 ; MODW, AT et EXPR demandent un clavier MIDI ou la molette MOD de l'éditeur."
- },
- {
-  "en": "My modulations are gone.",
-  "fr": "Mes modulations ont disparu."
- },
- {
-  "en": "A P600 sound was loaded: it resets the page. Keep them in a USER sound or a project.",
-  "fr": "Un son P600 a été chargé : il réinitialise la page. Gardez-les dans un son USER ou un projet."
- },
- {
   "en": "The FM-1 plays four tracks at once. The TRACKS page shows them side by side, like the channels of a mixer: each one's engine and sound, its effect sends, its pan and level, MUTE and SOLO.",
   "fr": "Le FM-1 joue quatre pistes à la fois. La page TRACKS les montre côte à côte, comme les voies d'une table de mixage : le moteur et le son de chacune, ses envois d'effets, son panoramique et son niveau, MUTE et SOLO."
  },
@@ -1664,28 +1724,144 @@
   "fr": "L'éditeur modifie les sons du P600. Les autres moteurs se jouent et se mixent ici, et se modifient sur le FM-1."
  },
  {
-  "en": "The PROJECTS page keeps your music in the FM-1: four <b>projects</b>, A to D, and 32 <b>USER sounds</b>.",
-  "fr": "La page PROJECTS garde votre musique dans le FM-1 : quatre <b>projets</b>, A à D, et 32 <b>sons USER</b>."
+  "en": "Since 1.8, a song is made of <b>four lists</b>, one per track. Each list has 16 entries, A to P; an entry plays a pattern of the pool (01 to 126, shared by the eight projects), a rest, or nothing, 1 to 16 times, or chains into the next entry. The FM-1's GLO › SONG page shows the same lists (its user guide, chapter on patterns and songs).",
+  "fr": "Depuis la 1.8, un morceau est fait de <b>quatre listes</b>, une par piste. Chaque liste a 16 entrées, de A à P ; une entrée joue un pattern de la réserve (01 à 126, commune aux huit projets), un silence ou rien, de 1 à 16 fois, ou s'enchaîne avec l'entrée suivante. La page GLO › SONG du FM-1 montre les mêmes listes (sa notice, chapitre sur les patterns et les morceaux)."
+ },
+ {
+  "en": "The SONG page.",
+  "fr": "La page MORCEAU."
+ },
+ {
+  "en": "LISTS",
+  "fr": "LISTES"
+ },
+ {
+  "en": "A row per track, its color; a column per entry, A to P. A cell shows its pattern's number, REST, or nothing; under it, its repeats; a small bar to its right when it chains into the next entry.",
+  "fr": "Une ligne par piste, à sa couleur ; une colonne par entrée, de A à P. Une case montre le numéro de son pattern, REST ou rien ; dessous, ses répétitions ; un petit trait à sa droite quand elle s'enchaîne avec l'entrée suivante."
+ },
+ {
+  "en": "The filled cell is the entry the track is on. An outlined one waits to come in (a switch asked for while playing).",
+  "fr": "La case pleine est l'entrée où se trouve la piste. Une case entourée attend son tour (une bascule demandée pendant le jeu)."
+ },
+ {
+  "en": "<b>Click</b> an entry to choose it (yellow outline); <b>double-click</b> it to send the track there: at once when the FM-1 is stopped, at the moment set on the FM-1's GLO › LAUNCH page while it plays.",
+  "fr": "<b>Cliquez</b> une entrée pour la choisir (contour jaune) ; <b>double-cliquez</b> pour y envoyer la piste : tout de suite quand le FM-1 est arrêté, au moment réglé sur sa page GLO › LAUNCH pendant le jeu."
+ },
+ {
+  "en": "SONG",
+  "fr": "MORCEAU"
+ },
+ {
+  "en": "OFF: each track loops its entry. ON: each track moves to its next entry once its repeats are played, and starts its list again after the last. ONCE: each list is played once from its first entry, then the FM-1 stops.",
+  "fr": "OFF : chaque piste boucle son entrée. ON : chaque piste passe à l'entrée suivante une fois ses répétitions jouées, et reprend sa liste après la dernière. ONCE : chaque liste est jouée une fois depuis sa première entrée, puis le FM-1 s'arrête."
+ },
+ {
+  "en": "What the chosen entry plays: EMPTY, REST, or one of the patterns of the pool.",
+  "fr": "Ce que joue l'entrée choisie : EMPTY (vide), REST (silence) ou l'un des patterns de la réserve."
+ },
+ {
+  "en": "Its repeats, 1× to 16×; below 1×, CHAIN joins it to the next entry.",
+  "fr": "Ses répétitions, de 1× à 16× ; sous 1×, CHAIN la relie à l'entrée suivante."
+ },
+ {
+  "en": "Sends the track to the chosen entry (as a double-click).",
+  "fr": "Envoie la piste sur l'entrée choisie (comme un double-clic)."
+ },
+ {
+  "en": "Puts a new empty pattern on the entry.",
+  "fr": "Pose un nouveau pattern vide sur l'entrée."
+ },
+ {
+  "en": "Puts a copy of the entry's pattern on it, to change without touching the original.",
+  "fr": "Pose sur l'entrée une copie de son pattern, à modifier sans toucher à l'original."
+ },
+ {
+  "en": "Empties the entry, after a confirmation; its pattern goes too when no other entry uses it.",
+  "fr": "Vide l'entrée, après confirmation ; son pattern part aussi quand aucune autre entrée ne l'utilise."
+ },
+ {
+  "en": "Step by step: your first song",
+  "fr": "Pas à pas : votre premier morceau"
+ },
+ {
+  "en": "Stop the FM-1. At the top right, choose the track with the buttons 1 to 4.",
+  "fr": "Arrêtez le FM-1. En haut à droite, choisissez la piste avec les boutons 1 à 4."
+ },
+ {
+  "en": "Click an empty entry on the track's row, then <b>NEW</b>: a new empty pattern takes the entry, with its number. If the entry does not fill, the track is not on it yet: <b>GO HERE</b>, or double-click it.",
+  "fr": "Cliquez sur une entrée vide de la ligne de la piste, puis sur <b>NEW</b> : un nouveau pattern vide prend l'entrée, avec son numéro. Si l'entrée ne devient pas pleine, la piste n'y est pas encore : <b>GO HERE</b>, ou double-cliquez dessus."
+ },
+ {
+  "en": "<b>SEQUENCER</b> tab: its title says PATTERN ▶ and the number. Click in the grid to put the notes (chapter {ch:seq}).",
+  "fr": "Onglet <b>SÉQUENCEUR</b> : son titre indique PATTERN ▶ et le numéro. Cliquez dans la grille pour poser les notes (chapitre {ch:seq})."
+ },
+ {
+  "en": "<b>STOP</b> at the top: the FM-1 keeps the pattern in its pool.",
+  "fr": "<b>STOP</b> en haut : le FM-1 range le pattern dans sa réserve."
+ },
+ {
+  "en": "Back on <b>SONG</b>, the next entry: NEW for another pattern, COPY to start from the entry's, or a pattern of the list to play it again; ◀ and ▶ for its repeats.",
+  "fr": "De retour sur <b>MORCEAU</b>, l'entrée suivante : NEW pour un autre pattern, COPY pour partir de celui de l'entrée, ou un pattern de la liste pour le rejouer ; ◀ et ▶ pour ses répétitions."
+ },
+ {
+  "en": "<b>ON</b>, then ▶ at the top: each track goes through its list. To keep the song: PROJECTS, SAVE on a slot, A to H (chapter {ch:projects}).",
+  "fr": "<b>ON</b>, puis ▶ en haut : chaque piste parcourt sa liste. Pour garder le morceau : PROJETS, ENREGISTRER sur un emplacement, de A à H (chapitre {ch:projects})."
+ },
+ {
+  "en": "Stop the FM-1 to do this.",
+  "fr": "Arrêtez le FM-1 pour faire cela."
+ },
+ {
+  "en": "NEW, COPY and CLEAR need the FM-1 stopped.",
+  "fr": "NEW, COPY et CLEAR demandent que le FM-1 soit arrêté."
+ },
+ {
+  "en": "Patterns full: clear some first.",
+  "fr": "Patterns pleins : videz-en d'abord."
+ },
+ {
+  "en": "The pool is full: its 126 patterns are in use, or they are so full of notes that fewer fit (64 at least). CLEAR the entries you no longer need.",
+  "fr": "La réserve est pleine : ses 126 patterns sont utilisés, ou ils sont si chargés en notes que moins y tiennent (64 au moins). Videz (CLEAR) les entrées dont vous n'avez plus besoin."
+ },
+ {
+  "en": "Update the FM-1 to Guru-600 1.8 for the lists.",
+  "fr": "Mettez le FM-1 à jour en Guru-600 1.8 pour les listes."
+ },
+ {
+  "en": "The FM-1 runs an earlier version, without the lists: install 1.8.",
+  "fr": "Le FM-1 a une version précédente, sans les listes : installez la 1.8."
+ },
+ {
+  "en": "Is the song kept?",
+  "fr": "Le morceau est-il gardé ?"
+ },
+ {
+  "en": "Yes: the patterns stay in the pool, the lists with the music of the moment, in a project when you save one (PROJECTS) and in a backup (BACKUP).",
+  "fr": "Oui : les patterns restent dans la réserve, les listes avec la musique du moment, dans un projet quand vous en enregistrez un (PROJECTS) et dans une sauvegarde (BACKUP)."
+ },
+ {
+  "en": "The PROJECTS page keeps your music in the FM-1: eight <b>projects</b>, A to H, and 32 <b>USER sounds</b>.",
+  "fr": "La page PROJETS garde votre musique dans le FM-1 : huit <b>projets</b>, A à H, et 32 <b>sons USER</b>."
  },
  {
   "en": "The PROJECTS page: the projects on the left, the USER sounds on the right.",
   "fr": "La page PROJECTS : les projets à gauche, les sons USER à droite."
  },
  {
-  "en": "The projects A to D",
-  "fr": "Les projets A à D"
+  "en": "The projects A to H",
+  "fr": "Les projets A à H"
  },
  {
-  "en": "A project holds the whole music: the four tracks with their sounds, steps and automation, the mix and the song. Each slot shows SAVED or EMPTY. The SONG page plays its sections from these four slots (chapter {ch:song}).",
-  "fr": "Un projet contient toute la musique : les quatre pistes avec leurs sons, leurs pas et leurs automations, le mixage et le morceau. Chaque emplacement indique SAVED ou EMPTY. La page SONG joue ses sections depuis ces quatre emplacements (chapitre {ch:song})."
+  "en": "A project holds the whole music: the four tracks with their sounds, steps and automation, the mix and the lists of the song. Each slot shows SAVED or EMPTY. The patterns themselves are kept in the pool, shared by the eight projects (chapter {ch:song}). A project is a song kept whole: save the song of the moment in a slot, and loading it brings that song back.",
+  "fr": "Un projet contient toute la musique : les quatre pistes avec leurs sons, leurs pas et leurs automations, le mixage et les listes du morceau. Chaque emplacement indique SAVED ou EMPTY. Les patterns, eux, sont rangés dans la réserve, commune aux huit projets (chapitre {ch:song}). Un projet est un morceau gardé en entier : enregistrez le morceau du moment dans un emplacement, et le charger fait revenir ce morceau."
  },
  {
   "en": "<b>SAVE</b>: saves the music as it is now in that slot. A slot already SAVED asks before it is replaced.",
-  "fr": "<b>SAVE</b> : enregistre la musique telle qu'elle est dans cet emplacement. Un emplacement déjà SAVED demande confirmation avant d'être remplacé."
+  "fr": "<b>ENREGISTRER</b> : enregistre la musique telle qu'elle est dans cet emplacement. Un emplacement déjà SAVED demande confirmation avant d'être remplacé."
  },
  {
   "en": "<b>LOAD</b>: replaces the music of the moment with that project, after a confirmation. Grey on an EMPTY slot.",
-  "fr": "<b>LOAD</b> : remplace la musique du moment par ce projet, après confirmation. Gris sur un emplacement EMPTY."
+  "fr": "<b>CHARGER</b> : remplace la musique du moment par ce projet, après confirmation. Gris sur un emplacement EMPTY."
  },
  {
   "en": "The music of the moment is kept by the FM-1 at power-off (RESTORE LAST, chapter {ch:settings}), but a project is the safe copy: save it before trying something new.",
@@ -1697,7 +1873,7 @@
  },
  {
   "en": "A USER sound is one track's sound with its 16-step pattern, kept under a name, whatever its engine. The list shows the 32 places: number, engine and name; — is an empty place. Click a place to choose it.",
-  "fr": "Un son USER est le son d'une piste avec son motif de 16 pas, gardé sous un nom, quel que soit son moteur. La liste montre les 32 places : numéro, moteur et nom ; — est une place vide. Cliquez sur une place pour la choisir."
+  "fr": "Un son USER est le son d'une piste avec son pattern de 16 pas, gardé sous un nom, quel que soit son moteur. La liste montre les 32 places : numéro, moteur et nom ; — est une place vide. Cliquez sur une place pour la choisir."
  },
  {
   "en": "Keeps the sound of the selected track (TRACK 1 to 4, at the top) in the chosen place. Type its name (12 characters at most) and confirm. A place in use asks before it is replaced.",
@@ -1713,7 +1889,7 @@
  },
  {
   "en": "For a P600 sound, SAVE TO THIS PLACE on the SOUND page (chapter {ch:sound}) keeps it among the 255 P600 places; a USER sound keeps it with its pattern, for any engine.",
-  "fr": "Pour un son P600, SAVE TO THIS PLACE sur la page SOUND (chapitre {ch:sound}) le garde parmi les 255 places du P600 ; un son USER le garde avec son motif, quel que soit le moteur."
+  "fr": "Pour un son P600, SAVE TO THIS PLACE sur la page SOUND (chapitre {ch:sound}) le garde parmi les 255 places du P600 ; un son USER le garde avec son pattern, quel que soit le moteur."
  },
  {
   "en": "The FM-1 could not save (stop the music first).",
@@ -1740,134 +1916,6 @@
   "fr": "Oui : une sauvegarde contient les quatre, avec tout le reste (chapitre {ch:backup})."
  },
  {
-  "en": "The FM-1 has three slots for your own samples: <b>USR1</b>, <b>USR2</b> and <b>USR3</b>. The SAMPLE, GRAIN and SLICE engines play them. The SAMPLES page fills them from sound files on the computer.",
-  "fr": "Le FM-1 a trois emplacements pour vos propres échantillons : <b>USR1</b>, <b>USR2</b> et <b>USR3</b>. Les moteurs SAMPLE, GRAIN et SLICE les jouent. La page SAMPLES les remplit à partir de fichiers son de l'ordinateur."
- },
- {
-  "en": "The SAMPLES page: one column per slot.",
-  "fr": "La page SAMPLES : une colonne par emplacement."
- },
- {
-  "en": "What a slot holds",
-  "fr": "Ce que contient un emplacement"
- },
- {
-  "en": "Up to 16 files, each one a <b>zone</b>: it plays from its <b>root note</b>, on the keys around it.",
-  "fr": "Jusqu'à 16 fichiers, chacun une <b>zone</b> : il joue depuis sa <b>note de base</b>, sur les touches autour d'elle."
- },
- {
-  "en": "A name of 8 characters at most.",
-  "fr": "Un nom de 8 caractères au plus."
- },
- {
-  "en": "USR1 and USR2: 79.5 KiB each, about 7 seconds of sound. USR3: 67.5 KiB, about 6 seconds (the Guru-600 keeps the P600 sounds you saved at the end of USR3).",
-  "fr": "USR1 et USR2 : 79,5 Kio chacun, environ 7 secondes de son. USR3 : 67,5 Kio, environ 6 secondes (le Guru-600 garde à la fin de USR3 les sons P600 que vous avez enregistrés)."
- },
- {
-  "en": "The top line of each column shows what the slot holds now on the FM-1: its name and number of zones (or EMPTY), and how full it is.",
-  "fr": "La ligne du haut de chaque colonne montre ce que contient l'emplacement sur le FM-1 : son nom et son nombre de zones (ou EMPTY), et son remplissage."
- },
- {
-  "en": "Sending samples",
-  "fr": "Envoyer des échantillons"
- },
- {
-  "en": "Drop one or more sound files on the frame <b>DROP WAV FILES HERE</b> of the slot, or click <b>CHOOSE FILES</b>. WAV files are best; most other sound files the browser can play work too.",
-  "fr": "Déposez un ou plusieurs fichiers son sur le cadre <b>DROP WAV FILES HERE</b> de l'emplacement, ou cliquez sur <b>CHOOSE FILES</b>. Les fichiers WAV conviennent le mieux ; la plupart des autres fichiers son que le navigateur sait lire marchent aussi."
- },
- {
-  "en": "Check the list: for each file, its root note, the keys it plays (from–to) and its length. Click <b>▶</b> to hear it as the FM-1 will store it; <b>✕</b> removes it.",
-  "fr": "Vérifiez la liste : pour chaque fichier, sa note de base, les touches qu'il joue (de–à) et sa durée. Cliquez sur <b>▶</b> pour l'écouter tel que le FM-1 le gardera ; <b>✕</b> le retire."
- },
- {
-  "en": "Change a root note if needed: click it, type the note (<b>C4</b>, <b>F#3</b>, <b>Bb2</b>…) and press Enter. The keys of every zone follow.",
-  "fr": "Changez une note de base si besoin : cliquez dessus, tapez la note (<b>C4</b>, <b>F#3</b>, <b>Bb2</b>…) et appuyez sur Entrée. Les touches de chaque zone suivent."
- },
- {
-  "en": "Check the <b>NAME</b> (it takes the first file's name), then click <b>SEND TO USR</b><i>n</i> and confirm.",
-  "fr": "Vérifiez le <b>NAME</b> (il reprend le nom du premier fichier), puis cliquez sur <b>SEND TO USR</b><i>n</i> et confirmez."
- },
- {
-  "en": "The bar shows the progress, then the message <b>Sent to USR</b><i>n</i>. The top line shows the new contents.",
-  "fr": "La barre montre l'avancement, puis le message <b>Envoyé dans USR</b><i>n</i>. La ligne du haut affiche le nouveau contenu."
- },
- {
-  "en": "Sending replaces everything the slot held. A sound that played that slot now plays the new samples.",
-  "fr": "L'envoi remplace tout ce que contenait l'emplacement. Un son qui jouait cet emplacement joue désormais les nouveaux échantillons."
- },
- {
-  "en": "Root notes and keys",
-  "fr": "Notes de base et touches"
- },
- {
-  "en": "A file named with a note, such as <b>piano_C4.wav</b> or <b>F#3.wav</b>, takes that note as its root (C4 = middle C). Any other file takes <b>C4</b>.",
-  "fr": "Un fichier dont le nom contient une note, comme <b>piano_C4.wav</b> ou <b>F#3.wav</b>, prend cette note comme note de base (C4 = do du milieu). Tout autre fichier prend <b>C4</b>."
- },
- {
-  "en": "The keys are shared out between the zones: each one plays up to halfway to the next root. The lowest goes down to the bottom of the keyboard, the highest up to the top.",
-  "fr": "Les touches sont réparties entre les zones : chacune joue jusqu'à mi-chemin de la note de base suivante. La plus grave descend jusqu'en bas du clavier, la plus aiguë monte jusqu'en haut."
- },
- {
-  "en": "Two files cannot share a root note: their notes turn red, the line under the list says TWO FILES ON ONE ROOT NOTE and SEND stays grey. Change one of them.",
-  "fr": "Deux fichiers ne peuvent pas avoir la même note de base : leurs notes passent en rouge, la ligne sous la liste indique TWO FILES ON ONE ROOT NOTE et SEND reste gris. Changez l'une des deux."
- },
- {
-  "en": "Size",
-  "fr": "Taille"
- },
- {
-  "en": "The line under the list shows the size of the files against the slot's room. The files are stored at 22,050 Hz, in mono. Over the slot's room, the line turns red (TOO LONG FOR THE SLOT) and SEND stays grey: remove a file, or shorten your files on the computer.",
-  "fr": "La ligne sous la liste montre la taille des fichiers par rapport à la place de l'emplacement. Les fichiers sont gardés à 22 050 Hz, en mono. Au-delà de la place disponible, la ligne passe en rouge (TOO LONG FOR THE SLOT) et SEND reste gris : retirez un fichier, ou raccourcissez vos fichiers sur l'ordinateur."
- },
- {
-  "en": "Erasing a slot",
-  "fr": "Effacer un emplacement"
- },
- {
-  "en": "Click <b>ERASE</b> and confirm. The slot becomes EMPTY; a sound that played it plays a plain sine wave, and the FM-1 shows NO SAMPLE.",
-  "fr": "Cliquez sur <b>ERASE</b> et confirmez. L'emplacement devient EMPTY ; un son qui le jouait joue une simple sinusoïde, et le FM-1 affiche NO SAMPLE."
- },
- {
-  "en": "Playing your samples",
-  "fr": "Jouer vos échantillons"
- },
- {
-  "en": "On the FM-1, choose the SAMPLE, GRAIN or SLICE engine for a track (on the TRACKS page, chapter {ch:tracks}, or on the device), then its sound USR1, USR2 or USR3.",
-  "fr": "Sur le FM-1, choisissez le moteur SAMPLE, GRAIN ou SLICE pour une piste (sur la page TRACKS, chapitre {ch:tracks}, ou sur l'appareil), puis son son USR1, USR2 ou USR3."
- },
- {
-  "en": "This file could not be read.",
-  "fr": "Ce fichier n'a pas pu être lu."
- },
- {
-  "en": "The browser cannot decode it. Save it as WAV on the computer and drop it again.",
-  "fr": "Le navigateur ne sait pas le décoder. Enregistrez-le en WAV sur l'ordinateur et déposez-le de nouveau."
- },
- {
-  "en": "16 files at most: the others were left out.",
-  "fr": "16 fichiers au plus : les autres ont été laissés de côté."
- },
- {
-  "en": "A slot holds 16 zones. Use another slot for the rest.",
-  "fr": "Un emplacement contient 16 zones. Utilisez un autre emplacement pour le reste."
- },
- {
-  "en": "SEND stays grey.",
-  "fr": "SEND reste gris."
- },
- {
-  "en": "It needs at least one file, a NAME, no root note twice and a size that fits; the FM-1 must be connected.",
-  "fr": "Il faut au moins un fichier, un NAME, aucune note de base en double et une taille qui tient ; le FM-1 doit être branché."
- },
- {
-  "en": "The samples are not in the backup file.",
-  "fr": "Les échantillons ne sont pas dans le fichier de sauvegarde."
- },
- {
-  "en": "They are: SAMPLE USR1 to USR3 in the BACKUP list (chapter {ch:backup}). Keep your original files too.",
-  "fr": "Si : SAMPLE USR1 à USR3 dans la liste de BACKUP (chapitre {ch:backup}). Gardez aussi vos fichiers d'origine."
- },
- {
   "en": "The BACKUP page saves everything the FM-1 holds in one file on the computer, and puts it back: the music of the moment, the projects A to D, the 32 USER sounds, the three samples and their slices, the P600's places and the settings.",
   "fr": "La page BACKUP enregistre tout ce que contient le FM-1 dans un seul fichier sur l'ordinateur, et le remet en place : la musique du moment, les projets A à D, les 32 sons USER, les trois échantillons et leurs découpes, les places du P600 et les réglages."
  },
@@ -1892,8 +1940,12 @@
   "fr": "Ligne"
  },
  {
-  "en": "The music as it is now: the four tracks, their sounds, steps and automation, the mix, the song.",
-  "fr": "La musique telle qu'elle est : les quatre pistes, leurs sons, pas et automations, le mixage, le morceau."
+  "en": "The music as it is now: the four tracks, their sounds, steps and automation, the mix, the lists of the song.",
+  "fr": "La musique telle qu'elle est : les quatre pistes, leurs sons, pas et automations, le mixage, les listes du morceau."
+ },
+ {
+  "en": "The pool of 126 patterns the lists of the song play (chapter {ch:song}).",
+  "fr": "La réserve de 126 patterns que jouent les listes du morceau (chapitre {ch:song})."
  },
  {
   "en": "The settings of the MENU (chapter {ch:settings}).",
@@ -1912,8 +1964,8 @@
   "fr": "Les patchs FM6 des sons USER faits avec le moteur FM6."
  },
  {
-  "en": "The three user samples (chapter {ch:samples}).",
-  "fr": "Les trois échantillons de l'utilisateur (chapitre {ch:samples})."
+  "en": "The two user samples (chapter {ch:samples}).",
+  "fr": "Les deux échantillons de l'utilisateur (chapitre {ch:samples})."
  },
  {
   "en": "The P600 sounds you saved over the 255 places (SAVE TO THIS PLACE, chapter {ch:sound}).",
@@ -2332,8 +2384,8 @@
   "fr": "L'éditeur fonctionne-t-il sans le câble USB, en Wi-Fi ou en Bluetooth ?"
  },
  {
-  "en": "Not yet: the editor talks to the FM-1 over USB. Bluetooth carries notes, knobs and the clock; Wi-Fi carries Ableton Link. The editor without a cable is planned for a coming update.",
-  "fr": "Pas encore : l'éditeur parle au FM-1 par l'USB. Le Bluetooth transporte les notes, les boutons et l'horloge ; le Wi-Fi transporte Ableton Link. L'éditeur sans câble est prévu pour une prochaine mise à jour."
+  "en": "Over Wi-Fi, yes, since 1.8: through a network MIDI session on the Mac (chapter {ch:connect}). Not over Bluetooth, which carries notes, knobs and the clock.",
+  "fr": "En Wi-Fi, oui, depuis la 1.8 : à travers une session MIDI réseau sur le Mac (chapitre {ch:connect}). Pas en Bluetooth, qui transporte les notes, les boutons et l'horloge."
  },
  {
   "en": "Does the editor work on a tablet or a phone?",
@@ -2452,36 +2504,36 @@
   "fr": "SOUND : une façade inspirée du Prophet-600"
  },
  {
-  "en": "SEQUENCER: the track's steps",
-  "fr": "SEQUENCER : les pas de la piste"
- },
- {
-  "en": "SONG: building a song",
-  "fr": "SONG : construire un morceau"
- },
- {
-  "en": "ARP: arpeggiator, scale and chords",
-  "fr": "ARPÉGIATEUR : arpège, gamme et accords"
+  "en": "MOD: modulations",
+  "fr": "MODULATION"
  },
  {
   "en": "FX: the effects",
   "fr": "EFFETS"
  },
  {
-  "en": "MOD: modulations",
-  "fr": "MODULATION"
+  "en": "SAMPLES: your own samples",
+  "fr": "SAMPLES : vos propres échantillons"
+ },
+ {
+  "en": "ARP: arpeggiator, scale and chords",
+  "fr": "ARPÉGIATEUR : arpège, gamme et accords"
+ },
+ {
+  "en": "SEQUENCER: the track's pattern",
+  "fr": "SÉQUENCEUR : le pattern de la piste"
  },
  {
   "en": "TRACKS: the mixer",
   "fr": "TRACKS : la table de mixage"
  },
  {
-  "en": "PROJECTS: projects and USER sounds",
-  "fr": "PROJECTS : projets et sons USER"
+  "en": "SONG: the lists of the song",
+  "fr": "MORCEAU : les listes du morceau"
  },
  {
-  "en": "SAMPLES: your own samples",
-  "fr": "SAMPLES : vos propres échantillons"
+  "en": "PROJECTS: projects and USER sounds",
+  "fr": "PROJETS : projets et sons USER"
  },
  {
   "en": "BACKUP: the whole FM-1 in one file",

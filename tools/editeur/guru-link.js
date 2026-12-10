@@ -51,7 +51,7 @@ class Link {
   // a request: [header, cmd, args], match(a) the answer; resolves with the answer's args
   ask(g6, cmd, args = [], match = () => true, timeout = 600) {
     const run = () => new Promise((ok, ko) => {
-      this.wait = { g6, cmd, match, ok, t: setTimeout(() => { this.wait = null; ko(new Error("timeout " + cmd)); }, timeout) };
+      this.wait = { g6, cmd, match, ok, t: setTimeout(() => { this.wait = null; ko(new Error("timeout " + cmd)); }, timeout * (this.slow || 1)) };   // (1.8: slow 3 over Wi-Fi)
       this.out.send([0xF0, ...(g6 ? G6 : FL), cmd, ...args, 0xF7]);
     });
     const p = this.q.then(run, run);

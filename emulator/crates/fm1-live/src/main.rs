@@ -627,6 +627,8 @@ enum Bk {
     Objs(Vec<(u32, Vec<u8>)>),
     /// (Marc, 5/12) the same, once this emulator's own memory, as it plays now, is saved to that file
     SaveThen(String, Vec<(u32, Vec<u8>)>),
+    /// (1.8) a frame for this emulator's own firmware, through its USB-MIDI (the linked FM-1's place, frame 49 6)
+    Sysex(Vec<u8>),
 }
 
 /// (Marc, 5/12) an FM-1 linked while the emulator runs: "Attention", its memory is about to replace the emulator's;
@@ -969,7 +971,9 @@ fn midi_inputs(o: &Opts, tx: &mpsc::Sender<Action>) -> Vec<midir::MidiInputConne
         let Ok(mut input) = midir::MidiInput::new("fm1-live") else { continue };
         input.ignore(midir::Ignore::None);
         let (tx, ch) = (tx.clone(), o.midi_ch);
+        let pname = name.clone();
         let got = input.connect(&port, "fm1-live in", move |_, msg, _| {
+            if *link::NET_PORT.lock().unwrap() == pname { return; }   // (1.8: the FM-1 linked over Wi-Fi: not twice)
             for (i, &b) in msg.iter().enumerate() {
                 let b = if i == 0 && ch != 0 && (0x80..0xf0).contains(&b) { (b & 0xf0) | (ch - 1) } else { b };
                 let _ = tx.send(Action::Midi { b });
@@ -1213,6 +1217,7 @@ fn main() {
                                 alert(&format!("{path}: {e}"));
                             }
                         }
+                        Bk::Sysex(f) => m.soc.usb.out_q.extend(fm1_soc::usb::packets(&f)),
                         Bk::SaveThen(path, objs) => {
                             m.soc.usb.out_q.extend(fm1_soc::usb::packets(&[0xF0, 0x7D, 0x47, 0x36, 50, 3, 0xF7]));
                             pending_save = Some((path, objs, Instant::now()));
@@ -1637,6 +1642,16 @@ fn main() {
             remote.mute_fm1.store(!sound_fm1 && !view_screen, Ordering::Relaxed);
         }
         let rlinked = remote.linked.load(Ordering::Relaxed);   // (before: what the FM-1 did waits, played once linked)
+        // (1.8, Marc 9/12: over Wi-Fi the menu went out of step) the FM-1's place, once what it did before is played here:
+        // this emulator's firmware goes there too (firmware screen_mirror.c lnk_apply)
+        if rlinked && remote.keys.lock().unwrap().is_empty() && remote.enc.lock().unwrap().is_empty() {
+            if let Some(v) = remote.place.lock().unwrap().take() {
+                let mut f = vec![0xF0, 0x7D, 0x47, 0x36, 49, 6];
+                f.extend_from_slice(&v);
+                f.push(0xF7);
+                let _ = btx.send(Bk::Sysex(f));
+            }
+        }
         for (e, c) in if rlinked { std::mem::take(&mut *remote.enc.lock().unwrap()) } else { Vec::new() } {   // the FM-1's detents, played here only
             if let Some(i) = ENCS.iter().position(|x| x.1 == e) {
                 enc_clicks[i] += c;
@@ -1870,7 +1885,7 @@ fn main() {
             for i in 0..41 {
                 shown_leds[i] = l[i];   // (averaged in the emulation thread: steady, no flicker)
             }
-            if remote.linked.load(Ordering::Relaxed) {
+            if remote.linked.load(Ordering::Relaxed) && link::NET_PORT.lock().unwrap().is_empty() {   // (1.8: over Wi-Fi, its own)
                 if let Some(m) = mirror.as_ref().and_then(|m| m.leds(started.elapsed().as_secs_f32())) { shown_leds = m; }
             }
         }
@@ -1887,7 +1902,9 @@ fn main() {
             // (still once there: "else" took 1/20 off a camera at its goal 1, and it went back and forth each frame)
             cam_t = if goal > cam_t { (cam_t + dt / 0.9).min(1.0) } else if goal < cam_t { (cam_t - dt / 0.9).max(0.0) } else { cam_t };
             // (back on the panel: the FM-1 no longer sends its screen; linked, it does: the emulator shows it, below)
-            let linked = remote.linked.load(Ordering::Relaxed);
+            // (1.8, Marc 9/12: « ça lag à mort » on a screen that moves all the time) linked over Wi-Fi, the emulator shows
+            // its own screen and LEDs, drawn here: the FM-1's picture travels only while Screen shows (the air is slow)
+            let linked = remote.linked.load(Ordering::Relaxed) && link::NET_PORT.lock().unwrap().is_empty();
             if cam_t == 0.0 && !view_screen && intro_on.is_none() && !linked { mirror = None; }
             if linked && mirror.is_none() { mirror = Some(screen::Mirror::start()); }
         }
@@ -1896,7 +1913,7 @@ fn main() {
         let scr: &[u16] = &mfb;
         // (Marc, 5/12: « le menu ne correspond plus » ) linked, the emulator's screen and LEDs are the FM-1's own, as
         // received: the two always show the very same thing, whatever was lost on the way
-        let rlinked_view = remote.linked.load(Ordering::Relaxed);
+        let rlinked_view = remote.linked.load(Ordering::Relaxed) && link::NET_PORT.lock().unwrap().is_empty();
         let shown: &[u16] = if (cam_t > 0.0 || rlinked_view) && mframes > 0 { scr } else { &lcd_copy };
         if let Some(it) = intro_on.as_mut() {           // the opening, until a mode is chosen
             let mpx = win.get_mouse_pos(MouseMode::Pass).map(|(mx, my)| { let k = W as f32 / win.get_size().0.max(1) as f32; (mx * k, my * k) });

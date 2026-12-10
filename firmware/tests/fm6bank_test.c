@@ -8,6 +8,7 @@
  * bank leaving a track's voice its own, projects and user presets keeping a bank voice whatever the bank holds later,
  * and the SLOT values stored before 1.4.1 (projects, user presets, motion) loading exactly as before. */
 #define main hostsim_main
+#define LISTS_REAL 1                               /* (Guru-600 1.8: the pool and the lists, lists_real.h) */
 #include "hostsim.c"
 #undef main
 
@@ -71,6 +72,7 @@ static void fl_plain_window_init(void) {}
 #include "../firmware/src/storage.c"
 #include "../firmware/src/upreset.c"
 #include "../firmware/src/project.c"
+#include "lists_real.h"                   /* (Guru-600 1.8) */
 
 static uint8_t rep[1024];                         /* the editor's reply */
 static uint32_t rep_n;
@@ -181,7 +183,7 @@ static void reset(void)
     memset(trk, 0, sizeof trk);
     memset(&chain, 0, sizeof chain);
     chain_defaults(&chain_config);
-    memset(proj_slot, 0, sizeof proj_slot);
+    proj_one_s = 0xFFu;   /* (1.8: the projects' store; no copy in RAM) */
     memset(up_bank, 0, sizeof up_bank);
     memset(&upf, 0, sizeof upf);
     memset(&ui, 0, sizeof ui);
@@ -203,6 +205,7 @@ static void reset(void)
     fm1_ms = 0;
     transport_req = 0;
     up_boot();
+    proj_store_boot();                             /* (1.8: the projects' store on the erased flash) */
 }
 
 static void slot_to(uint32_t tr, int32_t s)       /* SLOT set (the editor, MIDI, motion), then the main loop */
@@ -482,7 +485,7 @@ static int keep_test(void)
     send_bank(&b, 0);                                     /* the bank replaced */
     slot_to(0, 1);
     slot_to(1, 1);
-    memset(proj_slot, 0, sizeof proj_slot);              /* (from flash) */
+    proj_one_s = 0xFFu;   /* (1.8: the projects' store; no copy in RAM) */              /* (from flash) */
     project_load(0);
     ok &= patch_is(0, a.v[4]) && trk[0].p[P_E7] == FM6_OWN && patch_is(1, a.v[6]) && trk[1].p[P_E7] == FM6_OWN;
     bad += check("a project saved on B5 / B7: loads those voices (SLOT OWN) after the bank was replaced", ok);

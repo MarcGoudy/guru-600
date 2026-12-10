@@ -4,6 +4,9 @@
 //! records); the editor's Restore backup then puts them on a FM-1. Import: an editor backup (of a FM-1, or of this
 //! application) written into the flash as the firmware itself would have saved it, before the machine starts again.
 //! The flash map: Felucca's firmware/src/storage.c. No JSON dependency: the file's few fields, read and written here.
+//! (Guru-600 1.8, 9/12/2026: the map of 1.7 and 1.8, the projects from 0xEA000 and the FM6 patches' copy A at 0xF2000
+//! since 1.6.1, two sample slots, the pattern pool's 16 chunks (ids 13..28, pool.c) in USR3's place; the 1.7 archives,
+//! with USR3 (34), still read)
 
 const ST_MAGIC: u32 = 0x554C_4546; // "FELU"
 const SECTOR: usize = 4096;
@@ -18,9 +21,19 @@ const OBJ_UPFM6: u32 = 8;
 const OBJ_AUTOSAVE: u32 = 9;
 const OBJ_P600: u32 = 10;
 const OBJ_FM6VB: u32 = 32;
+const FL_EXT_LO: usize = 0xEA000;  // the projects (storage.c st_sector, since 1.6.1)
+const FM6_A: usize = 0xF2000;      // the FM6 patches' copy A (since 1.6.1; B 0xFE000)
+// the pattern pool (Guru-600 1.8, pool.c): 16 chunks of 4 patterns, each in one of 18 sectors (USR3's place and 0xDB000)
+const PL_CHUNKS: usize = 16;
+const PL_NSECT: usize = 18;
+const PL_LEN: usize = 4 * 776;
+const PL_MAGIC: u32 = 0x314C_5047; // "GPL1"
+const PL_ID0: u32 = 13;
+fn pl_sector(s: usize) -> usize { if s < 17 { 0xC8000 + s * SECTOR } else { 0xDB000 } }
 // the user sample slots (eng_sample.c), SLICE's record in each one's last sector (slice_store.c)
 const SMP_BASE: usize = 0xA0000;
 const SMP_SIZE: usize = 0x14000;
+const SMP_SLOTS: usize = 2;        // (1.8: USR3's place is the pattern pool's)
 const SMP_DATA: usize = 512;
 const SMP_MAGIC: u32 = 0x504D_5346; // "FSMP"
 const SLC_OFF: usize = SMP_SIZE - 0x1000;
@@ -36,8 +49,42 @@ const FVB_MAGIC: u32 = 0x5636_4D46; // "FM6V"
 const PANEL_AT: usize = 16;
 const PANEL_DEFAULT: [u8; 32] = [53, 78, 65, 80, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 0, 1, 0, 1, 6, 2, 3, 4, 5, 1, 1, 1, 1, 1, 1, 1];
 
-/// the editor's object ids, in its order (fm1backup.js BACKUP_IDS), and those of older archives
-const IDS: [u32; 16] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 32, 33, 34, 10, 11, 12];
+/// the editor's object ids, in its order (fm1backup.js BACKUP_IDS), and those of older archives (1.0 .. 1.7: IDS_V4)
+/// (Guru-600 1.8) the eight projects (40..47) and the pattern pool (13..30) as the firmware's crs.c stores them: a sector
+/// each, "CRS2" and its payload of packed records (0 bytes: none). The first builds of 1.8: IDS_V5 (projects A..D as
+/// objects 2..5, the pool in 16 chunks of 4 patterns), still read; the firmware's boot moves them to its stores
+const IDS: [u32; 37] = [0, 1, 6, 7, 8, 9, 32, 33, 10, 11, 12, 40, 41, 42, 43, 44, 45, 46, 47,
+                        13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30];
+const IDS_V5: [u32; 31] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 32, 33, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28];
+const CRS_MAGIC: u32 = 0x3253_5243;     // "CRS2"
+const CRS_POFF: usize = 64;
+const CRS_PMAX: usize = SECTOR - CRS_POFF;
+const PJ_TAG: u32 = 0x314A_5250;        // "PRJ1"
+const PL_TAG: u32 = 0x314C_4F50;        // "POL1"
+fn pl_sect(k: usize) -> usize { if k < 17 { 0xC8000 + k * SECTOR } else { 0xDB000 } }
+/// a crs.c sector of the store `tag` at `at` -> "CRS2" and its payload (empty: none or not valid)
+fn crs_image(f: &[u8], at: usize, tag: u32) -> Vec<u8> {
+    let h = &f[at..at + 32];
+    let plen = rd32(h, 12) as usize;
+    if rd32(h, 0) != CRS_MAGIC || rd32(h, 4) != tag || plen > CRS_PMAX || rd32(h, 28) != crc32(&h[..28]) { return Vec::new(); }
+    let p = &f[at + CRS_POFF..at + CRS_POFF + plen];
+    if crc32(p) != rd32(h, 16) { return Vec::new(); }
+    let mut out = b"CRS2".to_vec();
+    out.extend_from_slice(p);
+    out
+}
+fn is_image(b: &[u8]) -> bool { b.len() >= 4 && b.len() - 4 <= CRS_PMAX && &b[..4] == b"CRS2" }
+/// an image back into its sector, with a commit record of its own (crs.c crs_restore)
+fn crs_put(f: &mut [u8], at: usize, tag: u32, img: &[u8]) {
+    let p = &img[4..];
+    let mut h = Vec::with_capacity(32);
+    for v in [CRS_MAGIC, tag, 1, p.len() as u32, crc32(p), 0xFFFF_FFFF, 0xFFFF_FFFF] { h.extend_from_slice(&v.to_le_bytes()); }
+    let hc = crc32(&h);
+    h.extend_from_slice(&hc.to_le_bytes());
+    f[at..at + 32].copy_from_slice(&h);
+    f[at + CRS_POFF..at + CRS_POFF + p.len()].copy_from_slice(p);
+}
+const IDS_V4: [u32; 16] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 32, 33, 34, 10, 11, 12];
 
 fn crc32(b: &[u8]) -> u32 {
     let mut c = 0xFFFF_FFFFu32;
@@ -57,11 +104,11 @@ fn sector(obj: u32, copy: u32) -> usize {
     let c = copy as usize * SECTOR;
     match obj {
         OBJ_SETTINGS => 0xFC000 + c,
-        OBJ_FM6BANK | OBJ_UPFM6 => if copy == 1 { 0xFE000 } else { 0x9F000 },
+        OBJ_FM6BANK | OBJ_UPFM6 => if copy == 1 { 0xFE000 } else { FM6_A },
         OBJ_AUTOSAVE => 0xE5000 + c,
         OBJ_P600 => 0xD9000 + c,
         o if o >= OBJ_UPRESET0 => 0xDC000 + (o - OBJ_UPRESET0) as usize * 2 * SECTOR + c,
-        o => 0x97000 + (o - OBJ_PROJECT0) as usize * 2 * SECTOR + c,
+        o => FL_EXT_LO + (o - OBJ_PROJECT0) as usize * 2 * SECTOR + c,
     }
 }
 
@@ -85,6 +132,23 @@ fn load(f: &[u8], obj: u32) -> Option<Vec<u8>> {
         (Some((_, p)), None) | (None, Some((_, p))) => Some(p.to_vec()),
         _ => None,
     }
+}
+
+/// pool.c pool_boot: chunk c's newest copy whose commit record and payload check (sequences compared with wrap-around)
+fn pool_chunk(f: &[u8], c: usize) -> Option<&[u8]> {
+    let mut best: Option<(u32, &[u8])> = None;
+    for s in 0..PL_NSECT {
+        let b = pl_sector(s);
+        let h = &f[b..b + 32];        // (pl_hdr_t: magic, chunk, seq, len, crc, rsv[2], hcrc)
+        if rd32(h, 0) != PL_MAGIC || rd32(h, 4) as usize != c || rd32(h, 12) as usize != PL_LEN || rd32(h, 28) != crc32(&h[..28]) {
+            continue;
+        }
+        let p = &f[b + PAYLOAD_OFF..b + PAYLOAD_OFF + PL_LEN];
+        if crc32(p) != rd32(h, 16) { continue; }
+        let seq = rd32(h, 8);
+        if best.map(|(q, _)| seq != q && seq.wrapping_sub(q) < 0x8000_0000).unwrap_or(true) { best = Some((seq, p)); }
+    }
+    best.map(|(_, p)| p)
 }
 
 /// a user slot's sample, header and data, as the editor's file holds it (and fm1backup.js checks it), or none
@@ -182,8 +246,8 @@ pub fn export(f: &[u8]) -> String {
             10 => load(f, OBJ_P600).unwrap_or_default(),
             11 => voice_bank(f).map(|p| p.to_vec()).unwrap_or_default(),
             12 => {
-                let mut r = vec![0u8; 3 * SLC_LEN];
-                for k in 0..3 {
+                let mut r = vec![0u8; SMP_SLOTS * SLC_LEN];
+                for k in 0..SMP_SLOTS {
                     if let Some(s) = sample(f, k) {
                         let at = SMP_BASE + k * SMP_SIZE + SLC_OFF;
                         if s.len() <= SLC_OFF && rd32(f, at) == SLC_MAGIC {
@@ -193,6 +257,8 @@ pub fn export(f: &[u8]) -> String {
                 }
                 r
             }
+            40..=47 => crs_image(f, FL_EXT_LO + (id - 40) as usize * SECTOR, PJ_TAG),
+            13..=30 => crs_image(f, pl_sect((id - PL_ID0) as usize), PL_TAG),
             _ => sample(f, (id - 32) as usize).map(|s| s.to_vec()).unwrap_or_default(),
         };
         let crc = if bytes.is_empty() { 0 } else { crc32(&bytes) };
@@ -330,17 +396,17 @@ pub fn read(text: &str) -> Result<Vec<(u32, Vec<u8>)>, String> {
     }
     let Some(J::A(list)) = field(&top, "objects") else { return Err(bad()) };
     // the id lists of each firmware's archives (fm1backup.js idsOf)
-    let v3: Vec<u32> = IDS.iter().copied().filter(|&i| !(10..32).contains(&i)).collect();
+    let v3: Vec<u32> = IDS_V4.iter().copied().filter(|&i| !(10..32).contains(&i)).collect();
     let v2: Vec<u32> = v3.iter().copied().filter(|&i| i != 9).collect();
     let v1: Vec<u32> = v2.iter().copied().filter(|&i| i != 8).collect();
-    let ids: Vec<u32> = [IDS.to_vec(), v3, v2, v1].into_iter().find(|l| l.len() == list.len()).ok_or_else(bad)?;
+    let ids: Vec<u32> = [IDS.to_vec(), IDS_V5.to_vec(), IDS_V4.to_vec(), v3, v2, v1].into_iter().find(|l| l.len() == list.len()).ok_or_else(bad)?;
     let mut out = Vec::new();
     for (o, &want) in list.iter().zip(&ids) {
         let J::O(o) = o else { return Err(bad()) };
         let (id, size, crc) = (num(o, "id"), num(o, "size"), num(o, "crc"));
         let Some(J::S(data)) = field(o, "data") else { return Err("Invalid backup object".into()) };
         let (Some(id), Some(size), Some(crc)) = (id, size, crc) else { return Err("Invalid backup object".into()) };
-        if id as u32 != want || size > if id >= 32 { 81_920 } else { PAYLOAD_MAX as u64 } {
+        if id as u32 != want || size > if (32..=34).contains(&id) { 81_920 } else { 4096 } {
             return Err("Invalid backup object".into());
         }
         let bytes = unb64(data).ok_or("Invalid backup object")?;
@@ -360,15 +426,18 @@ pub fn import(f: &mut [u8], objs: &[(u32, Vec<u8>)]) -> Result<(), String> {
     // (the settings keep the application's own CALIBRATION: a FM-1's buttons and knobs are not wired as the panel drawn here)
     let own_panel: Vec<u8> = load(f, OBJ_SETTINGS).filter(|p| p.len() >= PANEL_AT + 32).map_or(PANEL_DEFAULT.to_vec(), |p| p[PANEL_AT..PANEL_AT + 32].to_vec());
     for (id, b) in objs {
-        if (*id < 32 && b.len() > PAYLOAD_MAX) || (*id == 11 && !b.is_empty() && b.len() != FVB_LEN) || (*id == 12 && !b.is_empty() && b.len() != 3 * SLC_LEN) {
+        let img = ((PL_ID0..PL_ID0 + 18).contains(id) || (40..48).contains(id)) && is_image(b);
+        if (*id < 32 && b.len() > PAYLOAD_MAX && !img) || (*id >= 40 && !b.is_empty() && !img) || (*id == 11 && !b.is_empty() && b.len() != FVB_LEN)
+            || (*id == 12 && !b.is_empty() && b.len() != SMP_SLOTS * SLC_LEN && b.len() != 3 * SLC_LEN)   // (1.7: three)
+            || ((PL_ID0..PL_ID0 + 18).contains(id) && !b.is_empty() && !img && b.len() != PL_LEN) {
             return Err("Invalid backup object".into());
         }
     }
     let mut erase = |at: usize, n: usize| f[at..at + n].fill(0xFF);
-    erase(0x97000, 0x8000);                           // the projects
-    erase(0x9F000, SECTOR);                           // the FM6 patches' copy A (B: 0xFE000)
+    erase(FL_EXT_LO, 0x8000);                         // the projects
+    erase(FM6_A, SECTOR);                             // the FM6 patches' copy A (B: 0xFE000)
     erase(0xFE000, SECTOR);
-    erase(SMP_BASE, 3 * SMP_SIZE);                    // the sample slots (and the places, and the slices, in them)
+    erase(SMP_BASE, 3 * SMP_SIZE);                    // the sample slots, the pattern pool, the places (0xA0000..0xDBFFF)
     erase(0xDC000, 4 * SECTOR);                       // the user preset banks
     erase(0xE5000, 3 * SECTOR);                       // the autosave's pair, the voice bank
     erase(0xFC000, 2 * SECTOR);                       // the settings
@@ -395,7 +464,7 @@ pub fn import(f: &mut [u8], objs: &[(u32, Vec<u8>)]) -> Result<(), String> {
     for k in 0..4 { if let Some(p) = get(2 + k) { put(f, OBJ_PROJECT0 + k, p); } }
     for k in 0..2 { if let Some(p) = get(6 + k) { put(f, OBJ_UPRESET0 + k, p); } }
     if let Some(p) = get(9) { put(f, OBJ_UPFM6, p); } else if let Some(p) = get(8) { put(f, OBJ_FM6BANK, p); }
-    for k in 0..3 {
+    for k in 0..SMP_SLOTS {                           // (a 1.7 archive's USR3, 34: no place for it any more)
         if let Some(s) = get(32 + k as u32) {
             f[SMP_BASE + k * SMP_SIZE..SMP_BASE + k * SMP_SIZE + s.len()].copy_from_slice(s);
         }
@@ -412,8 +481,25 @@ pub fn import(f: &mut [u8], objs: &[(u32, Vec<u8>)]) -> Result<(), String> {
         f[FVB_HOME..FVB_HOME + 32].copy_from_slice(&h);
         f[FVB_HOME + FVB_INFO..FVB_HOME + FVB_INFO + FVB_LEN].copy_from_slice(p);
     }
+    for k in 0..8 {                                   // (1.8) the stores' sectors, as the FM-1 gave them
+        if let Some(p) = get(40 + k as u32).filter(|p| is_image(p)) { crs_put(f, FL_EXT_LO + k * SECTOR, PJ_TAG, p); }
+    }
+    for k in 0..18 {
+        if let Some(p) = get(PL_ID0 + k as u32).filter(|p| is_image(p)) { crs_put(f, pl_sect(k), PL_TAG, p); }
+    }
+    for c in 0..PL_CHUNKS {                           // (the first builds of 1.8: GPL1 chunks, moved by the boot)
+        if let Some(p) = get(PL_ID0 + c as u32).filter(|p| p.len() == PL_LEN && !is_image(p)) {
+            let b = pl_sector(c);
+            let mut h = Vec::with_capacity(32);
+            for v in [PL_MAGIC, c as u32, 1, PL_LEN as u32, crc32(p), 0xFFFF_FFFF, 0xFFFF_FFFF] { h.extend_from_slice(&v.to_le_bytes()); }
+            let hc = crc32(&h);
+            h.extend_from_slice(&hc.to_le_bytes());
+            f[b..b + 32].copy_from_slice(&h);
+            f[b + PAYLOAD_OFF..b + PAYLOAD_OFF + PL_LEN].copy_from_slice(p);
+        }
+    }
     if let Some(r) = get(12) {
-        for k in 0..3 {
+        for k in 0..SMP_SLOTS {
             let rec = &r[k * SLC_LEN..(k + 1) * SLC_LEN];
             let len = get(32 + k as u32).map_or(usize::MAX, |s| s.len());
             if rd32(rec, 0) == SLC_MAGIC && len <= SLC_OFF {
@@ -437,7 +523,7 @@ mod tests {
         if let Ok(out) = std::env::var("FM1_BK_OUT") {
             let j = export(&f);
             let objs = read(&j).unwrap();
-            assert_eq!(objs.len(), 16);
+            assert_eq!(objs.len(), 31);
             std::fs::write(out, j).unwrap();
         }
         if let (Ok(inp), Ok(out)) = (std::env::var("FM1_BK_IN"), std::env::var("FM1_BK_FLASH_OUT")) {

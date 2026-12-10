@@ -7,7 +7,7 @@ CH("fx", "The effects", "Les effets",
        ("DLY", "Delay send.", "Envoi vers le delay.", "0–100 %", "0–100 %"), ("REV", "Reverb send.", "Envoi vers la réverbération.", "0–100 %", "0–100 %")],
       "The FX page.", "La page FX.") +
  page("ext", "shots/pg_fx2.png", "SLICER 2/9", "SLICER 2/9", "A rhythmic gate or stutter, in time with the tempo.", "Un hachage ou un bégaiement rythmique, calé sur le tempo.",
-      [("SLCR", "OFF, GATE, STUT.", "OFF, GATE, STUT.", "3 choices", "3 choix"), ("PAT", "One of 16 patterns.", "L'un des 16 motifs.", "1–16", "1–16"),
+      [("SLCR", "OFF, GATE, STUT.", "OFF, GATE, STUT.", "3 choices", "3 choix"), ("PAT", "One of 16 patterns.", "L'un des 16 patterns.", "1–16", "1–16"),
        ("RATE", "1/8, 8T, 1/16, 16T, 1/32, 32T.", "1/8, 8T, 1/16, 16T, 1/32, 32T.", "6 values", "6 valeurs"), ("DEPTH", "How deep it cuts.", "La profondeur du hachage.", "0–100 %", "0–100 %")],
       "The SLICER page.", "La page SLICER.") +
  page("ext", "shots/pg_fx3.png", "INSERT 3/9", "INSERT 3/9", "An effect inserted on the track: SOFT, HARD, FOLD, FUZZ (distortions: DRIVE, TONE, LEVEL), CRUSH (BITS, RATE, LPF), PHASR, FLANG, CHOR (RATE, DEPTH, FDBK), EQ (LOW, MID, HIGH).",

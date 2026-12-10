@@ -9,11 +9,18 @@ const BK = (() => {
 // into the user presets restored before it); 9: the user presets' FM6 patches (1.0.3)
 // Guru-600: 10 the P600's places, 11 the FM6 voice bank, 12 SLICE's MAN slices, after the samples (restored in this
 // order): the machine comes back exactly as it was
-const BACKUP_IDS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 32, 33, 34, 10, 11, 12];
-const BACKUP_IDS_V3 = BACKUP_IDS.filter((id) => id < 10 || id >= 32);   // 1.0.3 on (before Guru-600), and their archives
+// Guru-600 1.8: USR3 (34) retired; the eight projects (40..47) and the pattern pool (13..30, last: restored before the
+// music now, 0) as the FM-1 stores them: a sector each ("CRS2" and its packed records; 0 bytes: none). The first
+// builds of 1.8 had projects A..D (2..5) and the pool in 16 chunks of 4 patterns (13..28): V5, still read
+const BACKUP_IDS = [0, 1, 6, 7, 8, 9, 32, 33, 10, 11, 12, 40, 41, 42, 43, 44, 45, 46, 47,
+                    13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30];
+const BACKUP_IDS_V5 = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 32, 33, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28];
+const BACKUP_IDS_V4 = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 32, 33, 34, 10, 11, 12];   // Guru-600 1.0 .. 1.7, and their archives
+const BACKUP_IDS_V3 = BACKUP_IDS_V4.filter((id) => id < 10 || id >= 32);   // 1.0.3 on (before Guru-600), and their archives
 const BACKUP_IDS_V2 = BACKUP_IDS_V3.filter((id) => id !== 9);           // 1.0..1.0.2, and their archives
 const BACKUP_IDS_V1 = BACKUP_IDS_V2.filter((id) => id !== 8);           // firmware before FM6, and its archives
-const idsOf = (n) => [BACKUP_IDS, BACKUP_IDS_V3, BACKUP_IDS_V2, BACKUP_IDS_V1].find((ids) => ids.length === n) || null;
+const idsOf = (n) => [BACKUP_IDS, BACKUP_IDS_V5, BACKUP_IDS_V4, BACKUP_IDS_V3, BACKUP_IDS_V2, BACKUP_IDS_V1].find((ids) => ids.length === n) || null;
+const bkMax = (id) => (id >= 32 && id <= 34 ? 81920 : 4096);   // (a sample; else a store's sector, 4 + 4032, or less)
 const BACKUP_CMD = { LIST: 65, GET: 66, PUT: 67 };
 const BACKUP_CHUNK = 256;
 const bkU32 = (n) => Array.from({ length: 5 }, (_, i) => (n >>> (i * 7)) & (i === 4 ? 15 : 127));
@@ -62,7 +69,7 @@ function bkManifest(a) {
     const p = 3 + i * 11;
     if (a[p] !== id) throw new Error("Unexpected archive object");
     const size = bkR32(a, p + 1), crc = bkR32(a, p + 6);
-    if (size > (id >= 32 ? 81920 : 3840) || (!size && crc)) throw new Error("Archive object too large");
+    if (size > bkMax(id) || (!size && crc)) throw new Error("Archive object too large");
     return { id, size, crc };
   });
 }
@@ -73,13 +80,13 @@ function readBackup(file) {
   if (!file || file.format !== "felucca-backup" || file.version !== 1 || !ids)
     throw new Error("Not a complete Felucca backup");
   const objects = file.objects.map((o, i) => {
-    if (!o || o.id !== ids[i] || !Number.isInteger(o.size) || o.size < 0 || o.size > (o.id >= 32 ? 81920 : 3840) ||
+    if (!o || o.id !== ids[i] || !Number.isInteger(o.size) || o.size < 0 || o.size > bkMax(o.id) ||
         !Number.isInteger(o.crc) || o.crc < 0 || o.crc > 0xffffffff || typeof o.data !== "string" ||
         o.data.length !== 4 * Math.ceil(o.size / 3) || !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(o.data))
       throw new Error("Invalid backup object");
     const bytes = Uint8Array.from(atob(o.data), (c) => c.charCodeAt(0));
     if (bytes.length !== o.size || bkCrc(bytes) !== o.crc) throw new Error("Backup checksum mismatch");
-    if (o.id >= 32 && o.size) {
+    if (o.id >= 32 && o.id <= 34 && o.size) {
       if (o.size < 512) throw new Error("Short sample backup");
       const view = new DataView(bytes.buffer), length = view.getUint32(16, true), count = bytes[6];
       if (view.getUint32(0, true) !== 0x504d5346 || view.getUint16(4, true) !== 1 || !count || count > 16 ||
@@ -124,8 +131,11 @@ async function restoreBackup(request, file, onProgress = () => {}) {
   const ask = async (r, o = {}) => request(r, { timeout: 4000, retries: 0, ...o });
   const put = async (args) => { const a = await ask([BACKUP_CMD.PUT, args]); bkCheck(a[2]); return a; };
   // Restore live music last. Other objects commit individually; a disconnect can leave a partial restore.
+  let nslots = 3;                          // (Guru-600 1.8: 2 sample slots; an archive's USR3 is left out there)
+  try { const a = await ask([15, []], { timeout: 1500 }); if (a.length && a[0] >= 1 && a[0] <= 3) nslots = a[0]; } catch (e) {}
   for (const o of [...archive.objects.slice(2), archive.objects[1], archive.objects[0]]) {
     if (o.id <= 1 && !o.size) continue;    // (an export of the Mac application without them: the FM-1 keeps its own)
+    if (o.id >= 32 && o.id - 32 >= nslots) { done += o.size; onProgress(done, total); continue; }
     if (o.id >= 32) {
       const slot = o.id - 32;
       const check = (a) => { if (a[0] !== slot) throw new Error("Unexpected sample reply"); bkCheck(a.at(-1)); };
@@ -148,7 +158,7 @@ async function restoreBackup(request, file, onProgress = () => {}) {
       const done0 = done;
       for (let attempt = 0; ; attempt++) {
         try {
-          if (o.id >= 9) {                 // firmware before 1.0.3 does not take id 9, Felucca's own 10..12 (rc 1 at begin, nothing written): skip it
+          if (o.id >= 9) {                 // firmware before 1.0.3 does not take id 9, Felucca's own 10..12 (nor before 1.8 13..28) (rc 1 at begin, nothing written): skip it
             const a = await ask([BACKUP_CMD.PUT, [0, o.id, ...bkU32(o.size), ...bkU32(o.crc)]]);
             if (a[2] === 1) { done += o.size; onProgress(done, total); break; }
             bkCheck(a[2]);
@@ -190,7 +200,7 @@ function emuSector(obj, copy) {           // storage.c st_sector: copy A (0) / B
   if (obj === 9) return 0xe5000 + c;                              // the autosave: the current music
   if (obj === 10) return 0xd9000 + c;                             // the P600's places
   if (obj >= 5) return 0xdc000 + (obj - 5) * 2 * EMU_SECTOR + c;  // the USER sounds
-  return 0x97000 + (obj - 1) * 2 * EMU_SECTOR + c;                // the projects A..D
+  return 0xea000 + (obj - 1) * 2 * EMU_SECTOR + c;                // the projects A..D (1.6.1 .. 1.8's first builds)
 }
 function emuCopy(f, obj, copy) {          // storage.c st_head + st_body: a copy's [seq, payload], valid, or null
   const b = emuSector(obj, copy), h = f.subarray(b, b + 32), len = eR32(h, 12);
@@ -221,6 +231,18 @@ function emuVoiceBank(f) {                // fm6_vbank.c: the FM6 voice bank at 
     eR32(h, 28) === bkCrc(h.subarray(0, 28)) && bkCrc(p) === eR32(h, 16) && eR32(p, 0) === FVB_MAGIC && eR16(p, 4) === 1 &&
     eR16(p, 6) === 32 ? p : null;
 }
+// Guru-600 1.8: crs.c's sectors (the projects', the pool's): "CRS2" and the payload, as the FM-1's backup gives them
+const CRS_MAGIC = 0x32535243, CRS_POFF = 64, CRS_PMAX = EMU_SECTOR - CRS_POFF, PJ_TAG = 0x314a5250, PL_TAG = 0x314c4f50;
+const plSector = (k) => (k < 17 ? 0xc8000 + k * EMU_SECTOR : 0xdb000);
+function emuImage(f, at, tag) {
+  const h = f.subarray(at, at + 32), plen = eR32(h, 12), none = new Uint8Array(0);
+  if (eR32(h, 0) !== CRS_MAGIC || eR32(h, 4) !== tag || plen > CRS_PMAX || eR32(h, 28) !== bkCrc(h.subarray(0, 28))) return none;
+  const p = f.subarray(at + CRS_POFF, at + CRS_POFF + plen);
+  if (bkCrc(p) !== eR32(h, 16)) return none;
+  const out = new Uint8Array(4 + plen);
+  out.set([67, 82, 83, 50]); out.set(p, 4);
+  return out;
+}
 function fromEmulatorSave(file) {
   if (typeof file === "string") file = JSON.parse(file);
   if (!file || file.format !== "fm1-emulator-save" || file.version !== 1 || !Array.isArray(file.sectors) || file.sectors.length > 256)
@@ -234,9 +256,15 @@ function fromEmulatorSave(file) {
     if (bytes.length !== EMU_SECTOR) throw new Error("Invalid emulator sector");
     f.set(bytes, s.at); seen.add(s.at);
   }
-  const objects = BACKUP_IDS.map((id) => {
+  // a save of 1.8 or later: the stores' sectors (the projects', the pool's); before, the four projects as objects
+  let crs = false;
+  for (let k = 0; k < 8; k++) if (emuImage(f, 0xea000 + k * EMU_SECTOR, PJ_TAG).length) crs = true;
+  for (let k = 0; k < 18; k++) if (emuImage(f, plSector(k), PL_TAG).length) crs = true;
+  const objects = (crs ? BACKUP_IDS : BACKUP_IDS_V4.filter((id) => id !== 34)).map((id) => {
     let bytes;
-    if (id === 0) bytes = emuLoad(f, 9);                    // the current music: what the firmware autosaved last
+    if (id >= 40) bytes = emuImage(f, 0xea000 + (id - 40) * EMU_SECTOR, PJ_TAG);
+    else if (id >= 13 && id <= 30) bytes = emuImage(f, plSector(id - 13), PL_TAG);
+    else if (id === 0) bytes = emuLoad(f, 9);                    // the current music: what the firmware autosaved last
     else if (id === 1) bytes = emuLoad(f, 0);
     else if (id <= 5) bytes = emuLoad(f, id - 1);           // projects A..D
     else if (id <= 7) bytes = emuLoad(f, id - 1);           // USER sounds 1-16, 17-32

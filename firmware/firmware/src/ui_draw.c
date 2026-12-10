@@ -282,7 +282,7 @@ static void head_msg(int32_t x, int32_t maxw)
         cv_icon_mid(x + 6, H_HEAD / 2, 16, ICON_X_LOCK, T_THEME, T_BG);
 }
 /* the slot letter after the track's cushion (1.2): the PROJECT slot of the pattern the selected track plays or edits.
- * A song playing: its section's slot for the track ("-" silent there); else the slot the working pattern came from
+ * Guru-600 1.8: a track on an entry of its list: that entry (A..P, "-" a rest); else the slot the working pattern came from
  * (ui.c pat_from: the last PROJECT load or save), with a mark ("A*") once it was edited since (its steps, LEN DIV SWING
  * GATE, QUANTIZE or automation: ui.c pat_from_sig); none at power-on, after a PHRASES pattern or the editor's restore.
  * b: the letter (b[1] '*' or 0); 0 = none */
@@ -290,12 +290,12 @@ static int head_slot(char *b)
 {
     uint32_t k = song.sel % NTRK, s;
     b[1] = b[2] = 0;
-    if (chain.running) {
-        s = chain.lane[k];
-        b[0] = s < 4u ? (char)('A' + s) : '-';
+    if (lists.pat[k][lists.cur[k] % NENT]) {          /* (Guru-600 1.8: a track on an entry of its list: that entry, */
+        s = lists.cur[k] % NENT;                       /* A..P, "-" a rest; the PROJECT slot otherwise) */
+        b[0] = lists.pat[k][s] == ENT_REST ? '-' : (char)('A' + s);
         return 1;
     }
-    if (!pat_from[k] || pat_from[k] > 4u)
+    if (!pat_from[k] || pat_from[k] > PJ_N)
         return 0;
     b[0] = (char)('A' + pat_from[k] - 1u);
     if (pat_from_sig(TSEL) != pat_from_h[k])
@@ -358,7 +358,7 @@ static void draw_head(void)
     uint32_t sig = (uint32_t)song.playing * 3u + rec * 5u + (uint32_t)(song.octave + 8) * 11u + song.sel * 13131u +
                    (ui.layer * 7919u + (uint32_t)layer_locked() * 3u) + (uint32_t)song.g[G_BPM] * 101u + (ui.bpm_t != 0) * 31u +
                    (uint32_t)seq_counting() * 7u + (ui_prefs & PREF_BPM_LOCK) * 4099u +
-                   (uint32_t)batt_shown() * 7777u + (chain.running ? (chain.row + 1u) * 104729u : 0u) +
+                   (uint32_t)batt_shown() * 7777u + (chain.running ? (chain.row + 1u) * 104729u : 0u) + (lists.song != SONG_OFF) * 611953u +
                    (slot ? str_hash(11u, sl) : 0u) + (uint32_t)midi_lit(song.sel) * 15485863u +   /* (1.5.5) */
                    nw_head() * 2654435761u;                    /* (1.7: the radio's icons) */
     int msg = ui.layer != 0;                           /* (Guru-600: no message here: draw_banner) */
@@ -408,7 +408,7 @@ static void draw_head(void)
     draw_rec_mark(rx, T_BG);
     if (centre) {
         int32_t ib[4], lx = g.bx + g.b[2];             /* lx: the right end of the BPM (and its lock) */
-        uint32_t id = song.playing ? (chain.running ? ICON_X_SONG : ICON_X_PLAY) : seq_counting() ? ICON_X_PLAY : ICON_X_STOP;
+        uint32_t id = song.playing ? (lists.song != SONG_OFF ? ICON_X_SONG : ICON_X_PLAY) : seq_counting() ? ICON_X_PLAY : ICON_X_STOP;   /* (1.8: the lists' SONG ON / ONCE) */
         icon_ink(16, id, ib);                          /* the play state: the song's disc, play (counting in: the
                                                         * accent's, about to play), stop */
         cv_icon_mid(g.px1 - ib[2], H_HEAD / 2, 16, id, /* (right-aligned in its slot) */
@@ -1321,22 +1321,40 @@ static void draw_columns(void)
         }
         return;
     }
-    if (cur_page()->graph == GR_SONG) {             /* SECTION, TRACK, its PAT (A..D, -), REPS (the section's) */
-        uint32_t row = ui.song_row < CHAIN_ROWS ? ui.song_row : CHAIN_ROWS - 1u, k = ui.song_trk % NTRK, sl;
-        int used = row < chain_config.count;
-        fmt_int(val, (int32_t)row + 1);
-        draw_column(0, "SEC", val, "", VAL(0u), -1, ICON_X_SONG);
-        val[0] = 'T';
-        val[1] = (char)('1' + k);
-        val[2] = 0;
-        draw_column(1, "TRACK", val, "", VAL(1u), -1, trk_icon(k, 1));
-        sl = used ? chain_config.row[row].slot[k] : CHAIN_SILENT;
-        if (used) { val[0] = sl < 4u ? (char)('A' + sl) : '-'; val[1] = 0; }
-        else str_cpy(val, "--", sizeof val);
-        draw_column(2, "PAT", val, "", used ? VAL(2u) : T_DIM, -1, ICON_X_PATTERN);
-        if (used) fmt_int(val, chain_config.row[row].repeat);
-        else str_cpy(val, "--", sizeof val);
-        draw_column(3, "REPS", val, "", used ? VAL(3u) : T_DIM, -1, ICON_AUTO);
+    if (cur_page()->graph == GR_LAUNCH) {           /* (Guru-600 1.8) when a switch comes in */
+        static const char *const WHEN[4] = {"LOOP", "BAR", "BEAT", "NOW"};
+        draw_column(0, "LAUNCH", WHEN[lists.launch % 4u], "", VAL(0u), -1, ICON_X_SONG);
+        for (uint32_t c = 1; c < 4u; c++)              /* (the other three empty: not the SONG page's left behind) */
+            draw_column(c, "", "", "", T_THEME, -1, ICON_NONE);
+        return;
+    }
+    if (cur_page()->graph == GR_FOLLOW) {           /* (Guru-600 1.8) FOLLOW, MODE, NOTE (the chord follow) */
+        static const char *const MODES[3] = {"KEY", "SCALE", "FIT"}, *const NOTES[4] = {"ROOT", "LOW", "HIGH", "LAST"};
+        const fol_t *f = &fol[song.sel % NTRK];
+        if (f->src) { val[0] = 'T'; val[1] = (char)('0' + f->src); val[2] = 0; }
+        else str_cpy(val, "OFF", sizeof val);
+        draw_column(0, "FOLLOW", val, "", f->src ? VAL(0u) : T_DIM, -1, trk_icon(f->src ? f->src - 1u : song.sel % NTRK, 1));
+        draw_column(1, "MODE", MODES[f->mode % 3u], "", f->src ? VAL(1u) : T_DIM, -1, ICON_AUTO);
+        draw_column(2, "NOTE", NOTES[f->note % 4u], "", f->src && f->mode != FOL_FIT ? VAL(2u) : T_DIM, -1, ICON_AUTO);
+        return;
+    }
+    if (cur_page()->graph == GR_SONG) {             /* (Guru-600 1.8) ENTRY, PATTERN (the pick, or the entry's), REPS, SONG */
+        uint32_t k = song.sel % NTRK, e = ui.song_row % NENT, p = lists.pat[k][e], r = lists.reps[k][e];
+        static const char *const SONGS[3] = {"OFF", "ON", "ONCE"};
+        val[0] = (char)('A' + e); val[1] = 0;
+        draw_column(0, "ENTRY", val, "", VAL(0u), -1, trk_icon(k, 1));
+        if (ls_pick != PICK_NONE && (ls_pick < 1 || ls_pick > (int32_t)PL_N))
+            str_cpy(val, ls_pick_name(ls_pick), sizeof val);
+        else {
+            uint32_t n = ls_pick != PICK_NONE ? (uint32_t)ls_pick : p;
+            if (n >= 1u && n <= PL_N) pat_num(val, n);
+            else str_cpy(val, n == ENT_REST ? "REST" : "--", sizeof val);
+        }
+        draw_column(1, "PATTERN", val, "", ls_pick != PICK_NONE ? VAL(1u) : p ? VAL(1u) : T_DIM, -1, ICON_X_PATTERN);
+        if (r >= REPS_CHAIN) str_cpy(val, "CHAIN", sizeof val);
+        else { fmt_int(val, (int32_t)r + 1); str_cpy(val + str_len(val), "X", 2); }
+        draw_column(2, "REPS", val, "", p ? VAL(2u) : T_DIM, -1, ICON_AUTO);
+        draw_column(3, "SONG", SONGS[lists.song % 3u], "", VAL(3u), -1, ICON_X_SONG);
         return;
     }
     if (cur_page()->graph == GR_EVENTS) {              /* AUTOMATION (ui_events.c): ROW STEP PARAM VALUE */
@@ -1429,7 +1447,7 @@ static void draw_columns(void)
         return;
     }
     if (cur_page()->graph == GR_TOOLS) {
-        static const char *const labels[] = {"PAT", "SOUND", "SEC", "SONG"};
+        static const char *const labels[] = {"PAT", "SOUND", "LIST", "SONG"};   /* (Guru-600 1.8: the lists) */
         static const uint8_t icons[] = {ICON_AUTO, ICON_AUTO, ICON_X_SONG, ICON_X_SONG};   /* ROW, SONG: the song's */
         for (c = 0; c < 4u; c++)                       /* (1.5.5: KNOB 2 on past INIT, CLEAN) */
             draw_act_column(c, c == 1u && ui.tl_clean && act_col() == 2u ? "CLEAN" : labels[c], VAL(c), icons[c]);
@@ -2103,15 +2121,18 @@ static void confirm_text(char *a, char *b)
         break;
     case CF_OVR_PROJ:
         str_cpy(a, "OVERWRITE PROJECT A?", 24);
-        a[18] = (char)('A' + (k & 3u));
-        if (!project_name(k & 3u, b) || !b[0])          /* the project's name, else what SONG plays from it */
-            str_cpy(b, "SONG PATTERN CHANGES", 24);
+        a[18] = (char)('A' + k % PJ_N);
+        if (!project_name(k, b))                   /* the project's name (Guru-600 1.8: no song reads it now) */
+            b[0] = 0;
         break;
-    case CF_DEL_ROW:
-        str_cpy(a, "DELETE SECTION?", 24);
+    case CF_DEL_ROW:                                 /* (Guru-600 1.8: the track's list; the old song's row before) */
+        str_cpy(a, "CLEAR T1 LIST?", 24);
+        a[7] = (char)('1' + k % NTRK);
+        str_cpy(b, "THE PATTERNS STAY", 24);
         break;
-    case CF_CLEAR_SONG:
-        str_cpy(a, "CLEAR SONG ORDER?", 24);
+    case CF_CLEAR_SONG:                              /* (1.8: every track's list) */
+        str_cpy(a, "CLEAR ALL LISTS?", 24);
+        str_cpy(b, "THE PATTERNS STAY", 24);
         break;
     case CF_INIT_SOUND:
         str_cpy(a, "INITIALIZE SOUND?", 24);
@@ -2139,8 +2160,8 @@ static void confirm_text(char *a, char *b)
         break;
     case CF_ERASE_PROJ:                              /* 1.5.5 (#199): the project's name under it */
         str_cpy(a, "ERASE PROJECT A?", 24);
-        a[14] = (char)('A' + (k & 3u));
-        (void)project_name(k & 3u, b);
+        a[14] = (char)('A' + k % PJ_N);
+        (void)project_name(k, b);
         break;
 #if FELUCCA_P600
     case CF_P6_SAVE:                                 /* Guru-600: the place and what it holds now */

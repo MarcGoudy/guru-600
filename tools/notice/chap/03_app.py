@@ -72,15 +72,19 @@ CH("app", "The Guru-600 application on a Mac", "L'application Guru-600 sur Mac",
  H3("With your FM-1", "Avec votre FM-1") +
  P2("Install the Guru-600 <b>1.6.0</b> or later on the FM-1 (chapter {ch:install}), then connect it to the Mac by USB, with a data cable. The application finds it by itself, in both modes.",
     "Installez le Guru-600 <b>1.6.0</b> ou plus récent sur le FM-1 (chapitre {ch:install}), puis branchez-le au Mac en USB, avec un câble de données. L'application le trouve d'elle-même, dans les deux modes.") +
+ P2("The emulator also finds it over Wi-Fi, without a cable, once the FM-1 has joined the Mac's network MIDI session (chapter {ch:net}). Screen needs the USB cable.",
+    "L'émulateur le trouve aussi par le Wi-Fi, sans câble, une fois le FM-1 entré dans la session MIDI réseau du Mac (chapitre {ch:net}). Screen demande le câble USB.") +
  H4("The emulator becomes your FM-1", "L'émulateur devient votre FM-1") +
  P2("As soon as the application finds the FM-1, in both modes, once; meanwhile the emulator's screen says SYNCING WITH THE FM-1. Then switching between the two modes is instant:",
     "Dès que l'application trouve le FM-1, dans les deux modes, une fois ; pendant ce temps, l'écran de l'émulateur indique SYNCING WITH THE FM-1. Ensuite, le passage d'un mode à l'autre est instantané :") +
- STEPS([("The FM-1 keeps what it is playing, and starts again in a moment (playback stops).",
-         "Le FM-1 garde ce qu'il joue, et redémarre en un instant (la lecture s'arrête)."),
+ STEPS([("By the cable, the FM-1 keeps what it is playing, and starts again in a moment (playback stops).",
+         "Par le câble, le FM-1 garde ce qu'il joue, et redémarre en un instant (la lecture s'arrête)."),
         ("Its whole memory is read and put into the emulator: sounds, music, projects, settings, places, samples. The emulator starts again with it.",
          "Toute sa mémoire est lue et mise dans l'émulateur : sons, musique, projets, réglages, places, échantillons. L'émulateur redémarre avec elle."),
         ("From then on, the two machines go together: what you do on one, keys, buttons, knobs, pages, is done on the other.",
          "Dès lors, les deux machines vont ensemble : ce que vous faites sur l'une, touches, boutons, boutons rotatifs, pages, se fait sur l'autre.")]) +
+ P2("Without a cable, the emulator links to the FM-1 over Wi-Fi, like the editor, once MENU › NETWORK › MIDI shows CONNECTED: the FM-1 keeps what it is playing without starting again, the emulator reads its memory, and both go back to HOME. Then the two machines go together, as with the cable.",
+    "Sans câble, l'émulateur se relie au FM-1 par le Wi-Fi, comme l'éditeur, une fois MENU › NETWORK › MIDI sur CONNECTED : le FM-1 garde ce qu'il joue sans redémarrer, l'émulateur lit sa mémoire, et les deux reviennent à HOME. Ensuite, les deux machines vont ensemble, comme par le câble.") +
  BOX("warn", ("If you have already played on the emulator when you connect the FM-1, a window says <b>Attention</b>: the emulator's content is about to be replaced by the FM-1's. "
               "Click <b>Back Up First…</b> to save it in a file first (the emulator keeps what it is playing, then the file is written), or <b>Replace Without Backup</b>. "
               "If the FM-1 is already connected when the application opens, the emulator starts directly with the FM-1's memory.",
@@ -88,7 +92,13 @@ CH("app", "The Guru-600 application on a Mac", "L'application Guru-600 sur Mac",
               "Cliquez sur <b>Sauvegarder d'abord…</b> pour l'enregistrer d'abord dans un fichier (l'émulateur garde ce qu'il joue, puis le fichier est écrit), ou sur <b>Remplacer sans sauvegarder</b>. "
               "Si le FM-1 est déjà branché à l'ouverture de l'application, l'émulateur démarre directement avec la mémoire du FM-1.")) +
  LI([("<b>Audio</b> › <b>Sound from the FM-1</b> (the default): the FM-1 plays, the emulator is silent. <b>Sound from the computer</b>: the emulator plays through the Mac, the FM-1 is silent.",
-      "<b>Audio</b> › <b>Son du FM-1</b> (par défaut) : le FM-1 joue, l'émulateur se tait. <b>Son de l'ordinateur</b> : l'émulateur joue par le Mac, le FM-1 se tait.")]) +
+      "<b>Audio</b> › <b>Son du FM-1</b> (par défaut) : le FM-1 joue, l'émulateur se tait. <b>Son de l'ordinateur</b> : l'émulateur joue par le Mac, le FM-1 se tait."),
+     ("With the sound from the computer, the FM-1 is silent, but its HOME graph keeps following what you play.",
+      "Avec le son de l'ordinateur, le FM-1 se tait, mais son graphe de HOME continue de suivre ce que vous jouez."),
+     ("The emulator's screen is always sharp and smooth: the computer draws it. Over Wi-Fi, only the gestures travel.",
+      "L'écran de l'émulateur est toujours net et fluide : c'est l'ordinateur qui le dessine. Par le Wi-Fi ne passent que les gestes."),
+     ("If a gesture gets lost on the way, the emulator goes straight back to the same page as the FM-1.",
+      "Si un geste se perd en route, l'émulateur se remet aussitôt à la même page que le FM-1.")]) +
  H4("Guru-600 Screen", "Guru-600 Screen") +
  '<div class="split">' + shot("img/app_screen.png", "Guru-600 Screen: the FM-1's screen, large.", "Guru-600 Screen : l'écran du FM-1, en grand.", 240) + '<div>' +
  P2("In Screen, the application shows the FM-1's screen as the Guru-600 draws it: every page, every animation, in its own colours, line by line as it moves, then whole once it is still, so that the picture is always exact. "

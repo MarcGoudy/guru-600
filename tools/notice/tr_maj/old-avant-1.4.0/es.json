@@ -1,0 +1,164 @@
+[
+ {
+  "en": "A new version installs the same way, from the installation page. First back up with the BACKUP page of the Guru-600 editor (chapter {ch:editor}).",
+  "fr": "Une nouvelle version s'installe de la même façon, depuis la page d'installation. Sauvegardez d'abord avec la page BACKUP de l'éditeur Guru-600 (chapitre {ch:editor}).",
+  "old_en": "A new version installs the same way, from the installation page. First back up with the Felucca web editor.",
+  "old_translation": "Una nueva versión se instala de la misma manera, desde la página de instalación. Antes, haga una copia de seguridad con el editor web Felucca."
+ },
+ {
+  "en": "In the Guru-600 editor (link on the installation page), on the BACKUP page, click <b>SAVE A BACKUP TO THIS COMPUTER</b>: a file is saved to the computer.",
+  "fr": "Dans l'éditeur Guru-600 (lien sur la page d'installation), sur la page BACKUP, cliquez sur <b>SAVE A BACKUP TO THIS COMPUTER</b> : un fichier est enregistré sur l'ordinateur.",
+  "old_en": "In the Felucca web editor (link on the installation page), click <b>Save backup</b>: a file is saved to the computer.",
+  "old_translation": "En el editor web Felucca (enlace en la página de instalación), haga clic en <b>Save backup</b>: se guarda un archivo en el ordenador."
+ },
+ {
+  "en": "To come back, install the Guru-600 from the installation page, then in the Guru-600 editor, on the BACKUP page, choose the file and click <b>RESTORE IT ON THE FM-1</b>.",
+  "fr": "Pour revenir, installez le Guru-600 depuis la page d'installation, puis, dans l'éditeur Guru-600, sur la page BACKUP, choisissez le fichier et cliquez sur <b>RESTORE IT ON THE FM-1</b>.",
+  "old_en": "To come back, install the Guru-600 from the installation page, then in the Felucca web editor click <b>Restore backup</b> and choose the file.",
+  "old_translation": "Para volver, instale el Guru-600 desde la página de instalación y, en el editor web Felucca, haga clic en <b>Restore backup</b> y elija el archivo."
+ },
+ {
+  "en": "Connect the FM-1, open the Guru-600 editor (link on the installation page), and on its BACKUP page choose that file and click <b>RESTORE IT ON THE FM-1</b>.",
+  "fr": "Branchez le FM-1, ouvrez l'éditeur Guru-600 (lien sur la page d'installation) et, sur sa page BACKUP, choisissez ce fichier et cliquez sur <b>RESTORE IT ON THE FM-1</b>.",
+  "old_en": "Connect the FM-1, open the Felucca web editor (link on the installation page), click <b>Restore backup</b> and choose that file.",
+  "old_translation": "Conecte el FM-1, abra el editor web Felucca (enlace en la página de instalación), haga clic en <b>Restore backup</b> y elija ese archivo."
+ },
+ {
+  "en": "In the Guru-600 editor, on the BACKUP page, click <b>SAVE A BACKUP TO THIS COMPUTER</b>.",
+  "fr": "Dans l'éditeur Guru-600, sur la page BACKUP, cliquez sur <b>SAVE A BACKUP TO THIS COMPUTER</b>.",
+  "old_en": "",
+  "old_translation": ""
+ },
+ {
+  "en": "With the Guru-600 editor",
+  "fr": "Avec l'éditeur Guru-600",
+  "old_en": "What the Guru-600 brings",
+  "old_translation": "Lo que aporta el Guru-600"
+ },
+ {
+  "en": "Open the application, then the Guru-600 editor (chapter {ch:editor}): the editor connects to the application as to an FM-1, and you hear everything you do in it. The Sound Sender page sends sounds to the application the same way. Their MIDI port is named <b>Guru-600</b>.",
+  "fr": "Ouvrez l'application, puis l'éditeur Guru-600 (chapitre {ch:editor}) : l'éditeur se connecte à l'application comme à un FM-1, et vous entendez tout ce que vous y faites. La page d'envoi des sons envoie de même des sons à l'application. Leur port MIDI s'appelle <b>Guru-600</b>.",
+  "old_en": "",
+  "old_translation": ""
+ },
+ {
+  "en": "Work with the Felucca web editor: use the Guru-600 editor.",
+  "fr": "Fonctionner avec l'éditeur web Felucca : utilisez l'éditeur Guru-600.",
+  "old_en": "In the Felucca web editor, click <b>Save backup</b>.",
+  "old_translation": "En el editor web Felucca, haga clic en <b>Save backup</b>."
+ },
+ {
+  "en": "Send audio to other applications.",
+  "fr": "Envoyer de l'audio vers d'autres applications.",
+  "old_en": "Send MIDI or audio to other applications.",
+  "old_translation": "Enviar MIDI o audio a otras aplicaciones."
+ },
+ {
+  "en": "The Guru-600 editor shows the FM-1 on a computer's screen, as a Prophet-600 panel with a keyboard: every setting of the P600 sounds, the sequencer, the song, the arpeggiator, the effects, the mixer, the projects, the samples, the backup and the settings. Every change is heard at once on the FM-1, and what you change on the FM-1 shows in the editor.",
+  "fr": "L'éditeur Guru-600 affiche le FM-1 sur l'écran d'un ordinateur, sous la forme d'une façade de Prophet-600 avec un clavier : chaque réglage des sons P600, le séquenceur, le morceau, l'arpégiateur, les effets, le mixage, les projets, les échantillons, la sauvegarde et les réglages. Chaque changement s'entend aussitôt sur le FM-1, et ce que vous changez sur le FM-1 s'affiche dans l'éditeur.",
+  "old_en": "",
+  "old_translation": ""
+ },
+ {
+  "en": "<b>Online</b>: marcgoudy.github.io/guru-600/editor/, with Chrome, Edge, Brave or Opera (also the link on the installation page).",
+  "fr": "<b>En ligne</b> : marcgoudy.github.io/guru-600/editor/, avec Chrome, Edge, Brave ou Opera (aussi le lien sur la page d'installation).",
+  "old_en": "",
+  "old_translation": ""
+ },
+ {
+  "en": "<b>Without internet</b>: the <b>Guru-600 Editor</b> folder, <b>editor › index.html</b>.",
+  "fr": "<b>Sans internet</b> : le dossier <b>Guru-600 Editor</b>, <b>editor › index.html</b>.",
+  "old_en": "",
+  "old_translation": ""
+ },
+ {
+  "en": "Connect the FM-1 by USB and click <b>CONNECT FM-1</b>; the first time, allow MIDI in the browser. It also connects to the Mac application (chapter {ch:app}).",
+  "fr": "Branchez le FM-1 en USB et cliquez sur <b>CONNECT FM-1</b> ; la première fois, autorisez le MIDI dans le navigateur. Il se connecte aussi à l'application Mac (chapitre {ch:app}).",
+  "old_en": "USB only: neither the MIDI socket (TRS) nor the Mac application receives sounds (chapter {ch:app}).",
+  "old_translation": "Solo por USB: ni la toma MIDI (TRS) ni la aplicación para Mac reciben sonidos (capítulo {ch:app})."
+ },
+ {
+  "en": "Its own guide, <b>Guru-600 Editor – Guide</b>, describes every page: the editor's <b>?</b> button opens it at the page shown.",
+  "fr": "Son propre guide, <b>Guru-600 Editor – Guide</b>, décrit chaque page : le bouton <b>?</b> de l'éditeur l'ouvre à la page affichée.",
+  "old_en": "",
+  "old_translation": ""
+ },
+ {
+  "en": "Wait 1.5 s after saving before switching off; the sound is written only while the sequencer is stopped. P600: NOT SAVED: the write failed; stop the sequencer and save the place again. If a USR3 sample sent by an older version of the firmware takes the storage area of the P600 sounds, they are kept only until power-off (no message): send a new sample to USR3, or erase it, from the SAMPLES page of the Guru-600 editor.",
+  "fr": "Attendez 1,5 s après l'enregistrement avant d'éteindre ; le son n'est écrit que séquenceur arrêté. P600: NOT SAVED : l'écriture a échoué ; arrêtez le séquenceur et enregistrez de nouveau la place. Si un échantillon USR3 envoyé par une ancienne version du firmware occupe la zone de mémoire des sons P600, ceux-ci ne sont gardés que jusqu'à l'extinction (sans message) : envoyez un nouvel échantillon dans USR3, ou effacez-le, depuis la page SAMPLES de l'éditeur Guru-600.",
+  "old_en": "Wait 1.5 s after saving before switching off; the sound is written only while the sequencer is stopped. P600: NOT SAVED: the write failed; stop the sequencer and save the place again. If a USR3 sample sent by an older version of the firmware takes the storage area of the P600 sounds, they are kept only until power-off (no message): send a new sample to USR3, or erase it, from the Felucca web editor.",
+  "old_translation": "Espere 1,5 s después de guardar antes de apagar; el sonido solo se escribe con el secuenciador detenido. P600: NOT SAVED: la escritura ha fallado; detenga el secuenciador y vuelva a guardar la posición. Si una muestra USR3 enviada por una versión anterior del firmware ocupa la zona de almacenamiento de los sonidos P600, estos solo se conservan hasta el apagado (sin mensaje): envíe una nueva muestra a USR3, o bórrela, desde el editor web de Felucca."
+ },
+ {
+  "en": "Only what a Prophet-600 sound can hold travels this way. WHEEL travels as the LFO's INITIAL AMOUNT; VEL>FLT, VINTAGE, DETUNE, the LFO's volume destination and the effects do not; the LFO's shape becomes triangle or square, and the glide is rounded. Names do not travel: sent back, a sound is named P600 and a number. To keep everything, use USER places or projects, and the BACKUP page of the Guru-600 editor (chapter {ch:editor}).",
+  "fr": "Seul ce que peut contenir un son de Prophet-600 voyage ainsi. WHEEL voyage comme INITIAL AMOUNT du LFO ; VEL>FLT, VINTAGE, DETUNE, la destination volume du LFO et les effets, non ; la forme du LFO devient triangle ou carré, et le glide est arrondi. Les noms ne voyagent pas : renvoyé, un son s'appelle P600 suivi d'un numéro. Pour tout conserver, utilisez les emplacements USER ou les projets, et la page BACKUP de l'éditeur Guru-600 (chapitre {ch:editor}).",
+  "old_en": "Only what a Prophet-600 sound can hold travels this way. WHEEL travels as the LFO's INITIAL AMOUNT; VEL>FLT, VINTAGE, DETUNE, the LFO's volume destination and the effects do not; the LFO's shape becomes triangle or square, and the glide is rounded. Names do not travel: sent back, a sound is named P600 and a number. To keep everything, use USER places or projects, and the Felucca web editor's backup (chapter {ch:install}).",
+  "old_translation": "Por esta vía solo viaja lo que puede contener un sonido del Prophet-600. WHEEL viaja como INITIAL AMOUNT del LFO; VEL>FLT, VINTAGE, DETUNE, el destino de volumen del LFO y los efectos no viajan; la forma del LFO se convierte en triángulo o cuadrada, y el portamento se redondea. Los nombres no viajan: al reenviarse, un sonido se llama P600 y un número. Para conservarlo todo, use las posiciones USER o los proyectos, y la copia de seguridad del editor web Felucca (capítulo {ch:install})."
+ },
+ {
+  "en": "<b>Program Change</b>: the track loads a sound from its own engine: program 0 is the engine's first sound, 1 the second, and so on (on P600: programs 0 to 127 = sounds 1 to 128). A program beyond the engine's last sound is ignored; the engine does not change. P600 places 129 to 255 cannot be reached this way. On a DRUM track, the program picks the KIT; on FM6, programs past the eight sounds pick the voices B1 to B32 of the bank sent from the Felucca web editor.",
+  "fr": "<b>Program Change</b> : la piste charge un son de son propre moteur : le programme 0 est le premier son du moteur, 1 le deuxième, etc. (sur P600 : programmes 0 à 127 = sons 1 à 128). Un programme au-delà du dernier son du moteur est ignoré ; le moteur ne change pas. Les places P600 129 à 255 ne sont pas accessibles ainsi. Sur une piste DRUM, le programme choisit le KIT ; sur FM6, les programmes au-delà des huit sons choisissent les voix B1 à B32 de la banque envoyée par l'éditeur web Felucca.",
+  "old_en": "<b>Program Change</b>: the track loads a sound from its own engine: program 0 is the engine's first sound, 1 the second, and so on (on P600: programs 0 to 127 = sounds 1 to 128). A program beyond the engine's last sound is ignored; the engine does not change. P600 places 129 to 255 cannot be reached this way. On a DRUM track, the program picks the KIT; on FM6, programs past the eight sounds pick the voices B1 to B32 of the bank sent from the web editor.",
+  "old_translation": "<b>Program Change</b>: la pista carga un sonido de su propio motor: el programa 0 es el primer sonido del motor, el 1 el segundo, y así sucesivamente (en P600: programas 0 a 127 = sonidos 1 a 128). Un programa más allá del último sonido del motor se ignora; el motor no cambia. Las posiciones P600 129 a 255 no son accesibles de esta forma. En una pista DRUM, el programa elige el KIT; en FM6, los programas más allá de los ocho sonidos eligen las voces B1 a B32 del banco enviado desde el editor web."
+ },
+ {
+  "en": "First back up what you want to keep (the BACKUP page of the Guru-600 editor, chapter {ch:editor}). The Mac application works the same way.",
+  "fr": "Sauvegardez d'abord ce que vous voulez conserver (la page BACKUP de l'éditeur Guru-600, chapitre {ch:editor}). L'application Mac fonctionne de la même façon.",
+  "old_en": "First back up what you want to keep (the Felucca web editor's backup, chapter {ch:install}). The Mac application works the same way.",
+  "old_translation": "Haga antes una copia de seguridad de lo que quiera conservar (la copia de seguridad del editor web Felucca, capítulo {ch:install}). La aplicación para Mac funciona igual."
+ },
+ {
+  "en": "Six-operator FM: 32 algorithms, a full patch per track, edited on EDIT › OPERATOR, OP ENV and OPERATOR 2, one operator at a time; SLOT selects a factory patch (F1–F8), the track's own (OWN) or a voice of the bank sent by the Felucca web editor (B1–B32).",
+  "fr": "FM à six opérateurs : 32 algorithmes, un patch complet par piste, réglé dans EDIT › OPERATOR, OP ENV et OPERATOR 2, un opérateur à la fois ; SLOT choisit un patch d'usine (F1–F8), celui de la piste (OWN) ou une voix de la banque envoyée par l'éditeur web Felucca (B1–B32).",
+  "old_en": "Six-operator FM: 32 algorithms, a full patch per track, edited on EDIT › OPERATOR, OP ENV and OPERATOR 2, one operator at a time; SLOT selects a factory patch (F1–F8), the track's own (OWN) or a voice of the bank sent by the web editor (B1–B32).",
+  "old_translation": "FM de seis operadores: 32 algoritmos, un patch completo por pista, editado en EDIT › OPERATOR, OP ENV y OPERATOR 2, un operador a la vez; SLOT elige un patch de fábrica (F1–F8), el propio de la pista (OWN) o una voz del banco enviado por el editor web (B1–B32)."
+ },
+ {
+  "en": "Multisampled instruments (PIANO, FLUTE and SAX) and three user slots USR1 to USR3 that you fill from the Guru-600 editor.",
+  "fr": "Instruments multi-échantillonnés, PIANO, FLUTE et SAX, et trois emplacements utilisateur USR1 à USR3 que vous remplissez depuis l'éditeur Guru-600.",
+  "old_en": "Multisampled instruments (PIANO, FLUTE and SAX) and three user slots USR1 to USR3 that you fill from the web editor.",
+  "old_translation": "Instrumentos multimuestreados (PIANO, FLUTE y SAX) y tres ranuras de usuario USR1 a USR3 que se llenan desde el editor web."
+ },
+ {
+  "en": "SAMPLE, GRAIN and SLICE can play your own samples from the user slots USR1, USR2 and USR3. Send them from the SAMPLES page of the Guru-600 editor (chapter {ch:editor}). The FM-1 cannot record a sample.",
+  "fr": "SAMPLE, GRAIN et SLICE peuvent jouer vos propres échantillons depuis les emplacements USR1, USR2 et USR3. Envoyez-les depuis la page SAMPLES de l'éditeur Guru-600 (chapitre {ch:editor}). Le FM-1 ne sait pas enregistrer un échantillon.",
+  "old_en": "SAMPLE, GRAIN and SLICE can play your own samples from the user slots USR1, USR2 and USR3. Send them from the Felucca web editor (the editor link on the installation page). The FM-1 cannot record a sample.",
+  "old_translation": "SAMPLE, GRAIN y SLICE pueden tocar sus propias muestras desde las ranuras de usuario USR1, USR2 y USR3. Envíelas desde el editor web de Felucca (el enlace al editor en la página de instalación). El FM-1 no puede grabar una muestra."
+ },
+ {
+  "en": "The FM6 patches are edited in the Felucca web editor; the samples and the full backups are made in the Guru-600 editor (chapter {ch:editor}).",
+  "fr": "Les patchs FM6 se règlent dans l'éditeur web Felucca ; les échantillons et les sauvegardes complètes se font dans l'éditeur Guru-600 (chapitre {ch:editor}).",
+  "old_en": "The FM6 patches and samples are edited in the Felucca web editor, which also makes full backups.",
+  "old_translation": "Los patches FM6 y las muestras se editan en el editor web de Felucca, que también hace copias de seguridad completas."
+ },
+ {
+  "en": "With the BACKUP page of the Guru-600 editor (chapter {ch:editor}): the music, the projects, the USER sounds, the P600 places, the samples, the settings. In the Mac application: copy the flash.bin file (chapter {ch:app}).",
+  "fr": "Avec la page BACKUP de l'éditeur Guru-600 (chapitre {ch:editor}) : la musique, les projets, les sons USER, les places P600, les échantillons, les réglages. Dans l'application Mac : copiez le fichier flash.bin (chapitre {ch:app}).",
+  "old_en": "With the Felucca web editor's backup (chapter {ch:install}): the music, the projects, the USER sounds, the P600 places, the samples, the settings. In the Mac application: copy the flash.bin file (chapter {ch:app}).",
+  "old_translation": "Con la copia de seguridad del editor web Felucca (capítulo {ch:install}): la música, los proyectos, los sonidos USER, los lugares P600, las muestras, los ajustes. En la aplicación para Mac: copie el archivo flash.bin (capítulo {ch:app})."
+ },
+ {
+  "en": "Yes, with everything else: in the application, Backup › Export Backup…, then RESTORE IT ON THE FM-1 on the BACKUP page of the Guru-600 editor (chapter {ch:editor}).",
+  "fr": "Oui, avec tout le reste : dans l'application, Sauvegarde › Exporter une sauvegarde…, puis RESTORE IT ON THE FM-1 sur la page BACKUP de l'éditeur Guru-600 (chapitre {ch:editor}).",
+  "old_en": "Yes, with everything else: in the application, Backup › Export Backup…, then Restore backup in the Felucca web editor (chapter {ch:app}).",
+  "old_translation": "Sí, con todo lo demás: en la aplicación, Copia de seguridad › Exportar copia de seguridad…, y luego Restore backup en el editor web Felucca (capítulo {ch:app})."
+ },
+ {
+  "en": "The FM-1 was switched off less than about 2 s after saving, or while the sequencer was playing (they are written only when it is stopped). Or a USR3 sample sent by an older firmware takes their storage area: send a new sample to USR3, or erase it, from the SAMPLES page of the Guru-600 editor.",
+  "fr": "Le FM-1 a été éteint moins de 2 s environ après l'enregistrement, ou pendant que le séquenceur jouait (ils ne sont écrits qu'à l'arrêt). Ou un échantillon USR3 envoyé par un ancien firmware occupe leur zone de mémoire : envoyez un nouvel échantillon dans USR3, ou effacez-le, depuis la page SAMPLES de l'éditeur Guru-600.",
+  "old_en": "The FM-1 was switched off less than about 2 s after saving, or while the sequencer was playing (they are written only when it is stopped). Or a USR3 sample sent by an older firmware takes their storage area: send a new sample to USR3, or erase it, from the Felucca web editor.",
+  "old_translation": "El FM-1 se apagó menos de unos 2 s después de guardar, o mientras el secuenciador tocaba (solo se escriben cuando está detenido). O bien una muestra USR3 enviada por un firmware anterior ocupa su zona de almacenamiento: envíe una nueva muestra a USR3, o bórrela, desde el editor web de Felucca."
+ },
+ {
+  "en": "SAMPLE, GRAIN or SLICE on an empty user slot: it plays a plain sine wave. Send a sample from the SAMPLES page of the Guru-600 editor or choose another source.",
+  "fr": "SAMPLE, GRAIN ou SLICE sur un emplacement utilisateur vide : il joue une simple sinusoïde. Envoyez un échantillon depuis la page SAMPLES de l'éditeur Guru-600 ou choisissez une autre source.",
+  "old_en": "SAMPLE, GRAIN or SLICE on an empty user slot: it plays a plain sine wave. Send a sample from the web editor or choose another source.",
+  "old_translation": "SAMPLE, GRAIN o SLICE en una ranura de usuario vacía: toca una simple onda sinusoidal. Envíe una muestra desde el editor web o elija otra fuente."
+ },
+ {
+  "en": "The Guru-600 editor",
+  "fr": "L'éditeur Guru-600",
+  "old_en": "The Guru-600 application on a Mac",
+  "old_translation": "La aplicación Guru-600 en un Mac"
+ }
+]

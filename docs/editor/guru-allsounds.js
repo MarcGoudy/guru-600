@@ -6,13 +6,14 @@
 // A sound of another engine plays on the selected track, which takes that engine (Felucca's PRESET 8; a USER sound: UP_LOAD 20).
 "use strict";
 
-const ENG_CAT = { 0: "LPBPBKLBULLP", 2: "LKPLUU", 3: "LBLLL", 4: "KKLL", 5: "PLBF", 6: "BLLUP", 7: "KKKKK", 8: "PFPP", 9: "UUUPUDDPU",
+const ENG_CAT = { 0: "LPBPBKLBULLP", 2: "LKPLUU", 3: "LBLLL", 4: "K", 5: "PLBF", 6: "BLLUP", 7: "KKKKK", 8: "PFPP", 9: "UUUPUDDPU",
   10: "DDDD", 11: "FFFF", 12: "KUBLPUKU", 13: "" };   // (1.4.0: SLICE has no factory sound, CHOP and STUTTER removed)                     // (firmware category.c: a letter per preset)
 const CAT_FAM = { B: 0, L: 1, P: 2, U: 3, K: 4, D: 5, F: 6 };          // (FAMILIES' order; O OTHER: under ALL only)
 const UP_CAT_FAM = [-1, 0, 1, 2, 3, 4, 5, 6, -1];                       // (a USER sound's category byte: CAT_*)
 const ENG_DEF = { 0: ["SAW LEAD", "SOFT PAD", "SQR BASS", "PWM STR", "ACID", "SINE KEY", "RAVE", "SUB BASS", "PLUCK", "BRASS", "WIND", "STRINGS"],
   2: ["BRASS", "ORGAN", "STRING", "RESO", "BELL", "WIRE"], 3: ["PULSE LD", "WAVE BASS", "ARP 8BIT", "WAVE LEAD", "STEP LEAD"],
-  4: ["PIANO", "PIANO", "FLUTE", "SAX"], 5: ["CHOIR AAH", "VOX LEAD", "WOW BASS", "WHISPER"], 6: ["FAT BASS", "ARP LEAD", "SYNC LEAD", "RING BELL", "CHIP CHOIR"],
+  4: ["PIANO"],   /* (1.8: FLUTE and SAX removed, aliases of PIANO as TRANH; only the piano listed) */
+  5: ["CHOIR AAH", "VOX LEAD", "WOW BASS", "WHISPER"], 6: ["FAT BASS", "ARP LEAD", "SYNC LEAD", "RING BELL", "CHIP CHOIR"],
   7: ["ORGAN 1", "ORGAN 2", "ORGAN 3", "ORGAN 4", "ORGAN 5"], 8: ["CLOUD PAD", "GLITCH", "FROZEN", "SHIMMER"],
   9: ["BELL TREE", "MARIMBA", "PLUCK", "BOWED METAL", "KALIMBA", "HAND DRUM", "TOMS", "DRONE STRING", "HARP"],
   10: ["DRUM KIT", "DEEP KIT", "TIGHT KIT", "PERC KIT"], 11: ["WIND", "RAIN", "ARCADE", "METAL"],

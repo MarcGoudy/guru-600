@@ -5,10 +5,10 @@ CH("projects", "PROJECTS: projects and USER sounds", "PROJECTS : projets et sons
  SHOT("projects", "The PROJECTS page: the projects on the left, the USER sounds on the right.",
       "La page PROJECTS : les projets à gauche, les sons USER à droite.") +
  H3("The projects A to D", "Les projets A à D", EDC["projects"]) +
- P2("A project holds the whole music: the four tracks with their sounds, steps and automation, the mix and the song. "
-    "Each slot shows SAVED or EMPTY. The SONG page plays its sections from these four slots (chapter {ch:song}).",
-    "Un projet contient toute la musique : les quatre pistes avec leurs sons, leurs pas et leurs automations, le mixage et le morceau. "
-    "Chaque emplacement indique SAVED ou EMPTY. La page SONG joue ses sections depuis ces quatre emplacements (chapitre {ch:song}).") +
+ P2("A project holds the whole music: the four tracks with their sounds, steps and automation, the mix and the lists of the song. "
+    "Each slot shows SAVED or EMPTY. The patterns themselves are kept in the pool, shared by the four projects (chapter {ch:song}).",
+    "Un projet contient toute la musique : les quatre pistes avec leurs sons, leurs pas et leurs automations, le mixage et les listes du morceau. "
+    "Chaque emplacement indique SAVED ou EMPTY. Les motifs, eux, sont rangés dans la réserve, commune aux quatre projets (chapitre {ch:song}).") +
  LI([("<b>SAVE</b>: saves the music as it is now in that slot. A slot already SAVED asks before it is replaced.",
       "<b>SAVE</b> : enregistre la musique telle qu'elle est dans cet emplacement. Un emplacement déjà SAVED demande confirmation avant d'être remplacé."),
      ("<b>LOAD</b>: replaces the music of the moment with that project, after a confirmation. Grey on an EMPTY slot.",

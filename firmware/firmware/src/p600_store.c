@@ -7,13 +7,13 @@
  * only) and the sample stays whole */
 #define P6ST_STORE 1                                   /* (editor_backup.c: the places' object, OBJ_P600) */
 _Static_assert(sizeof(p6st_t) <= ST_PAYLOAD_MAX, "the imports fit a sector");   /* (p6st_t, p6st: eng_p600.c) */
-static uint8_t p6st_ok;                                /* the sectors are ours (not the 3rd sample's) */
+static uint8_t p6st_ok;                                /* the sectors are ours (1.8: always: USR3, which could run over
+                                                        * them, is retired; an old sample there fails st_load's checks) */
 
 static void p600_boot(void)
 {
-    const smp_user_hdr_t *h = (const smp_user_hdr_t *)smp_user_xip(2);
     uint32_t i;
-    p6st_ok = !(h->magic == SMP_USER_MAGIC && h->data_len > SMP_SLOT_END(2u) - SMP_USER_DATA);
+    p6st_ok = 1;
     int n = p6st_ok ? st_load(OBJ_P600, &p6st, sizeof p6st) : -1;
     if (p6st.magic == P6ST_MAGIC && p6st.n == P6_NIMP &&    /* (read straight into the places: p6_imp is p6st.imp) */
         ((p6st.ver == 2u && n == (int)sizeof p6st) || (p6st.ver == 1u && n == (int)P6ST_V1_LEN))) {

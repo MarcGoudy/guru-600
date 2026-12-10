@@ -17,8 +17,12 @@
 #ifndef FM1B_WIFI_TUNE
 #define FM1B_WIFI_TUNE WT_ALL            /* the switches on when the record chose none (an app may say otherwise) */
 #endif
-#define WT_FAST_W0 FM1_WIFI_RATE_CCK2    /* (f)'s rate: see wifi_tune.h and the report on fm1-next-wififix for the choice */
-#define WT_FAST_KBPS 2000u
+#define WT_FAST_W0 FM1_WIFI_TXWI(0, 2)   /* (Guru-600 1.8) CCK 5.5 Mb/s, was FM1_WIFI_RATE_CCK2: Screen and the emulator over
+                                          * Wi-Fi (measured on the FM-1, 9/12: 11 Mb/s retried a lot at -60 dBm, 5.5 is
+                                          * steadier and fast enough once the small frames are gathered, radio_guru.c) */
+#define WT_FAST_KBPS 5500u
+#define WT_SLOW_W0 FM1_WIFI_RATE_CCK2    /* (Guru-600 1.8) a fallback goes to 2 Mb/s (the fast rate before), not to 1: the
+                                          * MAC's own retries still go down to 1 Mb/s (its table, JieLi's) */
 #define WT_FILT_JANK (FM1_WIFI_RX_FILTER_STA | 8u)   /* MODE JANK: the station's, and Ralink's DROP_NOT_MYBSS: frames of another BSSID (0x1010, the
                                           * group's) never reach the DMA: another group on the channel costs no pass. Not yet
                                           * confirmed on an FM-1 (wifi tune without b: everything in, jn_heard drops them) */
@@ -180,10 +184,10 @@ static void wt_poll(void)
 static void wt_prepare(uint32_t len, uint32_t wcid, uint32_t ack)
 {
     int fast = wt_rate_fast(&wt.rate, wt_rate_on(), own_frame(), len, ack);
-    fm1_wifi_tx_prepare_rate(wifi_txb, len, wcid, ack, fast ? WT_FAST_W0 : FM1_WIFI_RATE_CCK1);
+    fm1_wifi_tx_prepare_rate(wifi_txb, len, wcid, ack, fast ? WT_FAST_W0 : ack && wt_rate_on() ? WT_SLOW_W0 : FM1_WIFI_RATE_CCK1);
     wt.n_fast += (uint32_t)fast;
 }
-static uint32_t wt_kbps(void) { return wt_rate_on() && !wt.rate.slow ? WT_FAST_KBPS : 1000u; }
+static uint32_t wt_kbps(void) { return wt_rate_on() ? (!wt.rate.slow ? WT_FAST_KBPS : 2000u) : 1000u; }
 
 /* ---- plat.h */
 uint32_t plat_wifi_tune_get(void) { own_store_load(); return wt_mask(); }

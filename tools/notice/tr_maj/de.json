@@ -1,0 +1,416 @@
+[
+ {
+  "en": "<b>A P600 sound engine</b> built like the original: two oscillators per voice with sync, a 24 dB filter with its own envelope, Poly-Mod, an LFO, unison and six voices (chapter {ch:p600}). It also does what 1982 could not: a high-pass filter, a sub-oscillator, noise, a second LFO, Poly-Mod on pulse width A, and eight voices instead of six.",
+  "fr": "<b>Un moteur sonore P600</b> construit comme l'original : deux oscillateurs par voix avec synchronisation, un filtre 24 dB avec son enveloppe, la Poly-Mod, un LFO, l'unisson et six voix (chapitre {ch:p600}). Il fait aussi ce que 1982 ne permettait pas : un filtre passe-haut, un sous-oscillateur, du bruit, un second LFO, la Poly-Mod sur la largeur d'impulsion de A, et huit voix au lieu de six.",
+  "old_en": "<b>A P600 sound engine</b> built like the original: two oscillators per voice with sync, a 24 dB filter with its own envelope, Poly-Mod, an LFO, unison and six voices (chapter {ch:p600}).",
+  "old_translation": "<b>Eine P600-Klangerzeugung</b>, aufgebaut wie das Original: zwei Oszillatoren pro Stimme mit Sync, ein Filter mit 24 dB und eigener Hüllkurve, Poly-Mod, ein LFO, Unisono und sechs Stimmen (Kapitel {ch:p600})."
+ },
+ {
+  "en": "<b>255 sounds</b>: the Prophet-600's 100 factory programs under their real names, 100 free sounds from the Prophet-600 community, and 55 sounds made for the Guru-600. With the 69 sounds of Felucca's other engines, the list holds 324 sounds, plus 32 USER slots for yours (chapter {ch:sounds}).",
+  "fr": "<b>255 sons</b> : les 100 programmes d'usine du Prophet-600 sous leurs vrais noms, 100 sons libres de la communauté du Prophet-600 et 55 sons créés pour le Guru-600. Avec les 69 sons des autres moteurs de Felucca, la liste compte 324 sons, plus 32 emplacements USER pour les vôtres (chapitre {ch:sounds}).",
+  "old_en": "<b>255 sounds</b>: the Prophet-600's 100 factory programs under their real names, 100 free sounds from the Prophet-600 community, and 55 sounds made for the Guru-600. With the 71 sounds of Felucca's other engines, the list holds 326 sounds, plus 32 USER slots for yours (chapter {ch:sounds}).",
+  "old_translation": "<b>255 Sounds</b>: die 100 Werksprogramme des Prophet-600 unter ihren echten Namen, 100 freie Sounds aus der Prophet-600-Community und 55 für den Guru-600 geschaffene Sounds. Mit den 71 Sounds der anderen Klangerzeugungen von Felucca umfasst die Liste 326 Sounds, dazu 32 USER-Plätze für Ihre eigenen (Kapitel {ch:sounds})."
+ },
+ {
+  "en": "Six <b>voices</b> mean six notes at once (eight on the Guru-600 if you choose: MIXER › POLY). <b>UNISON</b> stacks all the voices on one note for a huge single-note sound (basses, leads). <b>GLIDE</b> slides from one note to the next instead of jumping.",
+  "fr": "Six <b>voix</b>, c'est six notes en même temps (huit sur le Guru-600 si vous le choisissez : MIXER › POLY). L'<b>UNISON</b> empile toutes les voix sur une seule note pour un son énorme (basses, leads). Le <b>GLIDE</b> fait glisser d'une note à l'autre au lieu de sauter.",
+  "old_en": "Six <b>voices</b> mean six notes at once. <b>UNISON</b> stacks all the voices on one note for a huge single-note sound (basses, leads). <b>GLIDE</b> slides from one note to the next instead of jumping.",
+  "old_translation": "Sechs <b>Stimmen</b> bedeuten sechs Noten gleichzeitig. <b>UNISON</b> legt alle Stimmen auf eine einzige Note und ergibt so einen gewaltigen einstimmigen Klang (Bässe, Leads). <b>GLIDE</b> gleitet von einer Note zur nächsten, statt zu springen."
+ },
+ {
+  "en": "Choose a P600 track (ALGORITHM; track 1 at power-on) and press <b>EDIT</b>: page 1/12, POLY MOD. Press EDIT again for the next page, double tap for the previous one.",
+  "fr": "Choisissez une piste P600 (ALGORITHM ; la piste 1 à l'allumage) et appuyez sur <b>EDIT</b> : la page 1/12, POLY MOD. Appuyez de nouveau sur EDIT pour la page suivante, double appui pour la page précédente.",
+  "old_en": "Choose a P600 track (ALGORITHM; track 1 at power-on) and press <b>EDIT</b>: page 1/11, POLY MOD. Press EDIT again for the next page, double tap for the previous one.",
+  "old_translation": "Wählen Sie eine P600-Spur (ALGORITHM; beim Einschalten Spur 1) und drücken Sie <b>EDIT</b>: Seite 1/11, POLY MOD. Drücken Sie EDIT erneut für die nächste Seite, Doppeltippen für die vorherige."
+ },
+ {
+  "en": "EDIT reopens the page you left. The page name and number are at the bottom right of the screen: POLY MOD 1/12, OSC 2/12…",
+  "fr": "EDIT rouvre la page que vous avez quittée. Le nom et le numéro de la page sont en bas à droite de l'écran : POLY MOD 1/12, OSC 2/12…",
+  "old_en": "EDIT reopens the page you left. The page name and number are at the bottom right of the screen: POLY MOD 1/11, OSC 2/11…",
+  "old_translation": "EDIT öffnet wieder die Seite, die Sie verlassen haben. Name und Nummer der Seite stehen unten rechts auf dem Display: POLY MOD 1/11, OSC 2/11…"
+ },
+ {
+  "en": "1/12 · POLY MOD",
+  "fr": "1/12 · POLY MOD",
+  "old_en": "1/11 · POLY MOD",
+  "old_translation": "1/11 · POLY MOD"
+ },
+ {
+  "en": "EDIT, page 1 of 12.",
+  "fr": "EDIT, page 1 sur 12.",
+  "old_en": "EDIT, page 1 of 11.",
+  "old_translation": "EDIT, Seite 1 von 11."
+ },
+ {
+  "en": "In each voice, two sources modulate oscillator A's pitch, its pulse width and/or the filter.",
+  "fr": "Dans chaque voix, deux sources modulent la hauteur de l'oscillateur A, sa largeur d'impulsion et/ou le filtre.",
+  "old_en": "In each voice, two sources modulate oscillator A's pitch and/or the filter.",
+  "old_translation": "In jeder Stimme modulieren zwei Quellen die Tonhöhe von Oszillator A und/oder das Filter."
+ },
+ {
+  "en": "DEST: where the modulation goes: OFF, FRQ A (oscillator A's pitch), FILT (the filter), BOTH (both), PW A (oscillator A's pulse width, which the Prophet-600 could not do), FRQ+PW, FLT+PW, ALL (all three).",
+  "fr": "DEST : la destination : OFF, FRQ A (hauteur de l'oscillateur A), FILT (le filtre), BOTH (les deux), PW A (largeur d'impulsion de l'oscillateur A, ce que le Prophet-600 ne faisait pas), FRQ+PW, FLT+PW, ALL (les trois).",
+  "old_en": "DEST: where the modulation goes: OFF, FRQ A (oscillator A's pitch), FILT (the filter), BOTH.",
+  "old_translation": "DEST: wohin die Modulation geht: OFF, FRQ A (Tonhöhe von Oszillator A), FILT (das Filter), BOTH (beide)."
+ },
+ {
+  "en": "PW A is heard when oscillator A's shape includes PLS (page 2): OSC B to PW A gives a buzzing, growling pulse; FILTER ENV to PW A, a pulse that narrows at each note.",
+  "fr": "PW A s'entend quand la forme de l'oscillateur A contient PLS (page 2) : OSC B vers PW A donne une impulsion qui grésille et grogne ; FILTER ENV vers PW A, une impulsion qui se resserre à chaque note.",
+  "old_en": "",
+  "old_translation": ""
+ },
+ {
+  "en": "2/12 · OSC",
+  "fr": "2/12 · OSC",
+  "old_en": "2/11 · OSC",
+  "old_translation": "2/11 · OSC"
+ },
+ {
+  "en": "EDIT, page 2 of 12.",
+  "fr": "EDIT, page 2 sur 12.",
+  "old_en": "EDIT, page 2 of 11.",
+  "old_translation": "EDIT, Seite 2 von 11."
+ },
+ {
+  "en": "3/12 · OSC 2",
+  "fr": "3/12 · OSC 2",
+  "old_en": "3/11 · OSC 2",
+  "old_translation": "3/11 · OSC 2"
+ },
+ {
+  "en": "EDIT, page 3 of 12.",
+  "fr": "EDIT, page 3 sur 12.",
+  "old_en": "EDIT, page 3 of 11.",
+  "old_translation": "EDIT, Seite 3 von 11."
+ },
+ {
+  "en": "4/12 · MIXER",
+  "fr": "4/12 · MIXER",
+  "old_en": "4/11 · MIXER",
+  "old_translation": "4/11 · MIXER"
+ },
+ {
+  "en": "EDIT, page 4 of 12.",
+  "fr": "EDIT, page 4 sur 12.",
+  "old_en": "EDIT, page 4 of 11.",
+  "old_translation": "EDIT, Seite 4 von 11."
+ },
+ {
+  "en": "The balance of the two oscillators, the glide, the voice mode and the number of voices.",
+  "fr": "L'équilibre des deux oscillateurs, le glide, le mode de voix et le nombre de voix.",
+  "old_en": "The balance of the two oscillators, the glide and the voice mode.",
+  "old_translation": "Das Verhältnis der beiden Oszillatoren, das Glide und der Stimmenmodus."
+ },
+ {
+  "en": "VOICES: POLY (up to six notes, or eight: POLY), MONO (one note, each note restarts the envelopes), LEG (legato: one note, the envelopes restart only after a gap), UNI (unison: six voices on one note, huge).",
+  "fr": "VOICES : POLY (jusqu'à six notes, ou huit : POLY), MONO (une note, chaque note relance les enveloppes), LEG (legato : une note, les enveloppes ne repartent qu'après un silence), UNI (unisson : six voix sur une note, énorme).",
+  "old_en": "VOICES: POLY (up to six notes), MONO (one note, each note restarts the envelopes), LEG (legato: one note, the envelopes restart only after a gap), UNI (unison: all the voices on one note, huge).",
+  "old_translation": "VOICES: POLY (bis zu sechs Noten), MONO (eine Note, jede Note startet die Hüllkurven neu), LEG (Legato: eine Note, die Hüllkurven starten erst nach einer Pause neu), UNI (Unisono: alle Stimmen auf einer Note, gewaltig)."
+ },
+ {
+  "en": "The number of voices: 6, as on the Prophet-600 (the default), or 8. Turn right for 8.",
+  "fr": "Le nombre de voix : 6, comme sur le Prophet-600 (par défaut), ou 8. Tournez vers la droite pour 8.",
+  "old_en": "",
+  "old_translation": ""
+ },
+ {
+  "en": "The four tracks share the FM-1's eight voices: a P600 track takes six at most, or eight with POLY at 8, fewer if the other tracks are playing many notes.",
+  "fr": "Les quatre pistes se partagent les huit voix du FM-1 : une piste P600 en prend six au plus, ou huit avec POLY à 8, moins si les autres pistes jouent beaucoup de notes.",
+  "old_en": "The four tracks share the FM-1's eight voices: a P600 track takes six at most, fewer if the other tracks are playing many notes.",
+  "old_translation": "Die vier Spuren teilen sich die acht Stimmen des FM-1: Eine P600-Spur nimmt höchstens sechs, weniger, wenn die anderen Spuren viele Noten spielen."
+ },
+ {
+  "en": "Eight voices ask more of the processor: they rely on the second core (MENU › SYSTEM › 2ND CORE, ON since version 1.4.0, chapter {ch:menu}). If the sound crackles, go back to 6.",
+  "fr": "Huit voix demandent davantage au processeur : elles s'appuient sur le second cœur (MENU › SYSTEM › 2ND CORE, sur ON depuis la version 1.4.0, chapitre {ch:menu}). Si le son craque, revenez à 6.",
+  "old_en": "",
+  "old_translation": ""
+ },
+ {
+  "en": "The factory sounds load with 6 voices, as they were made; POLY at 8 is kept in your places (chapter {ch:keep}).",
+  "fr": "Les sons d'usine se chargent en 6 voix, tels qu'ils ont été créés ; POLY à 8 est gardé dans vos places (chapitre {ch:keep}).",
+  "old_en": "",
+  "old_translation": ""
+ },
+ {
+  "en": "5/12 · FILTER",
+  "fr": "5/12 · FILTER",
+  "old_en": "5/11 · FILTER",
+  "old_translation": "5/11 · FILTER"
+ },
+ {
+  "en": "EDIT, page 5 of 12.",
+  "fr": "EDIT, page 5 sur 12.",
+  "old_en": "EDIT, page 5 of 11.",
+  "old_translation": "EDIT, Seite 5 von 11."
+ },
+ {
+  "en": "6/12 · FLT ENV",
+  "fr": "6/12 · FLT ENV",
+  "old_en": "6/11 · FLT ENV",
+  "old_translation": "6/11 · FLT ENV"
+ },
+ {
+  "en": "EDIT, page 6 of 12.",
+  "fr": "EDIT, page 6 sur 12.",
+  "old_en": "EDIT, page 6 of 11.",
+  "old_translation": "EDIT, Seite 6 von 11."
+ },
+ {
+  "en": "7/12 · EXTRAS",
+  "fr": "7/12 · EXTRAS",
+  "old_en": "7/11 · EXTRAS",
+  "old_translation": "7/11 · EXTRAS"
+ },
+ {
+  "en": "EDIT, page 7 of 12.",
+  "fr": "EDIT, page 7 sur 12.",
+  "old_en": "EDIT, page 7 of 11.",
+  "old_translation": "EDIT, Seite 7 von 11."
+ },
+ {
+  "en": "8/12 · EXTRAS 2",
+  "fr": "8/12 · EXTRAS 2",
+  "old_en": "7/11 · EXTRAS",
+  "old_translation": "7/11 · EXTRAS"
+ },
+ {
+  "en": "EDIT, page 8 of 12.",
+  "fr": "EDIT, page 8 sur 12.",
+  "old_en": "EDIT, page 8 of 11.",
+  "old_translation": "EDIT, Seite 8 von 11."
+ },
+ {
+  "en": "More of what 1982 could not do: a high-pass filter, a sub-oscillator and noise, set per sound.",
+  "fr": "Encore ce que 1982 ne permettait pas : un filtre passe-haut, un sous-oscillateur et du bruit, réglés par chaque son.",
+  "old_en": "",
+  "old_translation": ""
+ },
+ {
+  "en": "HIGH-PASS: a 12 dB high-pass filter after the 24 dB filter, from about 30 Hz to 3.5 kHz: it thins the sound from below. 0 %: off.",
+  "fr": "HIGH-PASS : un filtre passe-haut 12 dB placé après le filtre 24 dB, d'environ 30 Hz à 3,5 kHz : il allège le son par le bas. 0 % : coupé.",
+  "old_en": "",
+  "old_translation": ""
+ },
+ {
+  "en": "SUB OSC: a square wave one octave below oscillator A, added to the mix: weight for basses. 0 %: none.",
+  "fr": "SUB OSC : une onde carrée une octave sous l'oscillateur A, ajoutée au mixage : du poids pour les basses. 0 % : aucune.",
+  "old_en": "",
+  "old_translation": ""
+ },
+ {
+  "en": "White noise, added to the mix before the filter: breath, wind, percussion. 0 %: none.",
+  "fr": "Un bruit blanc, ajouté au mixage avant le filtre : souffle, vent, percussions. 0 % : aucun.",
+  "old_en": "",
+  "old_translation": ""
+ },
+ {
+  "en": "The factory sounds load with all three at 0 %, as they were made: nothing changes until you turn them. Your places keep them (chapter {ch:keep}).",
+  "fr": "Les sons d'usine se chargent avec les trois à 0 %, tels qu'ils ont été créés : rien ne change tant que vous ne les tournez pas. Vos places les gardent (chapitre {ch:keep}).",
+  "old_en": "",
+  "old_translation": ""
+ },
+ {
+  "en": "NOISE alone (both oscillators OFF, page 2) with the filter and its envelope gives snares, hi-hats and wind; with high RESONANCE, a whistling wind.",
+  "fr": "NOISE seul (les deux oscillateurs sur OFF, page 2) avec le filtre et son enveloppe donne caisses claires, charlestons et vent ; avec une RESONANCE élevée, un vent qui siffle.",
+  "old_en": "",
+  "old_translation": ""
+ },
+ {
+  "en": "HPF with a high RESONANCE in the 24 dB filter: a band-pass sound, thin and nasal.",
+  "fr": "HPF avec une RESONANCE élevée dans le filtre 24 dB : un son en passe-bande, fin et nasal.",
+  "old_en": "",
+  "old_translation": ""
+ },
+ {
+  "en": "9/12 · MORPH",
+  "fr": "9/12 · MORPH",
+  "old_en": "8/11 · MORPH",
+  "old_translation": "8/11 · MORPH"
+ },
+ {
+  "en": "EDIT, page 9 of 12.",
+  "fr": "EDIT, page 9 sur 12.",
+  "old_en": "EDIT, page 9 of 11.",
+  "old_translation": "EDIT, Seite 9 von 11."
+ },
+ {
+  "en": "10/12 · VOICE",
+  "fr": "10/12 · VOICE",
+  "old_en": "10/11 · VOICE 2",
+  "old_translation": "10/11 · VOICE 2"
+ },
+ {
+  "en": "EDIT, page 10 of 12.",
+  "fr": "EDIT, page 10 sur 12.",
+  "old_en": "EDIT, page 10 of 11.",
+  "old_translation": "EDIT, Seite 10 von 11."
+ },
+ {
+  "en": "11/12 · VOICE 2",
+  "fr": "11/12 · VOICE 2",
+  "old_en": "11/11 · VOICE 3",
+  "old_translation": "11/11 · VOICE 3"
+ },
+ {
+  "en": "EDIT, page 11 of 12.",
+  "fr": "EDIT, page 11 sur 12.",
+  "old_en": "EDIT, page 11 of 11.",
+  "old_translation": "EDIT, Seite 11 von 11."
+ },
+ {
+  "en": "12/12 · VOICE 3",
+  "fr": "12/12 · VOICE 3",
+  "old_en": "11/11 · VOICE 3",
+  "old_translation": "11/11 · VOICE 3"
+ },
+ {
+  "en": "EDIT, page 12 of 12.",
+  "fr": "EDIT, page 12 sur 12.",
+  "old_en": "EDIT, page 2 of 11.",
+  "old_translation": "EDIT, Seite 2 von 11."
+ },
+ {
+  "en": "Each of the 255 P600 sounds sets the pages above, plus the amplifier envelope (ENV), the LFO (rate, shape, destinations and amount) and the track's effect sends (FX). Loading a sound resets all of these, and also the INSERT, the MOD slots, ENV DEST, LFO 2 and the VOICE settings; VINTAGE goes back to 24. What the Guru-600 adds (EXTRAS 2, POLY, LFO B) comes back off, with six voices, unless the sound is one of your places, which keeps them. What stays unchanged: the track's level, pan and mute, the scale and the chord keys (SCL), the arpeggiator (ARP), the SLICER, and the sequence with its length and swing. Chapter {ch:panel} shows where each knob of the real Prophet-600 is on the Guru-600.",
+  "fr": "Chacun des 255 sons P600 règle les pages ci-dessus, plus l'enveloppe d'amplitude (ENV), le LFO (vitesse, forme, destinations et quantité) et les envois d'effets de la piste (FX). Charger un son redéfinit tout cela, ainsi que l'INSERT, les emplacements de MOD, ENV DEST, LFO 2 et les réglages VOICE ; VINTAGE revient à 24. Ce qu'ajoute le Guru-600 (EXTRAS 2, POLY, LFO B) revient coupé, en six voix, sauf si le son est l'une de vos places, qui les garde. Ce qui reste tel quel : le niveau, le panoramique et la sourdine de la piste, la gamme et les accords (SCL), l'arpégiateur (ARP), le SLICER, et la séquence avec sa longueur et son swing. Le chapitre {ch:panel} montre où se trouve chaque bouton du vrai Prophet-600 sur le Guru-600.",
+  "old_en": "Each of the 255 P600 sounds sets the pages above, plus the amplifier envelope (ENV), the LFO (rate, shape, destinations and amount) and the track's effect sends (FX). Loading a sound resets all of these, and also the INSERT, the MOD slots, ENV DEST, LFO 2 and the VOICE settings; VINTAGE goes back to 24. What stays unchanged: the track's level, pan and mute, the scale and the chord keys (SCL), the arpeggiator (ARP), the SLICER, and the sequence with its length and swing. Chapter {ch:panel} shows where each knob of the real Prophet-600 is on the Guru-600.",
+  "old_translation": "Jeder der 255 P600-Sounds legt die obigen Seiten fest, dazu die Verstärkerhüllkurve (ENV), den LFO (Rate, Wellenform, Ziele und Intensität) und die Effekt-Sends der Spur (FX). Das Laden eines Sounds setzt all das zurück, außerdem den INSERT, die MOD-Slots, ENV DEST, LFO 2 und die VOICE-Einstellungen; VINTAGE springt auf 24 zurück. Unverändert bleiben: Pegel, Panorama und Stummschaltung der Spur, die Skala und die Akkordtasten (SCL), der Arpeggiator (ARP), der SLICER sowie die Sequenz mit ihrer Länge und ihrem Swing. Kapitel {ch:panel} zeigt, wo sich jeder Regler des echten Prophet-600 im Guru-600 befindet."
+ },
+ {
+  "en": "LFO 1/5",
+  "fr": "LFO 1/5",
+  "old_en": "LFO 1/4",
+  "old_translation": "LFO 1/4"
+ },
+ {
+  "en": "LFO 2 2/5",
+  "fr": "LFO 2 2/5",
+  "old_en": "LFO 2 2/4",
+  "old_translation": "LFO 2 2/4"
+ },
+ {
+  "en": "LFO DEST 3/5",
+  "fr": "LFO DEST 3/5",
+  "old_en": "LFO DEST 3/4",
+  "old_translation": "LFO DEST 3/4"
+ },
+ {
+  "en": "MOD 4/5",
+  "fr": "MOD 4/5",
+  "old_en": "MOD 4/4",
+  "old_translation": "MOD 4/4"
+ },
+ {
+  "en": "LFO B 5/5",
+  "fr": "LFO B 5/5",
+  "old_en": "LFO 2 2/4",
+  "old_translation": "LFO 2 2/4"
+ },
+ {
+  "en": "The LFO B page.",
+  "fr": "La page LFO B.",
+  "old_en": "The LFO 2 page.",
+  "old_translation": "Die Seite LFO 2."
+ },
+ {
+  "en": "On a P600 track only (the other engines have four LFO pages): a second LFO, which the Prophet-600 did not have. A triangle shared by all the voices of the track, as on the original's LFO.",
+  "fr": "Sur une piste P600 seulement (les autres moteurs ont quatre pages LFO) : un second LFO, que le Prophet-600 n'avait pas. Un triangle commun à toutes les voix de la piste, comme le LFO de l'original.",
+  "old_en": "",
+  "old_translation": ""
+ },
+ {
+  "en": "Its speed.",
+  "fr": "Sa vitesse.",
+  "old_en": "",
+  "old_translation": ""
+ },
+ {
+  "en": "How much it moves its destination. 0 %: nothing.",
+  "fr": "De combien il fait bouger sa destination. 0 % : rien.",
+  "old_en": "",
+  "old_translation": ""
+ },
+ {
+  "en": "Where it goes: PITCH (both oscillators, up to an octave), PW A or PW B (a pulse width), FILT (the cutoff), AMP (the volume: tremolo), OFF.",
+  "fr": "Où il va : PITCH (les deux oscillateurs, jusqu'à une octave), PW A ou PW B (une largeur d'impulsion), FILT (la coupure), AMP (le volume : trémolo), OFF.",
+  "old_en": "",
+  "old_translation": ""
+ },
+ {
+  "en": "6 choices",
+  "fr": "6 choix",
+  "old_en": "8 choices",
+  "old_translation": "8 Optionen"
+ },
+ {
+  "en": "LFO B runs alongside the first LFO: for example a slow vibrato on one and a fast tremolo on the other, or PW A and PW B moving at two different speeds.",
+  "fr": "LFO B tourne en même temps que le premier LFO : par exemple un vibrato lent sur l'un et un trémolo rapide sur l'autre, ou PW A et PW B qui bougent à deux vitesses différentes.",
+  "old_en": "",
+  "old_translation": ""
+ },
+ {
+  "en": "The factory sounds load with LFO B OFF, as they were made. Your places keep its settings (chapter {ch:keep}).",
+  "fr": "Les sons d'usine se chargent avec LFO B sur OFF, tels qu'ils ont été créés. Vos places gardent ses réglages (chapitre {ch:keep}).",
+  "old_en": "",
+  "old_translation": ""
+ },
+ {
+  "en": "<b>Nothing happens?</b> DEST is OFF or DEPTH at 0 %; with PW A or PW B, the oscillator's shape must include PLS.",
+  "fr": "<b>Rien ne se passe ?</b> DEST est sur OFF ou DEPTH à 0 % ; avec PW A ou PW B, la forme de l'oscillateur doit contenir PLS.",
+  "old_en": "",
+  "old_translation": ""
+ },
+ {
+  "en": "In all: 324 sounds supplied, 32 USER slots to fill with your sounds, from any engine, and 55 places for your P600 sounds (chapter {ch:keep}).",
+  "fr": "En tout : 324 sons fournis, 32 emplacements USER à remplir avec vos sons, de n'importe quel moteur, et 55 places pour vos sons P600 (chapitre {ch:keep}).",
+  "old_en": "In all: 326 sounds supplied, 32 USER slots to fill with your sounds, from any engine, and 55 places for your P600 sounds (chapter {ch:keep}).",
+  "old_translation": "Insgesamt: 326 mitgelieferte Sounds, 32 USER-Plätze für Ihre eigenen Sounds, aus jeder Klangerzeugung, und 55 Plätze für Ihre P600-Sounds (Kapitel {ch:keep})."
+ },
+ {
+  "en": "The other engines' sounds: ANALOG, FM6, PHASE, LOFI, SAMPLE, VOICE, TRIO, WHEEL, GRAIN, PHYS, NOISE, DRUM (chapter {ch:engines}): 69 sounds.",
+  "fr": "Les sons des autres moteurs : ANALOG, FM6, PHASE, LOFI, SAMPLE, VOICE, TRIO, WHEEL, GRAIN, PHYS, NOISE, DRUM (chapitre {ch:engines}) : 69 sons.",
+  "old_en": "The other engines' sounds: ANALOG, FM6, PHASE, LOFI, SAMPLE, VOICE, TRIO, WHEEL, GRAIN, PHYS, NOISE, SLICE, DRUM (chapter {ch:engines}): 71 sounds.",
+  "old_translation": "Die Sounds der anderen Klangerzeugungen: ANALOG, FM6, PHASE, LOFI, SAMPLE, VOICE, TRIO, WHEEL, GRAIN, PHYS, NOISE, SLICE, DRUM (Kapitel {ch:engines}): 71 Sounds."
+ },
+ {
+  "en": "No.: the sound, and its number in the list (1/324…). Same as PRESETS.",
+  "fr": "No. : le son, et son numéro dans la liste (1/324…). Même rôle que PRESETS.",
+  "old_en": "No.: the sound, and its number in the list (1/326…). Same as PRESETS.",
+  "old_translation": "No.: der Sound und seine Nummer in der Liste (1/326…). Dasselbe wie PRESETS."
+ },
+ {
+  "en": "<b>Saved with the sound</b>: the oscillators, the mixer, the filter and its envelope, the Poly-Mod, the amplifier envelope, the glide, UNI on or off (with its DETUNE), the LFO's rate, shape and destinations, WHEEL and VEL>FLT, and what the Guru-600 adds: EXTRAS 2 (HPF, SUB, NOISE), MIXER › POLY and LFO B. <b>Not saved</b>: VINTAGE (back to 24 at each load), the effect sends (a kept sound plays dry, all sends at 0), the INSERT, MONO and LEG (a kept sound always plays POLY, or UNI if its unison was on), the LFO's PHS and FADE and the LFO 2 page, ENV DEST, MOD slots 1–2 and the VOICE pages. Use a USER place to keep everything.",
+  "fr": "<b>Enregistrés avec le son</b> : les oscillateurs, le mixeur, le filtre et son enveloppe, la Poly-Mod, l'enveloppe d'amplitude, le glide, UNI actif ou non (avec son DETUNE), la vitesse, la forme et les destinations du LFO, WHEEL et VEL>FLT, et ce qu'ajoute le Guru-600 : EXTRAS 2 (HPF, SUB, NOISE), MIXER › POLY et LFO B. <b>Non enregistrés</b> : VINTAGE (revient à 24 à chaque chargement), les envois d'effets (un son gardé joue sec, tous les envois à 0), l'INSERT, MONO et LEG (un son gardé joue toujours en POLY, ou en UNI si son unisson était actif), PHS et FADE du LFO et la page LFO 2, ENV DEST, les emplacements de MOD 1 et 2 et les pages VOICE. Utilisez un emplacement USER pour tout conserver.",
+  "old_en": "<b>Saved with the sound</b>: the oscillators, the mixer, the filter and its envelope, the Poly-Mod, the amplifier envelope, the glide, UNI on or off (with its DETUNE), the LFO's rate, shape and destinations, WHEEL and VEL>FLT. <b>Not saved</b>: VINTAGE (back to 24 at each load), the effect sends (a kept sound plays dry, all sends at 0), the INSERT, MONO and LEG (a kept sound always plays POLY, or UNI if its unison was on), the LFO's PHS and FADE and the LFO 2 page, ENV DEST, MOD slots 1–2 and the VOICE pages. Use a USER place to keep everything.",
+  "old_translation": "<b>Mit dem Sound gespeichert</b>: die Oszillatoren, der Mixer, das Filter und seine Hüllkurve, die Poly-Mod, die Verstärkerhüllkurve, das Glide, UNI ein oder aus (mit seinem DETUNE), Rate, Wellenform und Ziele des LFO, WHEEL und VEL>FLT. <b>Nicht gespeichert</b>: VINTAGE (bei jedem Laden zurück auf 24), die Effekt-Sends (ein behaltener Sound spielt trocken, alle Sends auf 0), der INSERT, MONO und LEG (ein behaltener Sound spielt immer POLY, oder UNI, wenn sein Unisono aktiv war), PHS und FADE des LFO sowie die Seite LFO 2, ENV DEST, die MOD-Slots 1–2 und die VOICE-Seiten. Verwenden Sie einen USER-Speicherplatz, um alles zu behalten."
+ },
+ {
+  "en": "OFF: every track plays dry, to hear the sounds without their effects: the distortion, the INSERTs, the chorus, delay and reverb sends are left out. A sound's EQ stays on, and nothing is changed in the sounds: ON brings everything back.",
+  "fr": "OFF : toutes les pistes jouent à sec, pour entendre les sons sans leurs effets : la distorsion, les INSERT, les envois de chorus, de delay et de réverbération sont laissés de côté. L'égaliseur d'un son reste actif, et rien n'est modifié dans les sons : ON remet tout.",
+  "old_en": "",
+  "old_translation": ""
+ },
+ {
+  "en": "Uses the chip's second core, starting at the next power-on (2ND CORE ON: RESTART). Version 1.4.0 switches it on once, at its first power-on; switched off afterwards, it stays off. It switches itself off if it misbehaves.",
+  "fr": "Utilise le second cœur de la puce, au prochain allumage (2ND CORE ON: RESTART). La version 1.4.0 l'active une fois, à son premier allumage ; désactivé ensuite, il le reste. Il se désactive de lui-même en cas de problème.",
+  "old_en": "Uses the chip's second core, starting at the next power-on (2ND CORE ON: RESTART). It switches itself off if it misbehaves.",
+  "old_translation": "Nutzt den zweiten Kern des Chips, ab dem nächsten Einschalten (2ND CORE ON: RESTART). Er schaltet sich selbst ab, wenn er fehlerhaft arbeitet."
+ },
+ {
+  "en": "<b>2ND CORE</b>: the FM-1's chip has two cores; since version 1.4.0, the Guru-600 uses both. With 2ND CORE ON, part of the tracks' work moves to the second, and the load drops (measured on the FM-1 with four tracks, effects and a big chord: from 72 % to 60 %). It leaves room, so the sound stays clean when everything plays at once (four tracks, both INSERTs, heavy sounds), and it is what makes room for the P600's eight voices (MIXER › POLY). It is still a trial option (BETA): if anything goes wrong, it switches itself off and everything carries on.",
+  "fr": "<b>2ND CORE</b> : la puce du FM-1 a deux cœurs ; depuis la version 1.4.0, le Guru-600 utilise les deux. Avec 2ND CORE sur ON, une partie du calcul des pistes passe sur le second, et la charge baisse (mesurée sur le FM-1 avec quatre pistes, des effets et un gros accord : de 72 % à 60 %). Il laisse de la marge, pour que le son reste propre quand tout joue en même temps (quatre pistes, les deux INSERT, des sons lourds), et c'est lui qui fait de la place aux huit voix du P600 (MIXER › POLY). C'est encore une option en essai (BETA) : en cas de souci, elle se désactive d'elle-même et tout continue.",
+  "old_en": "<b>2ND CORE</b>: the FM-1's chip has two cores; the Guru-600 uses one by default. With 2ND CORE ON, part of the tracks' work moves to the second, and the load drops (measured on the FM-1 with four tracks, effects and a big chord: from 72 % to 60 %). Switching it on is worth it without being needed: one core already copes, but the second leaves room, so the sound stays clean when everything plays at once (four tracks, both INSERTs, heavy sounds). It is still a trial option (BETA): if anything goes wrong, it switches itself off and everything carries on.",
+  "old_translation": "<b>2ND CORE</b>: Der Chip des FM-1 hat zwei Kerne; der Guru-600 nutzt standardmäßig einen. Mit 2ND CORE auf ON wird ein Teil der Berechnung der Spuren auf den zweiten verlagert, und die Last sinkt (am FM-1 gemessen mit vier Spuren, Effekten und einem großen Akkord: von 72 % auf 60 %). Das Einschalten lohnt sich, ohne nötig zu sein: Ein Kern reicht bereits, aber der zweite schafft Reserven, damit der Klang sauber bleibt, wenn alles gleichzeitig spielt (vier Spuren, beide INSERTs, aufwendige Sounds). Es ist noch eine Testoption (BETA): Bei einem Problem schaltet sie sich selbst ab, und alles läuft weiter."
+ },
+ {
+  "en": "The keyboard's velocity, mod wheel (CC 1), aftertouch, expression pedal (CC 11) and sustain pedal (CC 64) all work. The pitch wheel bends the notes by ±2 semitones (a keyboard can change that range with RPN 0). Aftertouch and the expression pedal act only through the modulation matrix (LFO › MOD, sources AT and EXPR). The FM-1's own keys send no aftertouch: it takes a MIDI keyboard that sends it.",
+  "fr": "La vélocité du clavier, sa molette de modulation (CC 1), l'aftertouch, la pédale d'expression (CC 11) et la pédale de maintien (CC 64) fonctionnent. La molette de hauteur infléchit les notes de ±2 demi-tons (un clavier peut changer cette plage par le RPN 0). L'aftertouch et la pédale d'expression n'agissent qu'à travers la matrice de modulation (LFO › MOD, sources AT et EXPR). Les touches du FM-1 n'envoient pas d'aftertouch : il faut un clavier MIDI qui en envoie.",
+  "old_en": "The keyboard's velocity, mod wheel (CC 1), aftertouch, expression pedal (CC 11) and sustain pedal (CC 64) all work. The pitch wheel bends the notes by ±2 semitones (a keyboard can change that range with RPN 0). Aftertouch and the expression pedal act only through the modulation matrix (LFO › MOD, sources AT and EXPR).",
+  "old_translation": "Anschlagdynamik, Modulationsrad (CC 1), Aftertouch, Expression-Pedal (CC 11) und Sustain-Pedal (CC 64) des Keyboards funktionieren alle. Das Pitch-Bend-Rad beugt die Noten um ±2 Halbtöne (ein Keyboard kann diesen Bereich mit RPN 0 ändern). Aftertouch und Expression-Pedal wirken nur über die Modulationsmatrix (LFO › MOD, Quellen AT und EXPR)."
+ },
+ {
+  "en": "VOICE plays four notes at most, GRAIN and PHYS three, FM6 six, P600 six or eight (MIXER › POLY), the others eight (within the FM-1's eight voices).",
+  "fr": "VOICE joue quatre notes au plus, GRAIN et PHYS trois, FM6 six, P600 six ou huit (MIXER › POLY), les autres huit (dans la limite des huit voix du FM-1).",
+  "old_en": "VOICE plays four notes at most, GRAIN and PHYS three, P600 and FM6 six, the others eight (within the FM-1's eight voices).",
+  "old_translation": "VOICE spielt höchstens vier Noten, GRAIN und PHYS drei, P600 und FM6 sechs, die anderen acht (innerhalb der acht Stimmen des FM-1)."
+ }
+]

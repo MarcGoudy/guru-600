@@ -11,6 +11,7 @@ static volatile uint8_t radio_quiet;            /* (radio.c's: the radio calibra
                                                  * milliseconds and the render gives silence, nothing read from the flash) */
 static void nw_out_tap(uint32_t pkt);           /* MIDI out (usb.c midi_out_event) to Bluetooth MIDI too */
 static int nw_frame(const uint8_t *f, uint32_t n);   /* editor.c: the network from the editor (F0 7D 4E 57 ..) */
+static int nw_sysex_out(const uint8_t *p, uint32_t n);   /* (1.8) usb.c ota_wire_send: an editor's reply over Wi-Fi MIDI */
 #define CK_LINK 4u                              /* song.g[G_CLOCK] LINK (params.c N_CLOCK), and its pulses' source */
 static volatile uint8_t lk_req;                 /* seq.c events_block: PLAY (1) / STOP (2) in LINK, the session's */
 static const char *nw_row(uint32_t k);          /* MENU > NETWORK (menu_items.c): NETWORK ADDRESS PASSWORD LINK */
@@ -26,4 +27,6 @@ static uint32_t nw_head(void);                  /* (ui_draw.c: the header's icon
 static volatile uint8_t lk_req;
 #define radio_quiet 0
 #define nw_out_tap(pkt) ((void)(pkt))
+#define nw_sysex_out(p, n) (-1)
+static void radio_quick(void) {}
 #endif

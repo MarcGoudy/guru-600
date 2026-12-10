@@ -25,7 +25,7 @@ enum { MI_COLOR, MI_STYLE, MI_LARGE, MI_ANIM, MI_LEDS, MI_SCROFF, MI_SCRWAKE, MI
 #endif
        MI_FACTORY,                                     /* Guru-600: RESET GURU-600, the factory reset (project.c) */
        MI_INFO, MI_ABOUT,
-       MI_BT, MI_WIFI, MI_NETNAME, MI_NETADDR, MI_NETPASS, MI_NETLINK,   /* Guru-600 1.7: NETWORK, the last tab (valued
+       MI_BT, MI_WIFI, MI_NETNAME, MI_NETADDR, MI_NETPASS, MI_NETLINK, MI_NETMIDI,   /* Guru-600 1.7: NETWORK, the last tab (valued
                                                        * rows after MI_VALUES: menu_valued; radio_guru.c) */
        MI_COUNT };
                                                        /* (1.1: the metronome's rows in AUDIO; 1.2: RESTORE LAST in
@@ -60,7 +60,7 @@ static const char *const MI_NAME[MI_COUNT] = {"COLOR", "STYLE", "LARGE", "ANIM",
                                               "RESET GURU-600",
                                               "INFO",
                                               "ABOUT",
-                                              "BLUETOOTH", "WIFI", "NETWORK", "ADDRESS", "PASSWORD", "LINK"};
+                                              "BLUETOOTH", "WIFI", "NETWORK", "ADDRESS", "PASSWORD", "LINK", "MIDI"};
 /* 1.0.5: the MENU's tabs (ui_menu.c: ALGORITHM steps between them, PRESETS among one tab's rows; the editor gets a
  * row's tab after its MENU_DESC reply). A tab's rows follow each other in MI order (tests/ui_test.c checks it); at
  * most MTAB_ROWS each (the page does not scroll: ui_menu.c fits them; 1.2: 7, the rows of such a tab 21 px; 1.3: 8,
@@ -104,6 +104,7 @@ static const uint8_t MI_TAB[MI_COUNT] = {
     MTAB_SYSTEM, MTAB_SYSTEM,                                               /* INFO (1.2), ABOUT */
     MTAB_NET, MTAB_NET, MTAB_NET, MTAB_NET, MTAB_NET, MTAB_NET,             /* 1.7: BLUETOOTH WIFI NETWORK ADDRESS
                                                                              * PASSWORD LINK */
+    MTAB_NET,                                                               /* 1.8: MIDI (the Wi-Fi MIDI session) */
 };
 /* TUNE: the project's tuning in cents (G_TUNE, -50..+50); as a row its values 0..TUNE_N - 1 (value - TUNE_MIN). The
  * editor gets it as a number (EDM_INT: the cents, min..max, its unit) */
@@ -257,7 +258,7 @@ static const char *menu_vname(uint32_t row, uint32_t v)
     case MI_ANIM: return ANIM_N[v % 3u];
     case MI_SELECT: return SELECT_N[v % SEL_N];
     case MI_WIFI: return v == 1u ? "JOIN" : v == 2u ? "HOTSPOT" : "OFF";
-    case MI_NETNAME: case MI_NETADDR: case MI_NETPASS: case MI_NETLINK: return nw_row(row - MI_NETNAME);
+    case MI_NETNAME: case MI_NETADDR: case MI_NETPASS: case MI_NETLINK: case MI_NETMIDI: return nw_row(row - MI_NETNAME);
     case MI_LEDS: return LEDS_ROW_N[v % LEDS_ROWS];
     case MI_MIDIIN: return N_ROUTE[v % NELEM(N_ROUTE)];
     case MI_TCH1: case MI_TCH2: case MI_TCH3: case MI_TCH4: {   /* "1".."16", OMNI, OFF */

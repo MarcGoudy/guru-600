@@ -714,7 +714,15 @@ static int detail_on(void)
 }
 /* GLO > SONG (1.2): the white keys A B C D (A3 B3 C4 D4, white places 2..5: seq.c song_key) set the selected cell's slot;
  * they do not sound there, the other keys play as anywhere (seq.c keyboard_block: song.grid 3) */
-static int song_keys_on(void) { return !ui.home && !ui.menu && !ui.confirm && !ui.layer && cur_page()->graph == GR_SONG; }
+static int song_keys_on(void) { return 0; }     /* (Guru-600 1.8: SONG is the lists' page; the keys play as anywhere) */
+/* Guru-600 1.8: SONG, the lists' page (ui_graph.c graph_lists): KNOB 1 the entry (ui.song_row, A..P) of the selected
+ * track, KNOB 2 picks what OCT+ puts on it (ls_pick: lists_hooks.h PICK_*), KNOB 3 its REPS, KNOB 4 SONG; OCT+ with no
+ * pick: the track goes to the entry (stopped at once, playing at its pass end); OCT- drops the pick, then HOME */
+static int32_t ls_pick = PICK_NONE;
+static const char *ls_pick_name(int32_t p)         /* the footer's and the card's word for a pick */
+{
+    return p == PICK_REST ? "REST" : p == PICK_NEW ? "NEW" : p == PICK_COPY ? "COPY" : p == PICK_CLEAR ? "CLEAR" : "SET";
+}
 
 /* black key place p (seq.c key_place) held, 0 = not */
 static int black_held(uint32_t p)
@@ -2116,7 +2124,7 @@ static uint32_t act_cols(void)                   /* the columns that are actions
     if (pg->graph == GR_EVENTS) return 16u;     /* AUTOMATION: no knob is an action; OCT+ by the row (ev_oct) */
     if (pg->graph == GR_TOOLS) return 15u;
     if (pg->graph == GR_SONG)
-        return 1u;                               /* PLAY / STOP (also the PLAY button) */
+        return 1u;                               /* (1.8) the pick on the entry, or the track to the entry */
     if (pg->graph == GR_PATS)
         return 2u;                               /* LOAD */
     if (pg->graph == GR_USER)
@@ -2153,11 +2161,11 @@ static const char *act_name(uint32_t c)          /* column c's action (the foote
     uint32_t id = cur_page()->id[c & 3u];
     if (cur_page()->graph == GR_EVENTS) return ev_act_name();
     if (cur_page()->graph == GR_TOOLS) {
-        static const char *const actions[] = {"CLEAR", "INIT", "DELETE", "CLEAR"};
+        static const char *const actions[] = {"CLEAR", "INIT", "CLEAR", "CLEAR"};   /* (1.8: LIST, SONG) */
         return (c & 3u) == 1u && ui.tl_clean ? "CLEAN" : actions[c & 3u];   /* (1.5.5: KNOB 2 on: CLEAN INIT) */
     }
     if (cur_page()->graph == GR_SONG)
-        return song.playing || chain_busy() ? "STOP" : "PLAY";
+        return ls_pick == PICK_NONE ? "PLAY" : ls_pick_name(ls_pick);
     if (cur_page()->graph == GR_PATS)
         return "LOAD";
     if (cur_page()->graph == GR_USER)
@@ -2183,11 +2191,16 @@ static int act_ready(void)
     if (!c--)
         return 0;
     if (cur_page()->graph == GR_EVENTS) return ev_act_ready();
-    if (cur_page()->graph == GR_TOOLS)                  /* one case per column: CLEAR PAT, INIT, DELETE ROW, CLEAR SONG */
+    if (cur_page()->graph == GR_TOOLS) {                /* one case per column: CLEAR PAT, INIT, CLEAR LIST, CLEAR SONG */
+        uint32_t k, e, any = 0, mine = 0;               /* (Guru-600 1.8: the lists, the old song's rows before) */
+        for (k = 0; k < NTRK; k++)
+            for (e = 0; e < NENT; e++)
+                if (lists.pat[k][e]) { any = 1; mine |= k == s % NTRK; }
         return !chain_busy() && (c == 0u ? !seq_is_empty(TSEL) || motion_count(TSEL) : c == 1u ? 1 :
-                                 c == 2u ? ui.song_row < chain_config.count : chain_config.count != 0u);
+                                 c == 2u ? (int)mine : (int)any);
+    }
     if (cur_page()->graph == GR_SONG)
-        return song.playing || chain_busy() || chain_config.count;
+        return ls_pick != PICK_NONE || lists.cur[s % NTRK] != ui.song_row % NENT;
     if (cur_page()->graph == GR_PATS)
         return pat_last[s] != pat_pick() + 1u || steps_sig(TSEL) != pat_sig[s];
     if (cur_page()->graph == GR_USER)

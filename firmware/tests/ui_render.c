@@ -527,23 +527,22 @@ static void hk_blit(uint32_t x, uint32_t y, uint32_t r0, uint32_t w, uint32_t h)
 /* SONG (ui_graph.c graph_song): its texts only in the lanes (their cushions, the slots' letters, + ADD), the ruler's
  * numbers under its line and ONE line at the panel's foot (at most a text left and one right, on one baseline) */
 static uint32_t nsong_txt;
-static void song_bands(void)
+static void song_bands(void)                    /* (Guru-600 1.8: SONG is the lists' grid, ui_graph.c graph_lists) */
 {
     uint32_t i, nl = 0;
     int32_t py = (int32_t)Y_GRAPH, base = -1;
     if (ui.home || ui.menu || ui.layer || ui.confirm || name_on() || cur_page()->graph != GR_SONG) return;
     for (i = 0; i < nscr; i++) {
         const rbox_t *b = &scr[i];
-        int32_t k, lane = 0;
+        int32_t k, row = 0;
         if (b->y1 <= py || b->y0 >= py + (int32_t)H_GRAPH) continue;   /* (the header, the cards, the footer) */
         nsong_txt++;
         if ((b->flags & 4u) && strcmp(b->s, "icon")) continue;          /* (a keycap: with its hint's words) */
-        for (k = 0; k < NTRK; k++)                    /* in one lane, or (+ ADD's, centred on the four) the lanes' */
-            lane |= b->y0 >= py + SG_LY(k) && b->y1 <= py + SG_LY(k) + SG_LH;
-        lane |= !strcmp(b->s, "+") && b->y0 >= py + SG_Y && b->y1 <= py + SG_Y + SG_H;
-        if (lane && b->x0 >= SG_TX && b->x1 <= SG_X0 + SG_W) continue;
-        if (b->y0 > py + SG_RY && b->y1 <= py + SG_RY + 16 && b->x0 >= SG_X0) continue;   /* the ruler's numbers */
-        if (b->y0 >= py + SG_RY + 14 && b->y1 <= py + SG_IY + 2 && b->x0 >= SG_X0 && b->x1 <= SG_X0 + SG_W) {
+        if (b->y0 >= py + LS_HY && b->y1 <= py + LS_HY + LS_HH && b->x0 >= LS_X0) continue;   /* the letters */
+        for (k = 0; k < NTRK; k++)                    /* in one row: its cushion's number, the tiles' numbers */
+            row |= b->y0 >= py + LS_RY(k) && b->y1 <= py + LS_RY(k) + LS_RH;
+        if (row && b->x0 >= 4 && b->x1 <= LS_X0 + (int32_t)LS_VIS * LS_PITCH) continue;
+        if (b->y0 >= py + LS_IY && b->y1 <= py + LS_IY + 16 && b->x0 >= LS_X0) {
             nl++;                                     /* the line: one baseline, two texts at most */
             if (base < 0) base = b->y1;
             if (nl > 2u || b->y1 - base > 3 || base - b->y1 > 3) finding("SONG: a second line", b, 0);
@@ -772,7 +771,7 @@ enum { S_HOME, S_HOME_IDLE, S_MESSAGE, S_MESSAGE_KEY, S_MESSAGE_NOFILE, S_PRESET
        S_DETAIL, S_DETAIL_PLAYING, S_DETAIL_REST, S_DETAIL_DRUM, S_ROLL_MARKS, S_DRUM_MARKS, S_HELP_DETAIL,
        S_DETAIL_COND, S_DETAIL_FILL, S_AUTO_COND, S_GLO_FILL, S_SEQ_EUCLID, S_SEQ_EUCLID_DRUM, S_SEQ_EUCLID_64,
        S_MENU_SELECT, S_PROJECT_ERASE, S_CONFIRM_ERASE_PROJ, S_TOOLS_CLEAN, S_CONFIRM_CLEAN,
-       S_MENU_MIDI_TRACK, S_MENU_MIDI_TCH_UNUSED, S_MENU_MIDI_AUTO, S_HOME_TRACKS_MIDI, S_MIXER_MIDI, S_EDIT_PHASE_FOLD, S_INSERT_EQ, S_COUNT };
+       S_MENU_MIDI_TRACK, S_MENU_MIDI_TCH_UNUSED, S_MENU_MIDI_AUTO, S_HOME_TRACKS_MIDI, S_MIXER_MIDI, S_EDIT_PHASE_FOLD, S_INSERT_EQ, S_ENV_FM6, S_COUNT };
 static const char *const S_NAME[S_COUNT] = {"home", "home_idle", "message", "message_key", "message_nofile", "presets", "presets_nofav", "user",
     "phrases", "project", "tools", "song_empty", "song", "step", "auto_steps", "auto_add_chance", "automation", "drum",
     "drum_hand", "drum_cym", "mixer", "mixer_from_home", "mixer_pan", "env", "env_dest", "lfo", "mod", "fx", "slicer", "dly", "scl", "chord", "chord_wide", "chord_off", "chord_kit", "arp",
@@ -803,7 +802,7 @@ static const char *const S_NAME[S_COUNT] = {"home", "home_idle", "message", "mes
     "detail_cond", "detail_fill", "auto_cond", "layer_glo_fill", "layer_seq_euclid", "layer_seq_euclid_drum",
     "layer_seq_euclid_64",
     "menu_select", "project_erase", "confirm_erase_project", "tools_clean", "confirm_clean",
-    "menu_midi_track", "menu_midi_channels_unused", "menu_midi_auto_select", "home_tracks_midi", "mixer_midi", "edit_phase_fold", "insert_eq"};
+    "menu_midi_track", "menu_midi_channels_unused", "menu_midi_auto_select", "home_tracks_midi", "mixer_midi", "edit_phase_fold", "insert_eq", "env_fm6"};
 
 /* the STEP page's piano roll (ui_graph.c graph_roll) on track 1, stopped unless said: an empty pattern; ACID in
  * A minor; POLY chords (Am7 F C G, tied); a line with ties, slides and accents in C major; LEN 32 on its second
@@ -1004,11 +1003,15 @@ static void setup(int s)
     case S_PROJECT: song.playing = 0; project_save(1); song.g[G_SLOT] = 2; go_page(GR_SLOTS); ui.act = 4; break;
     case S_TOOLS: go_page(GR_TOOLS); ui.act = 1; break;
     case S_SONG_EMPTY: song.playing = 0; go_page(GR_SONG); break;
-    case S_SONG:
-        song.playing = 0; project_save(0); project_save(1);
-        chain_config.count = 3;
-        chain_config.row[0] = chain_row_of(0, 2); chain_config.row[1] = chain_row_of(1, 4); chain_config.row[2] = chain_row_of(2, 1);
-        ui.song_row = 1; go_page(GR_SONG); sg_fresh(); chain_prepare(); events_block(32);
+    case S_SONG:                                       /* (Guru-600 1.8) the lists: T1 07 2x, 12, a rest, 07; T2 a chain 03-04;
+                                                        * T3 one pattern, on its B; SONG ON; T1's entry B selected, 12 picked */
+        song.playing = 0;
+        lists_defaults();
+        lists.pat[0][0] = 7; lists.reps[0][0] = 1; lists.pat[0][1] = 12; lists.pat[0][2] = ENT_REST; lists.pat[0][3] = 7;
+        lists.pat[1][0] = 3; lists.reps[1][0] = REPS_CHAIN; lists.pat[1][1] = 4; lists.reps[1][1] = 3;
+        lists.pat[2][1] = 21; lists.cur[2] = 1; lists.cur[0] = 1;
+        lists.song = SONG_ON;
+        ui.song_row = 1; song.sel = 0; go_page(GR_SONG); ls_pick = 12;
         break;
     case S_STEP: song.rec = 1; go_page(GR_ROLL); ui.cursor = 6; break;
     /* 1.2 SEQ > AUTOMATION: a step's CHANCE and RATCH as rows among the locks and events (step 5's CHANCE selected, its
@@ -1114,6 +1117,7 @@ static void setup(int s)
         song.rec = 1u | 8u; ui.hot_col = 3; ui.hot_t = 30;
         break;
     case S_ENV: go_title("ENV"); ui.hot_col = 2; ui.hot_t = 30; break;
+    case S_ENV_FM6: TSEL->eng_req = ENGI_FM6; go_title("ENV"); break;   /* (Guru-600 1.8) FM6: NOT ACTIVE ON FM6 */
     case S_ENVDEST: go_title("ENV DEST"); break;
     case S_ENV_SYNC:                                  /* 1.5: ENV SYNC on, the note values (the widest: 1/16D 1/32T) */
         TSEL->p[P_ESYNC] = 1; TSEL->p[P_ATK] = 52; TSEL->p[P_DEC] = 16; TSEL->p[P_REL] = 127;

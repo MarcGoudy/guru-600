@@ -16,6 +16,16 @@ CH("connect", "Opening the editor", "Ouvrir l'éditeur",
          "Le voyant s'allume en vert et l'étiquette indique <b>FM-1 CONNECTED</b>. L'éditeur lit le FM-1 : la page affiche ses sons et sa musique.")]) +
  P2("Afterwards, the editor connects by itself when it opens and when you plug the FM-1 in. Unplugged, the LED goes out and the label comes back to CONNECT FM-1; the values stay on screen.",
     "Ensuite, l'éditeur se connecte tout seul à l'ouverture et quand vous branchez le FM-1. Débranché, le voyant s'éteint et l'étiquette revient à CONNECT FM-1 ; les valeurs restent affichées.") +
+ H3("Without a cable, over Wi-Fi (1.8)", "Sans câble, par le Wi-Fi (1.8)", EDC["sound"]) +
+ P2("With the FM-1 on your Wi-Fi network and a network MIDI session open on the Mac (the FM-1's user guide, chapter on Bluetooth, Wi-Fi and MIDI, gives the settings), the editor finds the FM-1 in the session when no FM-1 is plugged in by USB.",
+    "Quand le FM-1 est sur votre réseau Wi-Fi et qu'une session MIDI réseau est ouverte sur le Mac (la notice du FM-1, chapitre sur le Bluetooth, le Wi-Fi et le MIDI, en donne les réglages), l'éditeur trouve le FM-1 dans la session si aucun FM-1 n'est branché en USB.") +
+ STEPS([("Switch the FM-1 on, without the cable, and wait a few seconds, the time it takes to connect: on the FM-1, MENU › NETWORK › MIDI shows CONNECTED.",
+         "Allumez le FM-1, sans le câble, et attendez quelques secondes, le temps que la connexion se fasse : sur le FM-1, MENU › NETWORK › MIDI affiche CONNECTED."),
+        ("Click <b>CONNECT FM-1</b>. Clicked too early, the editor says that the FM-1 is not in the network session yet: click again a few seconds later.",
+         "Cliquez sur <b>CONNECT FM-1</b>. Si vous cliquez trop tôt, l'éditeur indique que le FM-1 n'est pas encore dans la session réseau : recliquez quelques secondes plus tard.")]) +
+ LI([("Everything in this guide works over Wi-Fi, a little more slowly than by USB.", "Tout ce que décrit ce guide fonctionne par le Wi-Fi, un peu moins vite que par l'USB."),
+     ("<b>One editor at a time</b>: two editors open together (two tabs, or the application and a tab) disturb each other and disconnect.",
+      "<b>Un seul éditeur à la fois</b> : deux éditeurs ouverts ensemble (deux onglets, ou l'application et un onglet) se gênent et se déconnectent.")]) +
  H3("With the Guru-600 application on a Mac", "Avec l'application Guru-600 sur Mac", EDC["sound"]) +
  P2("Open <b>Guru-600.app</b>: the editor connects to it as to an FM-1, and you hear it on the Mac. Everything in this guide works with it, the FM-1 left aside.",
     "Ouvrez <b>Guru-600.app</b> : l'éditeur s'y connecte comme à un FM-1, et vous l'entendez sur le Mac. Tout ce que décrit ce guide fonctionne avec elle, sans le FM-1.") +

@@ -6,6 +6,10 @@ def fpage(fam, img, title, intro_en, intro_fr, rows, where_en, where_fr):
 CH("envlfo", "The amplifier envelope, the LFO and the modulation", "L'enveloppe d'amplitude, le LFO et la modulation",
  P2("These pages serve every engine. On a P600 track they are the Prophet-600's amplifier envelope and LFO; each P600 sound sets them.",
     "Ces pages servent à tous les moteurs. Sur une piste P600, ce sont l'enveloppe d'amplitude et le LFO du Prophet-600 ; chaque son P600 les règle.") +
+ '<div class="split">' + shot("shots/pg_env_fm6.png", "ENV on an FM6 track.", "ENV sur une piste FM6.", 240) + '<div>' +
+ BOX("note", ("<b>On an FM6 track, the ENV page does nothing</b> and says so: NOT ACTIVE ON FM6, THIS SOUND HAS ITS OWN ENVELOPE. As on a DX7, each FM6 sound carries its own envelopes, one per operator, and they shape its volume. For a sound that rises or fades differently, choose another FM6 sound, or another engine.",
+              "<b>Sur une piste FM6, la page ENV n'agit pas</b>, et le dit : NOT ACTIVE ON FM6, THIS SOUND HAS ITS OWN ENVELOPE. Comme sur un DX7, chaque son FM6 porte ses propres enveloppes, une par opérateur, et ce sont elles qui règlent son volume. Pour un son qui monte ou s'éteint autrement, choisissez un autre son FM6, ou un autre moteur."))+
+ '</div></div>' +
  H3("ENV: the amplifier envelope", "ENV : l'enveloppe d'amplitude") +
  fpage("env", "shots/pg_env1.png", "ENV 1/2", "How the volume changes during a note. Press <b>ENV</b>.",
        "Comment le volume évolue pendant une note. Appuyez sur <b>ENV</b>.",

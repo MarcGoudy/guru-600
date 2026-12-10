@@ -1,0 +1,50 @@
+[
+ {
+  "en": "The SOUND page shows the sound of the selected track on a panel inspired by the Prophet-600: every knob and switch of the original, plus what the Guru-600 adds (HPF, SUB, NOISE, LFO B, POLY, VOICE, FX SENDS, EXTRAS, MORPH). A change is heard at once on the FM-1. On the right, SOUNDS holds every sound the FM-1 can play, and saves and exchanges the 255 P600 sounds.",
+  "fr": "La page SOUND présente le son de la piste choisie sur une façade inspirée du Prophet-600 : chaque bouton et chaque interrupteur de l'original, plus ce qu'ajoute le Guru-600 (HPF, SUB, NOISE, LFO B, POLY, VOICE, FX SENDS, EXTRAS, MORPH). Un changement s'entend aussitôt sur le FM-1. À droite, SOUNDS contient tous les sons que peut jouer le FM-1, et enregistre et échange les 255 sons P600.",
+  "old_en": "The SOUND page shows the sound of the selected track on a panel inspired by the Prophet-600: every knob and switch of the original, plus what the Guru-600 adds (VOICE, FX SENDS, EXTRAS, MORPH). A change is heard at once on the FM-1. On the right, SOUNDS holds every sound the FM-1 can play, and saves and exchanges the 255 P600 sounds.",
+  "old_translation": "SOUND 页面在一块受 Prophet-600 启发的面板上显示所选音轨的音色：原机的每个旋钮和开关，以及 Guru-600 增加的部分（VOICE、FX SENDS、EXTRAS、MORPH）。每次更改都会立即在 FM-1 上听到。右侧的 SOUNDS 包含 FM-1 能演奏的所有音色，并可保存和交换 255 个 P600 音色。"
+ },
+ {
+  "en": "DESTINATION: where the modulation goes: oscillator A's pitch, the filter, oscillator A's pulse width (which the Prophet-600 could not do). Any combination; all unlit: nowhere.",
+  "fr": "DESTINATION : où va la modulation : la hauteur de l'oscillateur A, le filtre, la largeur d'impulsion de l'oscillateur A (ce que le Prophet-600 ne faisait pas). Toute combinaison ; tous éteints : nulle part.",
+  "old_en": "",
+  "old_translation": ""
+ },
+ {
+  "en": "Click to choose the triangle wave (top left) or the square wave (bottom right); the shape chosen glows. Unlit: a shape the Prophet-600 does not have, set on the FM-1.",
+  "fr": "Cliquez pour choisir l'onde triangulaire (en haut à gauche) ou l'onde carrée (en bas à droite) ; la forme choisie est lumineuse. Éteint : une forme que le Prophet-600 n'a pas, réglée sur le FM-1.",
+  "old_en": "Click to choose the triangle wave (top) or the square wave (bottom); the shape chosen glows. Unlit: a shape the Prophet-600 does not have, set on the FM-1.",
+  "old_translation": "点击选择三角波（上）或方波（下）；所选波形会发光。不亮：Prophet-600 没有的波形，在 FM-1 上设置。"
+ },
+ {
+  "en": "LFO B",
+  "fr": "LFO B",
+  "old_en": "LFO",
+  "old_translation": "LFO"
+ },
+ {
+  "en": "Under the LFO: a second LFO, which the Prophet-600 did not have. A triangle shared by all the voices of the track, as on the original's LFO.",
+  "fr": "Sous le LFO : un second LFO, que le Prophet-600 n'avait pas. Un triangle commun à toutes les voix de la piste, comme le LFO de l'original.",
+  "old_en": "",
+  "old_translation": ""
+ },
+ {
+  "en": "MIXER, GLIDE, UNISON, SUB, NOISE",
+  "fr": "MIXER, GLIDE, UNISON, SUB, NOISE",
+  "old_en": "MIXER, GLIDE, UNISON",
+  "old_translation": "MIXER, GLIDE, UNISON"
+ },
+ {
+  "en": "Six voices on one note, huge. Unlit: the track plays chords (POLY). The other voice modes (MONO, LEGATO) are on the MOD page (chapter {ch:mod}).",
+  "fr": "Six voix sur une note, énorme. Éteint : la piste joue des accords (POLY). Les autres modes de voix (MONO, LEGATO) sont sur la page MODULATION (chapitre {ch:mod}).",
+  "old_en": "All the voices on one note, huge. Unlit: the track plays chords (POLY). The other voice modes (MONO, LEGATO) are on the MOD page (chapter {ch:mod}).",
+  "old_translation": "所有复音叠在一个音上，声音极其厚重。不亮：音轨演奏和弦（POLY）。其他复音模式（MONO、LEGATO）位于 MOD 页面（第{ch:mod}章）。"
+ },
+ {
+  "en": "<b>Saved with the sound</b>: the oscillators, the mixer, the filter and its envelope, the Poly-Mod, the amplifier envelope, the glide, UNI on or off (with its DETUNE), the LFO's rate, shape and destinations, WHEEL and VEL>FLT, and what the Guru-600 adds: HPF, SUB, NOISE, POLY and LFO B. <b>Not saved</b>: VINTAGE (back to 24 at each load), the effect sends (a kept sound plays dry, all sends at 0), the INSERT, MONO and LEG (a kept sound always plays POLY, or UNI if its unison was on), the LFO's PHASE and FADE and the other LFO settings of the MOD page, the ENVELOPE settings of the MOD page, MOD MATRIX slots 1–2, the VOICE settings of the MOD page and SPREAD.",
+  "fr": "<b>Enregistrés avec le son</b> : les oscillateurs, le mixeur, le filtre et son enveloppe, la Poly-Mod, l'enveloppe d'amplitude, le glide, UNI actif ou non (avec son DETUNE), la vitesse, la forme et les destinations du LFO, WHEEL et VEL>FLT, et ce qu'ajoute le Guru-600 : HPF, SUB, NOISE, POLY et LFO B. <b>Non enregistrés</b> : VINTAGE (revient à 24 à chaque chargement), les envois d'effets (un son gardé joue sec, tous les envois à 0), l'INSERT, MONO et LEG (un son gardé joue toujours en POLY, ou en UNI si son unisson était actif), PHASE et FADE du LFO et les autres réglages du LFO de la page MODULATION, les réglages ENVELOPE de la page MODULATION, les emplacements 1 et 2 de MOD MATRIX, les réglages VOICE de la page MODULATION et SPREAD.",
+  "old_en": "<b>Saved with the sound</b>: the oscillators, the mixer, the filter and its envelope, the Poly-Mod, the amplifier envelope, the glide, UNI on or off (with its DETUNE), the LFO's rate, shape and destinations, WHEEL and VEL>FLT. <b>Not saved</b>: VINTAGE (back to 24 at each load), the effect sends (a kept sound plays dry, all sends at 0), the INSERT, MONO and LEG (a kept sound always plays POLY, or UNI if its unison was on), the LFO's PHASE and FADE and the other LFO settings of the MOD page, the ENVELOPE settings of the MOD page, MOD MATRIX slots 1–2, the VOICE settings of the MOD page and SPREAD.",
+  "old_translation": "<b>随音色保存</b>：振荡器、混音器、滤波器及其包络、Poly-Mod、放大器包络、滑音、UNI 开或关（及其 DETUNE）、LFO 的速率、波形和目标、WHEEL 和 VEL>FLT。<b>不保存</b>：VINTAGE（每次载入时恢复为 24）、效果发送（保存的音色以干声播放，所有发送为 0）、INSERT、MONO 和 LEG（保存的音色始终以 POLY 播放，若其齐奏为开则以 UNI 播放）、LFO 的 PHASE 和 FADE 以及 MOD 页面上的其他 LFO 设置、MOD 页面上的 ENVELOPE 设置、MOD MATRIX 的第 1–2 槽、MOD 页面上的 VOICE 设置以及 SPREAD。"
+ }
+]

@@ -516,6 +516,38 @@
   "name": "pg_glo1",
   "keys": [
    "GLO",
+   "wait 600",
+   "K2 1",
+   "wait 300",
+   "OCTUP",
+   "wait 300",
+   "K1 1",
+   "wait 300",
+   "K2 1",
+   "wait 300",
+   "OCTUP",
+   "wait 300",
+   "K1 1",
+   "wait 300",
+   "K2 2",
+   "wait 300",
+   "OCTUP",
+   "wait 300",
+   "K1 -2",
+   "wait 300",
+   "K3 1",
+   "wait 300",
+   "K4 1",
+   "wait 300",
+   "ALGO 1",
+   "wait 400",
+   "K2 1",
+   "wait 300",
+   "OCTUP",
+   "wait 300",
+   "ALGO -1",
+   "wait 400",
+   "K1 1",
    "wait 900"
   ]
  },
@@ -799,20 +831,11 @@
   "keys": [
    "down HOME 900",
    "up HOME",
-   "wait 600",
+   "wait 900",
    "ALGO 1",
-   "wait 700",
-   "ALGO 1",
-   "wait 700",
-   "ALGO 1",
-   "wait 700",
-   "ALGO 1",
-   "wait 700",
-   "ALGO 1",
-   "wait 700",
-   "ALGO 1",
-   "wait 700",
-   "wait 600"
+   "wait 900",
+   "ALGO -2",
+   "wait 1500"
   ]
  },
  {
@@ -823,6 +846,39 @@
    "HOME",
    "wait 500",
    "K3 6",
+   "wait 900"
+  ]
+ },
+ {
+  "name": "pg_glo2",
+  "keys": [
+   "GLO",
+   "wait 300",
+   "GLO",
+   "wait 900"
+  ]
+ },
+ {
+  "name": "pg_scl3",
+  "keys": [
+   "SCL",
+   "wait 300",
+   "SCL",
+   "wait 300",
+   "SCL",
+   "wait 600",
+   "ALGO 1",
+   "wait 400",
+   "K1 1",
+   "wait 900"
+  ]
+ },
+ {
+  "name": "pg_env_fm6",
+  "keys": [
+   "ALGO 1",
+   "wait 500",
+   "ENV",
    "wait 900"
   ]
  }

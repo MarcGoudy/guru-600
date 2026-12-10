@@ -114,6 +114,8 @@ static int ota_fread(uint32_t off, void *dst, uint32_t n) { memcpy(dst, nor + of
 static void ota_show(uint32_t step, int32_t code) { if (step == 9) last_code = code; }
 static void ota_commit(const uint8_t *parm) { committed = 1; memcpy(committed_parm, parm, 112); }
 
+static int fl_erase4k(uint32_t off, uint32_t *took) { (void)off; if (took) *took = 0; return 0; }   /* (Guru-600 1.7:
+                                                     * ota_session erases the kept installer's first sector; ota_src stays 0 here) */
 #include "../firmware/src/ota.c"
 
 static uint32_t ota_body_off(void)                  /* ota.bin data + 0x20 in the logical image */
@@ -226,17 +228,9 @@ int main(int argc, char **argv)
     bad += check("boot cleanup erases the area", ota_boot_cleanup() == 1 && area_erased());
     bad += check("second boot: nothing to do", ota_boot_cleanup() == 0);
 
-    /* 1.6.1: another board's package (flash.bin not this board's app area size): refused in step 1, nothing erased */
-    {
-        uint8_t keep[0x40 + 11 * 0x50];
-        memcpy(keep, logical, sizeof keep);
-        reset_dev();
-        set_fl_size(logical, 0x9D000u);
-        rc = ota_session();
-        bad += check("another board's size (0x9D000): -15, no commit, no erase", rc == -15 && !committed && erases == 0 &&
-                     area_erased());
-        memcpy(logical, keep, sizeof keep);
-    }
+    /* (1.6.1's refusal of another app area size, -15, is gone since 1.7: the app area grew to 0xA0000 and the loader
+     * writes what the package's flash.bin says, as felucca-bsp's chip/ota.c; another board's package is still refused
+     * by its AC79BLID mark, -5, above) */
     /* host disappears in the middle */
     reset_dev();
     mute_after = 4;

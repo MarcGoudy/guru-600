@@ -92,8 +92,11 @@ static __attribute__((minsize)) uint32_t g3_kind(void)
         if (pg->eng == ENGI_P600 + 1u && str_eq(pg->title, "MIXER"))
             return G3_TRACKS;
     }
-    if (pg->graph == GR_ADSR)
+    if (pg->graph == GR_ADSR) {
+        if (pg->id[0] == P_ATK && TSEL->eng_req % NENGINES == ENGI_FM6)
+            return G3_NONE;                              /* (1.8) FM6: the flat panel's NOT ACTIVE ON FM6 (ui_graph.c graph_adsr) */
         return str_eq(pg->title, "FLT ENV") ? G3_FENV : G3_ENV;
+    }
     if (pg->graph == GR_LFO)
         return G3_LFO;
     if (TSEL->eng_req % NENGINES == ENGI_P600 && pg->eng == ENGI_P600 + 1u && str_eq(pg->title, "FILTER"))
@@ -1301,18 +1304,37 @@ static __attribute__((minsize)) void g3s_ribbon(const track_t *t)
 #undef G3RB
 }
 
+/* (Guru-600 1.8, Marc 9/12: « ça tombe dans le sens inverse ») the LFO's phase as the pictures show it: as the LFO's own
+ * while it is slow, but never more than a quarter of a cycle a picture: a fast LFO drawn a few times a second went a
+ * half cycle or more between two, and the eye saw it go back (the wagon wheel). Its wave keeps its way, a little slower
+ * than the sound when it is fast; the sound is untouched */
+#define G3_LFO_STEP 0x40000000u
+static uint32_t g3l_shown, g3l_last;
+static const track_t *g3l_of;
+static __attribute__((minsize)) uint32_t g3_lfo_shown(const track_t *t)
+{
+    uint32_t d = t->lfo_ph - g3l_last;
+    g3l_last = t->lfo_ph;
+    if (g3l_of != t) {
+        g3l_of = t;
+        g3l_shown = t->lfo_ph;
+    } else
+        g3l_shown += d < G3_LFO_STEP ? d : G3_LFO_STEP;
+    return g3l_shown;
+}
+
 /* HELIX (LFO 2): the LFO's wave wound round a helix, turning with it */
 static __attribute__((minsize)) void g3s_helix(const track_t *t)
 {
     static const g3pj_t C = {FXC(120), FXC(0), FXC(230), FXC(3.2), FXC(1.6), FXC(0.62)};
-    const uint32_t n = 200u, turns = 5u;
+    const uint32_t n = 200u, turns = 5u, lph = g3_lfo_shown(t);
     uint32_t i;
     int32_t px = 0, py = 0, a0x, a0y, a1x, a1y;
     g3_pj(&C, FXC(-1.6), 0, FXC(0.9) - FXC(0.56), &a0x, &a0y);   /* the axis */
     g3_pj(&C, FXC(1.6), 0, FXC(0.9) + FXC(0.56), &a1x, &a1y);
     g3_line(a0x, a0y, a1x, a1y, 256, T_RAISE);
     for (i = 0; i < n; i++) {
-        uint32_t cyc = i * (turns * (0xFFFFFFFFu / (n - 1u))) + t->lfo_ph;   /* (the wave's phase here: wraps, as a phase) */
+        uint32_t cyc = i * (turns * (0xFFFFFFFFu / (n - 1u))) + lph;   /* (the wave's phase here: wraps, as a phase) */
         int32_t w, X, Y;
         q16 r, x, y, z, s, k;
         w = lfo_wave((track_t *)t, cyc);
@@ -1482,15 +1504,15 @@ static __attribute__((minsize)) void g3s_lfo(const track_t *t)
     int32_t *rz = g3w.lfo.rz;
     uint8_t *ord = g3w.lfo.ord;
     q16 *wv = g3w.lfo.wv, lv = g3a.lev;
-    uint32_t rot = fm1_ms * 3865470u, ring, i;          /* (t * 0.9 rad) */
+    uint32_t rot = fm1_ms * 3865470u, ring, i, lph = g3_lfo_shown(t);   /* (t * 0.9 rad) */
     int32_t g = (int32_t)(fmul(FXC(0.5) + fmul(FXC(0.7), lv), FXC(120)) >> 16);
     g3l_ct = fcos(TURN(FXC(1.12)));
     g3l_st = fsin(TURN(FXC(1.12)));
     for (ring = 0; ring < G3_NR; ring++) {
-        uint32_t u = ring * (0xFFFFFFFFu / G3_NR) + rot, ph = t->lfo_ph + ring * (uint32_t)(3ull * 0x100000000ull / G3_NR);
+        uint32_t u = ring * (0xFFFFFFFFu / G3_NR) + rot, ph = lph + ring * (uint32_t)(3ull * 0x100000000ull / G3_NR);
         int32_t w = lfo_wave((track_t *)t, ph);
         if (t->p[P_LWAVE] == 4)
-            w = (int32_t)((((ring * 12u / G3_NR) + (t->lfo_ph >> 30)) * 2654435761u) >> 16) - 32768;
+            w = (int32_t)((((ring * 12u / G3_NR) + (lph >> 30)) * 2654435761u) >> 16) - 32768;
         wv[ring] = fclamp(w + 32768);
         rz[ring] = fmul(fmul(FXC(1.35), fsin(u)), g3l_st);   /* (the ring's depth: its centre's) */
         ord[ring] = (uint8_t)ring;

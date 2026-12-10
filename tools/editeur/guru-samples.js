@@ -1,19 +1,20 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Guru-600 editor: the SAMPLES page: the three user sample slots (USR1..USR3: the SAMPLE, GRAIN and SLICE engines play them).
+// Guru-600 editor: the SAMPLES page: the user sample slots (USR1, USR2 since 1.8; USR1..USR3 before: the SAMPLE, GRAIN and SLICE
+// engines play them). As many columns as the FM-1 reports (SMP_INFO): 2 on 1.8 and offline, 3 on a firmware before.
 // Files dropped or chosen (WAV, or anything the browser decodes), one zone per file on its root note, sent as Felucca's
 // editor sends them (guru-sampleio.js: SMP_BEGIN 11, SMP_WRITE 12, SMP_END 13; SMP_ERASE 14; SMP_INFO 15).
 "use strict";
 
-let smpInfo = { slotKiB: 80, slots: [{ zones: 0, name: "", kib: 0 }, { zones: 0, name: "", kib: 0 }, { zones: 0, name: "", kib: 0 }] };   // (1.4.0: offline, the three empty, as a Guru-600 FM-1 has them)
+let smpInfo = { slotKiB: 80, slots: [{ zones: 0, name: "", kib: 0 }, { zones: 0, name: "", kib: 0 }] };   // (offline: the two empty, as a Guru-600 1.8 FM-1 has them)
 const smpDraft = [0, 1, 2].map(() => ({ name: "", files: [] }));
 // (the Guru-600 keeps its saved P600 places at the end of USR3: its sample data stops at 17 sectors, as the firmware's
 // eng_sample.c SMP_SLOT_END; the FM-1 refuses more)
-const smpMax = (k) => (k === 2 ? 17 * 4096 - SIO.SMP.DATA_OFF : SIO.SMP.MAX_DATA);
+const smpMax = (k) => (k === 2 && smpInfo.slots.length > 2 ? 17 * 4096 - SIO.SMP.DATA_OFF : SIO.SMP.MAX_DATA);   // (USR3: before 1.8 only)
 let smpBusy = false;
 
 // the SAMPLES page uses its space: with no file yet the drop zone fills the slot (larger text and button), the hint
 // under it; the buttons at the bottom level (ERASE had the SOUND page's margin)
-document.head.insertAdjacentHTML("beforeend", "<style>.smpsec .sbtn { align-items: center; } .smpsec .sbtn .btn { height: 46px; font-size: 19px; } .smpsec .btn.red.er { margin-top: 0; }.smpsec.nofiles .drop { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 24px; gap: 6px; }.smpsec.nofiles .drop span { font-size: 16px; } .smpsec.nofiles .drop .btn { height: 48px; font-size: 20px; padding: 0 28px; margin-top: 8px; }.smpsec.nofiles .flist { flex: none; } .smpsec.nofiles .flist .hint { margin: 0; padding: 4px 10px 0; font-size: 15px; }</style>");
+document.head.insertAdjacentHTML("beforeend", "<style>.smpsec.gone { display: none !important; } .smpsec .sbtn { align-items: center; } .smpsec .sbtn .btn { height: 46px; font-size: 19px; } .smpsec .btn.red.er { margin-top: 0; }.smpsec.nofiles .drop { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 24px; gap: 6px; }.smpsec.nofiles .drop span { font-size: 16px; } .smpsec.nofiles .drop .btn { height: 48px; font-size: 20px; padding: 0 28px; margin-top: 8px; }.smpsec.nofiles .flist { flex: none; } .smpsec.nofiles .flist .hint { margin: 0; padding: 4px 10px 0; font-size: 15px; }</style>");
 (function buildSamples() {
   for (let k = 0; k < 3; k++) {
     const e = h("div", "sec smpsec"); e.dataset.page = "samples"; e.dataset.k = k; e.style.setProperty("--c", "var(--env)"); e.style.setProperty("--onc", "var(--env)");
@@ -30,7 +31,12 @@ document.head.insertAdjacentHTML("beforeend", "<style>.smpsec .sbtn { align-item
 })();
 const smpSecs = [...stage.querySelectorAll(".smpsec")];
 function drawSamples() {
-  smpSecs.forEach((e, k) => {
+  const nS = Math.max(1, Math.min(3, smpInfo.slots.length)), wS = Math.floor((1510 - 8 * (nS - 1)) / nS);   // the columns share
+  smpSecs.forEach((e, k) => {                                                                               // 12..1522 (3 x 498 + 2 x 8)
+    e.classList.toggle("gone", k >= nS);
+    if (k >= nS) return;
+    const x0 = 12 + k * (wS + 8);
+    e.dataset.box = [x0, 155, x0 + wS, 773].join(","); e.style.left = x0 + "px"; e.style.width = wS + "px";
     const u = smpInfo.slots[k] || { zones: 0, name: "", kib: 0 }, d = smpDraft[k];
     e.querySelector(".snm").textContent = u.zones ? `${u.name || "—"} · ${u.zones} ZONE${u.zones > 1 ? "S" : ""}` : "EMPTY";
     const cap = Math.min(smpInfo.slotKiB * 1024, smpMax(k));

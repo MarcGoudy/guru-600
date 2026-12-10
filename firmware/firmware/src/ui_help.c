@@ -45,6 +45,8 @@ static const struct { const char *title, *hint; } HELP_PAGE[] = {
     {"CHORUS", "[K1-4]ALL TRACKS[FX]FX"},
     {"SEL", "[K2]SCALE[K3]QUANTIZE[SEL]CHORDS"},   /* (Guru-600: SEL, the button as printed; Felucca: SCL) */
     {"CHORD", "[K1]CHORD[K3]LEARN[KEYS]PLAY"},
+    {"FOLLOW", "[K1]TRACK[K2]MODE[K3]NOTE"},   /* (Guru-600 1.8: chord follow) */
+    {"LAUNCH", "[K1]LOOP BAR BEAT NOW[GLO]SONG"},   /* (Guru-600 1.8: when the lists' switches come in) */
     {"EDIT 1", H_EDIT},
     {"EDIT 2", H_EDIT},
     {"FILTER", "[K1]LP BP HP[K2]CUTOFF[EDIT]VOICE"},
@@ -57,7 +59,7 @@ static const struct { const char *title, *hint; } HELP_PAGE[] = {
     {"VOICE", "[K1]POLY, MONO[K2]GLIDE"},
     {"VOICE 2", "[K2]DETUNE[K3]PAN[K4]MUTE"},
     {"VOICE 3", "[K1]STEREO SPREAD[EDIT]EDIT 1"},
-    {"SONG", "[K1]SECTION[KEYS]A-D[PLAY]SONG"},
+    {"SONG", "[K1]ENTRY[K2]PATTERN[OCT+]SET"},   /* (Guru-600 1.8: the lists) */
     {"USER", "[K1]SLOT[OCT+]SAVE[SAVE]PRESETS"},
     {"PLACE", "[K1]PLACE[K3]ORIG[K4]SAVE"},          /* (Guru-600: SAVE > PLACE, a P600 track) */
     {"PRESETS", "[K2]ENGINE[K3]FAV[K4]LIST"},

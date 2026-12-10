@@ -8,6 +8,9 @@ mod panel;
 #[path = "../screen.rs"]
 #[allow(dead_code)]
 mod screen;
+#[path = "../link.rs"]        // (1.8: the FM-1 over Wi-Fi, link::find_net)
+#[allow(dead_code)]
+mod link;
 
 fn main() {
     screen::run();

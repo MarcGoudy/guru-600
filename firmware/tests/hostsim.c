@@ -29,6 +29,7 @@
 #undef memcmp
 static struct { volatile uint32_t notes, buttons; } fm1_in;
 #include "../firmware/src/core.h"
+#include "radio_host.h"                    /* (Guru-600 1.7: the radio's stand-ins) */
 #include "../firmware/src/engines.c"
 #include "../firmware/src/params.c"
 #include "../firmware/src/mod.c"
@@ -39,6 +40,24 @@ static void fm1_delay_ms(uint32_t ms) { (void)ms; }
 #include "../firmware/src/usb.c"
 #include "../firmware/src/midi_uart.c"                /* TRS MIDI IN: its parser (um_byte) feeds midi_in_q */
 #include "../firmware/src/song_chain.c"
+#include "../firmware/src/lists_hooks.h"   /* (Guru-600 1.8) */
+#ifndef LISTS_REAL                                /* (the lists off: a host test without the pool, as before 1.8) */
+static void lists_tick(uint32_t n) { (void)n; }
+static uint32_t lists_carry(const struct track *t) { (void)t; return 0; }
+static void lists_start(void) {}
+static void lists_stop(void) {}
+static int lists_silent(const struct track *t) { (void)t; return 0; }
+static int lists_switching(const struct track *t) { (void)t; return 0; }
+static void lists_before_play(void) {}
+static void lists_poll(void) {}
+static int chain_owns(uint32_t id) { (void)id; return 0; }
+static const step_t *seq_steps(const struct track *t) { return t->step; }
+static void lists_loaded(const struct project *p) { (void)p; }
+static int lists_keep_all(void) { return 0; }
+static void lists_convert_boot(void) {}
+static void lists_convert_one(struct project *q) { (void)q; }
+static uint32_t lists_sig(uint32_t h) { return h; }
+#endif
 #include "../firmware/src/seq.c"
 #define inst (trk[0])                   /* the single-part renders below: part 1 */
 

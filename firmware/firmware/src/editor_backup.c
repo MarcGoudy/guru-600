@@ -17,7 +17,48 @@
 #else
 #define ED_BK_P6 0
 #endif
-static const uint8_t ED_BK_IDS[16] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 32, 33, 34, 10, 11, 12};
+/* Guru-600 1.8: USR3 (34) retired. The projects (40..47) and the pattern pool (13..30) as their stores' sectors are
+ * (crs.c crs_image: "CRS2" and the packed records; 0 bytes: a free sector), the pool last: restored before the music
+ * now (id 0, which the editor puts back last), so its patterns are there. A restore of the first of each wipes its
+ * store first. An archive of before is still restored: projects A..D as ids 2..5 (FUN10 or older), the pool as 16
+ * chunks of 4 patterns (13..28, PL1_LEN bytes) */
+static const uint8_t ED_BK_IDS[] = {0, 1, 6, 7, 8, 9, 32, 33, 10, 11, 12, 40, 41, 42, 43, 44, 45, 46, 47,
+                                    13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30};
+#define ED_BK_POOL0 13u
+#define ED_BK_PROJ0 40u
+#define ED_BK_IMG_MAX (CRS_PMAX + 4u)
+#if FELUCCA_FLASH
+/* the store an image id is of, and its sector; 0: not one. An image is read from the flash as it is (no copy in RAM):
+ * "CRS2", then the sector's payload */
+static crs_t *ed_bk_store(uint32_t id, uint32_t *s)
+{
+    if (id >= ED_BK_PROJ0 && id < ED_BK_PROJ0 + PJ_NSECT) { *s = id - ED_BK_PROJ0; return &pj_crs; }
+    if (id >= ED_BK_POOL0 && id < ED_BK_POOL0 + PL_NSECT) { *s = id - ED_BK_POOL0; return &pl_crs; }
+    return 0;
+}
+static uint32_t ed_bk_img_len(crs_t *c, uint32_t s)
+{
+    crs_hdr_t h;
+    if (!flash_ok || !c->ok || !c->fill[s] || crs_head(c, s, &h)) return 0;
+    return h.plen + 4u;
+}
+static int ed_bk_img_read(crs_t *c, uint32_t s, uint32_t off, uint8_t *dst, uint32_t n)
+{
+    static const uint8_t T[4] = {'C', 'R', 'S', '2'};
+    while (n && off < 4u) { *dst++ = T[off++]; n--; }
+    return n ? st_read(c->sector(s) + CRS_POFF + off - 4u, dst, n) : 0;
+}
+static uint32_t ed_bk_img_crc(crs_t *c, uint32_t s, uint32_t len)
+{
+    uint32_t cc = 0xFFFFFFFFu, off;
+    for (off = 0; off < len; off += 256u) {
+        uint32_t k = len - off > 256u ? 256u : len - off;
+        if (ed_bk_img_read(c, s, off, ed_smp_buf, k)) return 0;
+        cc = st_crc32_add(cc, ed_smp_buf, k);
+    }
+    return ~cc;
+}
+#endif
 #if FELUCCA_FLASH && FELUCCA_SLICE
 static slc_rec_t ed_bk_slc[SMP_USER_SLOTS] __attribute__((section(".pool")));   /* id 12, as LIST took it */
 #define ED_BK_SLC_LEN ((uint32_t)sizeof ed_bk_slc)
@@ -57,10 +98,6 @@ static const uint8_t *ed_bk_object(uint32_t id, uint32_t *len)
     *len = 0;
     if (id == 0u) { *len = sizeof(project_store_t); return ED_BK_RAW; }
     if (id == 1u) { *len = sizeof ed_bk_settings; return (const uint8_t *)&ed_bk_settings; }
-    if (id >= 2u && id <= 5u) {
-        if (project_used(id - 2u)) *len = sizeof proj_slot[0];
-        return (const uint8_t *)&proj_slot[id - 2u];
-    }
     if (id == 6u || id == 7u) {
         if (up_bank[id - 6u].magic == UP_BANK_MAGIC) *len = sizeof up_bank[0];
         return (const uint8_t *)&up_bank[id - 6u];
@@ -89,6 +126,8 @@ static const uint8_t *ed_bk_object(uint32_t id, uint32_t *len)
 static uint32_t ed_bk_capture(void)
 {
     if (ed_flash_stop()) return 3;
+    if (lists_keep_all() == 1) return 4;           /* (1.8: the tracks' patterns into the pool first) */
+
     project_capture(&proj_scratch);
     if (!proj_pack((project_store_t *)ED_BK_RAW, &proj_scratch)) return 2;
     ed_bk_gen = ++proj_wire_gen;
@@ -134,7 +173,6 @@ static uint32_t ed_bk_fvb_crc(uint32_t len)
 /* id 10 put back: the places (none: every one freed), then kept in flash at once. rc 0, 2 not places, 4 flash */
 static uint32_t ed_bk_p600(const uint8_t *raw, uint32_t len)
 {
-    const smp_user_hdr_t *h = (const smp_user_hdr_t *)smp_user_xip(2);
     uint32_t i;
     if (len) {
         const p6st_t *p = (const p6st_t *)raw;
@@ -155,7 +193,7 @@ static uint32_t ed_bk_p600(const uint8_t *raw, uint32_t len)
         p6_imp[i].name[15] = 0;
     p600_apply();
     p6_dirty = 0;
-    p6st_ok = !(h->magic == SMP_USER_MAGIC && h->data_len > SMP_SLOT_END(2u) - SMP_USER_DATA);   /* (p600_boot) */
+    p6st_ok = 1;                                       /* (p600_boot: 1.8, USR3 retired) */
 #if FELUCCA_FLASH
     if (p6st_ok && (!flash_ok || st_save(OBJ_P600, &p6st, sizeof p6st))) return 4;
 #endif
@@ -203,6 +241,8 @@ static uint32_t ed_bk_commit(void)
         if (ed_bk_len && !proj_import(&proj_scratch, raw, (int)ed_bk_len)) return 2;
         if (ed_bk_len) {                            /* an older format becomes FUN10 inside its ranges */
             proj_bound(&proj_scratch);
+            if (!proj_scratch.has_lists)            /* (1.8: a project of before: its tracks to the pool, lists_convert_one) */
+                lists_convert_one(&proj_scratch);
             if (!proj_pack((project_store_t *)raw, &proj_scratch)) return 2;
             ed_bk_len = sizeof(project_store_t);
         }
@@ -210,7 +250,21 @@ static uint32_t ed_bk_commit(void)
             if (!ed_bk_len) return 2;
             return project_restore_runtime(&proj_scratch) ? 2u : 0u;
         }
-        obj = OBJ_PROJECT0 + ed_bk_id - 2u;
+#if FELUCCA_FLASH
+        if (ed_bk_id == 2u && flash_ok) crs_wipe(&pj_crs);   /* (an archive of before: its four projects only) */
+#endif
+        if (proj_cur == ed_bk_id - 2u)
+            proj_cur = PROJ_NO_SLOT;                     /* (another project there now: the music keeps its name) */
+        sync_reload = 1; ui.force = 1;
+        return proj_put(ed_bk_id - 2u, ed_bk_len ? (const project_store_t *)raw : 0) ? 4u : 0u;   /* (0 bytes: empty) */
+#if FELUCCA_FLASH
+    } else if (ed_bk_id >= ED_BK_PROJ0 && ed_bk_id < ED_BK_PROJ0 + PJ_NSECT) {   /* 1.8: a sector of the projects */
+        if (!flash_ok) return 4;
+        if (ed_bk_id == ED_BK_PROJ0) { crs_wipe(&pj_crs); proj_one_s = 0xFFu; proj_cur = PROJ_NO_SLOT; }
+        sync_reload = 1; ui.force = 1;
+        if (!ed_bk_len) return 0;
+        return crs_restore(&pj_crs, ed_bk_id - ED_BK_PROJ0, raw, ed_bk_len) ? 4u : 0u;
+#endif
     } else if (ed_bk_id == 1u) {
         const persist_t *p = (const persist_t *)raw;
         if (ed_bk_len != sizeof *p || p->magic != PERSIST_MAGIC || !palette_stored_ok(p->palette) ||
@@ -248,6 +302,24 @@ static uint32_t ed_bk_commit(void)
         uint32_t rc = ed_bk_len ? fvb_restore(raw) : fvb_clear();
         sync_reload = 1; ui.force = 1;
         return rc;
+#if FELUCCA_FLASH
+    } else if (ed_bk_id >= ED_BK_POOL0 && ed_bk_id < ED_BK_POOL0 + PL_NSECT) {   /* 1.8: a sector of the pattern pool */
+        if (!flash_ok) return 4;
+        if (ed_bk_id == ED_BK_POOL0) crs_wipe(&pl_crs);
+        sync_reload = 1; ui.force = 1; pl.gen++;
+        if (!ed_bk_len) return 0;
+        if (ed_bk_len == PL1_LEN && ed_bk_id < ED_BK_POOL0 + PL1_CHUNKS) {   /* an archive of before: 4 patterns */
+            uint32_t i, k, rc = 0;
+            for (i = 0; i < 4u; i++) {
+                const uint8_t *r = raw + i * PL_REC;
+                if (!r[0]) continue;
+                for (k = 0; k < PL_REC; k++) pl_rec[k] = r[k];
+                if (pool_put((ed_bk_id - ED_BK_POOL0) * 4u + i, pl_rec)) rc = 4;
+            }
+            return rc;
+        }
+        return crs_restore(&pl_crs, ed_bk_id - ED_BK_POOL0, raw, ed_bk_len) ? 4u : 0u;
+#endif
     } else if (ed_bk_id == 12u) {                   /* Guru-600: SLICE's MAN slices */
 #if FELUCCA_FLASH && FELUCCA_SLICE
         uint32_t rc = ed_bk_len ? ed_bk_slices(raw) : 0u;
@@ -262,12 +334,7 @@ static uint32_t ed_bk_commit(void)
 #else
     (void)obj;
 #endif
-    if (ed_bk_id >= 2u && ed_bk_id <= 5u) {
-        memset(&proj_slot[ed_bk_id - 2u], 0, sizeof proj_slot[0]);
-        if (proj_cur == ed_bk_id - 2u)
-            proj_cur = PROJ_NO_SLOT;                     /* (another project there now: the music keeps its name) */
-        if (ed_bk_len) memcpy(&proj_slot[ed_bk_id - 2u], raw, ed_bk_len);
-    } else if (ed_bk_id == 1u) {
+    if (ed_bk_id == 1u) {
         memcpy(&ed_bk_settings, raw, sizeof ed_bk_settings);
         settings_import(&ed_bk_settings, sizeof ed_bk_settings);
         panel_init(); settings_init(); palette_apply();
@@ -291,7 +358,7 @@ static int proj_store_len(uint32_t len)
 static uint32_t ed_bk_write(const uint8_t *a, uint32_t n)
 {
     /* the arguments first: a malformed request never stops the transport */
-    if (n < 2u || a[0] > 3u || a[1] > 12u) return 1;
+    if (n < 2u || a[0] > 3u || a[1] > ED_BK_PROJ0 + 7u) return 1;
     if (a[0] == 0u) {
         if (n != 12u || a[6] > 15u || a[11] > 15u) return 1;
         uint32_t len = ed_bk_r32(a + 2);
@@ -305,7 +372,11 @@ static uint32_t ed_bk_write(const uint8_t *a, uint32_t n)
 #else
             (a[1] == 10u && len) ||
 #endif
-            (a[1] == 11u && len && len != FVB_LEN) || (a[1] == 12u && len && len != ED_BK_SLC_LEN)) return 1;
+            (a[1] == 11u && len && len != FVB_LEN) || (a[1] == 12u && len && len != ED_BK_SLC_LEN) ||
+            (a[1] >= ED_BK_POOL0 && a[1] < ED_BK_POOL0 + 18u && len && len != 4u * 776u &&
+             (len < 4u || len > ED_BK_IMG_MAX)) ||
+            (a[1] > ED_BK_POOL0 + 17u && a[1] < ED_BK_PROJ0) ||
+            (a[1] >= ED_BK_PROJ0 && len && (len < 4u || len > ED_BK_IMG_MAX))) return 1;
         if (ed_flash_stop()) return 3;
         ed_bk_valid = 0; ed_bk_put = 1; ed_bk_id = a[1]; ed_bk_len = len; ed_bk_gen = ++proj_wire_gen;
         ed_bk_crc = ed_bk_r32(a + 7); ed_bk_pos = 0;
@@ -338,6 +409,12 @@ static int ed_backup_handle(uint32_t cmd, const uint8_t *a, uint32_t n)
         if (!rc) for (uint32_t i = 0; i < ED_BK_N; i++) {
             uint32_t len, crc;
             if (ED_BK_IDS[i] == 11u) { len = ed_bk_fvb_len(); crc = len ? ed_bk_fvb_crc(len) : st_crc32("", 0); }
+#if FELUCCA_FLASH
+            else if (ed_bk_store(ED_BK_IDS[i], &len)) {   /* (a store's sector: from the flash) */
+                uint32_t s; crs_t *c = ed_bk_store(ED_BK_IDS[i], &s);
+                len = ed_bk_img_len(c, s); crc = len ? ed_bk_img_crc(c, s, len) : st_crc32("", 0);
+            }
+#endif
             else { const uint8_t *p = ed_bk_object(ED_BK_IDS[i], &len); crc = st_crc32(p, len); }
             ed_b(ED_BK_IDS[i]); ed_bk_u32(len); ed_bk_u32(crc);
             fm1_wdt_feed();
@@ -347,12 +424,22 @@ static int ed_backup_handle(uint32_t cmd, const uint8_t *a, uint32_t n)
     if (cmd == ED_BACKUP_GET) {
         uint32_t len = 0, off = n >= 6u ? ed_bk_r32(a + 1) : 0u;
         uint32_t count = n == 8u ? (uint32_t)a[6] | (uint32_t)a[7] << 7 : 0u;
-        const uint8_t *p = n ? (a[0] == 11u ? (len = ed_bk_fvb_len(), ed_smp_buf) : ed_bk_object(a[0], &len)) : 0;
+        const uint8_t *p = 0;
+        uint32_t fl = n && a[0] == 11u;               /* (read from the flash: the voice bank, a store's sector) */
+#if FELUCCA_FLASH
+        uint32_t s = 0;
+        crs_t *c = n ? ed_bk_store(a[0], &s) : 0;
+        if (c) { fl = 1; len = ed_bk_img_len(c, s); p = ed_smp_buf; }
+#endif
+        if (!p && n) p = a[0] == 11u ? (len = ed_bk_fvb_len(), ed_smp_buf) : ed_bk_object(a[0], &len);
         uint32_t rc = (!ed_bk_valid || ed_bk_usb != usb.resets || (n && !a[0] && ed_bk_gen != proj_wire_gen)) ? 5u : transport_busy() ? 3u :
             n != 8u || a[5] > 15u || !p || !count || count > 256u || off > len || count > len - off ? 1u : 0u;
         if (!rc && a[0] == 11u && ed_bk_fvb_read(off, ed_smp_buf, count)) rc = 4;   /* (the bank: from the flash) */
+#if FELUCCA_FLASH
+        if (!rc && c && ed_bk_img_read(c, s, off, ed_smp_buf, count)) rc = 4;
+#endif
         ed_b(n ? a[0] : 127u); ed_b(rc); ed_bk_u32(off); ed_b(rc ? 0u : count & 127u); ed_b(rc ? 0u : count >> 7);
-        if (!rc) ed_bk_pack(a[0] == 11u ? ed_smp_buf : p + off, count);
+        if (!rc) ed_bk_pack(fl ? ed_smp_buf : p + off, count);
         return 1;
     }
     if (cmd == ED_BACKUP_PUT) {

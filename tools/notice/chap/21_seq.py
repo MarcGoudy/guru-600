@@ -39,11 +39,11 @@ CH("seq", "The sequencer", "Le séquenceur",
       "<b>Enregistrer des mouvements de boutons</b> : armez la piste et jouez : chaque bouton rotatif tourné s'enregistre pas à pas."),
      ("OCT+ on + ADD adds a lock or a detail; on a record, switches it between lock and automation; on PLAY, asks CLEAR T1 AUTOMATION?. EDIT deletes the row.",
       "OCT+ sur + ADD ajoute un verrou ou un détail ; sur un enregistrement, change un verrou en automation ou l'inverse ; sur PLAY, demande CLEAR T1 AUTOMATION?. EDIT supprime la ligne."),
-     ("128 records at most, shared by the four tracks (AUTOMATION FULL).", "128 enregistrements au plus, partagés par les quatre pistes (AUTOMATION FULL).")]) +
+     ("63 records at most per track, the room of a pattern (AUTOMATION FULL).", "63 enregistrements au plus par piste, la place d'un pattern (AUTOMATION FULL).")]) +
  H3("Length, speed and tools", "Longueur, vitesse et outils") +
  P2("Hold <b>SEQ</b> on any page: KNOB 1 to 4 set LEN (1 to 64 steps), DIV (the step's length, 4 bars to 1/32), SWG (swing) and GATE, and the white keys are the tools: CLEAR, REVERSE, SHIFT, RANDOM, COOK, EUCLID, DOUBLE, HALF… (chapter {ch:layers}). Every edit can be undone by holding SAVE.",
     "Maintenez <b>SEQ</b> sur n'importe quelle page : KNOB 1 à 4 règlent LEN (1 à 64 pas), DIV (la durée d'un pas, de 4 mesures à 1/32), SWG (swing) et GATE, et les touches blanches sont les outils : CLEAR, REVERSE, SHIFT, RANDOM, COOK, EUCLID, DOUBLE, HALF… (chapitre {ch:layers}). Toute modification s'annule en maintenant SAVE.") +
- LI([("STOP TO EDIT: a song is playing (chapter {ch:song}); stop it to edit the steps.", "STOP TO EDIT : un morceau est en lecture (chapitre {ch:song}) ; arrêtez-le pour modifier les pas."),
+ LI([("The steps can be edited while playing, a song too: what you change is the pattern of the entry the track is on (chapter {ch:song}).", "Les pas se modifient pendant le jeu, morceau compris : ce que vous changez, c'est le pattern de l'entrée où se trouve la piste (chapitre {ch:song})."),
      ("Changing the sound never changes the sequence; loading a phrase (SAVE › PHRASES) replaces it, after confirmation if it contains your own steps.",
       "Changer de son ne change jamais la séquence ; charger une phrase (SAVE › PHRASES) la remplace, après confirmation si elle contient vos propres pas.")]) +
  felucca("Features", "Felucca's features page describes the sequencer, the locks and the automation in detail.",

@@ -606,7 +606,7 @@ static int rec_tap(void)                                /* 1: the arming changed
         return 1;
     }
     if ((song.rec & bit) && !song.playing && !seq_counting())
-        transport_req = 1;
+        { lists_before_play(); transport_req = 1; }
     if ((song.rec & bit) && grid_on())
         ui_message("LANE KEYS RECORD");               /* (the white keys stay the steps) */
     else if ((song.rec & bit) && !ui.home && cur_page()->graph == GR_ROLL)
@@ -1029,27 +1029,50 @@ static void edit_param(uint32_t slot, int32_t steps)
         ev_knob(slot, steps);
         return;
     }
-    if (pg->graph == GR_SONG) {                       /* KNOB 1 SECTION, 2 TRACK, 3 PAT (A..D, -), 4 REPS */
-        chain_row_t *r;
+    if (pg->graph == GR_LAUNCH) {                     /* (Guru-600 1.8) KNOB 1: LOOP BAR BEAT NOW */
+        if (slot == 0u) lists.launch = (uint8_t)clamp((int32_t)lists.launch + steps, LAUNCH_LOOP, LAUNCH_NOW);
+        ui.force = 1;
+        return;
+    }
+    if (pg->graph == GR_FOLLOW) {                     /* (Guru-600 1.8) KNOB 1 FOLLOW (OFF, the other tracks), 2 MODE, 3 NOTE */
+        uint32_t k = song.sel % NTRK;
+        fol_t f = fol[k];
+        if (slot == 0u) {                             /* OFF, then the other tracks in order (never itself) */
+            uint32_t opts[NTRK], no = 0, i, at = 0;
+            opts[no++] = 0;
+            for (i = 1; i <= NTRK; i++) if (i != k + 1u) opts[no++] = i;
+            for (i = 0; i < no; i++) if (opts[i] == f.src) at = i;
+            f.src = (uint8_t)opts[clamp((int32_t)at + steps, 0, (int32_t)no - 1)];
+        } else if (slot == 1u)
+            f.mode = (uint8_t)clamp((int32_t)f.mode + steps, FOL_KEY, FOL_FIT);
+        else if (slot == 2u)
+            f.note = (uint8_t)clamp((int32_t)f.note + steps, FOL_ROOT, FOL_LAST);
+        else
+            return;
+        fol[k] = f;
+        ui.force = 1;
+        return;
+    }
+    if (pg->graph == GR_SONG) {                       /* (Guru-600 1.8) KNOB 1 ENTRY, 2 the pick, 3 REPS, 4 SONG */
+        uint32_t k = song.sel % NTRK, e = ui.song_row % NENT;
         if (slot == 0u) {
-            ui.song_row = (uint8_t)clamp((int32_t)ui.song_row + steps, 0,
-                chain_config.count < CHAIN_ROWS ? chain_config.count : CHAIN_ROWS - 1u);
+            ui.song_row = (uint8_t)clamp((int32_t)ui.song_row + steps, 0, (int32_t)NENT - 1);
+            ls_pick = PICK_NONE;
             return;
         }
         if (slot == 1u) {
-            ui.song_trk = (uint8_t)clamp((int32_t)ui.song_trk + steps, 0, NTRK - 1);
+            int32_t i, n = steps < 0 ? -steps : steps;
+            for (i = 0; i < n; i++)
+                ls_pick = (int32_t)lists_pick_step(k, e, ls_pick, steps);
             return;
         }
-        if (chain_busy()) { ui_message("STOP TO EDIT"); return; }
-        if (ui.song_row >= chain_config.count) {     /* + ADD: a turn adds the section (KNOB 3: only that) */
-            song_add();
-            if (slot == 2u) return;
+        if (slot == 2u) {                             /* REPS: CHAIN below 1x (an entry with one after it), then 1x .. 16x */
+            int32_t r = lists.reps[k][e] >= REPS_CHAIN ? -1 : (int32_t)lists.reps[k][e];
+            r = clamp(r + steps, e + 1u < NENT ? -1 : 0, 15);
+            lists.reps[k][e] = (uint8_t)(r < 0 ? REPS_CHAIN : r);
+            return;
         }
-        r = &chain_config.row[ui.song_row];
-        if (slot == 2u)
-            r->slot[ui.song_trk % NTRK] = (uint8_t)clamp((int32_t)r->slot[ui.song_trk % NTRK] + steps, 0, CHAIN_SILENT);
-        else
-            r->repeat = (uint8_t)clamp((int32_t)r->repeat + steps, 1, 16);
+        lists.song = (uint8_t)clamp((int32_t)lists.song + steps, SONG_OFF, SONG_ONCE);
         return;
     }
     if (chain_busy() && (pg->scope == SC_STEP || pg->graph == GR_STEPS ||
@@ -1167,6 +1190,15 @@ static void act_do(void)
     uint32_t c = act_col(), id, k = (uint32_t)song.g[G_SLOT] - 1u;
     if (!c--)
         return;
+    if (cur_page()->graph == GR_SONG) {                  /* (Guru-600 1.8) the pick on the entry, or the track to it */
+        uint32_t t = song.sel % NTRK, e = ui.song_row % NENT;
+        int rc = ls_pick == PICK_NONE ? lists_launch(t, e) : lists_edit(t, e, ls_pick);
+        if (rc == 1) ui_message("PATTERNS FULL");
+        else if (rc == 2) ui_message("STOP TO EDIT");
+        else if (!rc) ls_pick = PICK_NONE;
+        ui.force = 1;
+        return;
+    }
     if (cur_page()->graph == GR_EVENTS) {
         ev_oct();
         return;
@@ -1207,16 +1239,12 @@ static void act_do(void)
     if (cur_page()->graph == GR_TOOLS) {
         if (chain_busy()) { ui_message("STOP TO EDIT"); return; }
         if (!act_ready()) {                               /* nothing there to clear or delete */
-            ui_message(c == 2u ? "NOTHING TO DELETE" : "NOTHING TO CLEAR");
+            ui_message("NOTHING TO CLEAR");
             return;
         }
+        if (c >= 2u && song.playing) { ui_message("STOP TO EDIT"); return; }   /* (1.8: the lists, stopped) */
         confirm_open(c == 0u ? CF_CLEAR_SEQ : c == 1u ? (ui.tl_clean ? CF_CLEAN_SOUND : CF_INIT_SOUND) :
-                     c == 2u ? CF_DEL_ROW : CF_CLEAR_SONG, c == 2u ? ui.song_row : song.sel);
-        return;
-    }
-    if (cur_page()->graph == GR_SONG) {
-        if (song.playing || chain_busy() || seq_counting()) transport_req = 2;
-        else chain_play_ui();
+                     c == 2u ? CF_DEL_ROW : CF_CLEAR_SONG, song.sel);
         return;
     }
     if (cur_page()->graph == GR_PATS) {
@@ -1804,16 +1832,16 @@ static void ui_input(void)
             } else if (kind == CF_CLEAR_MOTION) {
                 track_t *t = &trk[ui.confirm_trk % NTRK];
                 if (!chain_busy()) { load_begin(t, UNDO_PAT); motion_clear(t); load_end(t); ui_message("AUTOMATION CLEARED"); }
-            } else if (kind == CF_DEL_ROW) {
-                uint32_t r = ui.confirm_trk;
-                if (!chain_busy() && r < chain_config.count) {
-                    for (; r + 1u < chain_config.count; r++) chain_config.row[r] = chain_config.row[r + 1u];
-                    chain_config.count--;
-                    if (ui.song_row > chain_config.count) ui.song_row = chain_config.count;
-                    ui_message("SECTION DELETED");
+            } else if (kind == CF_DEL_ROW || kind == CF_CLEAR_SONG) {   /* (Guru-600 1.8) a track's list, or all: */
+                uint32_t k, e;                                          /* its entries empty; the patterns stay, the
+                                                                         * track keeps what it plays */
+                if (!song.playing && !chain_busy()) {
+                    for (k = 0; k < NTRK; k++)
+                        if (kind == CF_CLEAR_SONG || k == ui.confirm_trk % NTRK)
+                            for (e = 0; e < NENT; e++) { lists.pat[k][e] = 0; lists.reps[k][e] = 0; }
+                    ls_pick = PICK_NONE;
+                    ui_message(kind == CF_CLEAR_SONG ? "LISTS CLEARED" : "LIST CLEARED");
                 }
-            } else if (kind == CF_CLEAR_SONG) {
-                if (!chain_busy()) { chain_defaults(&chain_config); ui.song_row = 0; ui_message("SONG CLEARED"); }
             } else if (kind == CF_INIT_SOUND) {
                 if (!chain_busy()) { set_engine(TSEL->eng_req); ui_message("SOUND INIT"); }
             } else if (kind == CF_CLEAN_SOUND) {
@@ -1875,10 +1903,8 @@ static void ui_input(void)
                 break;
             if (song.playing || chain_busy() || seq_counting())   /* (a count-in: PLAY stops it) */
                 transport_req = 2;
-            else if (!ui.home && cur_page()->graph == GR_SONG)
-                chain_play_ui();
             else
-                transport_req = 1;
+                { lists_before_play(); transport_req = 1; }
             break;
         case B_SEQ:
         case B_REC:                                     /* tap: above; held, its layer (ui_layer.c) */
@@ -1914,7 +1940,9 @@ static void ui_input(void)
     if (act_cols() && (oct & 2u)) {                     /* action pages: OCT+ does the picked action, */
         act_do();
     } else if (act_cols() && (oct & 1u)) {              /* OCT- drops it, or (none picked) goes HOME */
-        if (cur_page()->graph != GR_PATS && ui.act)
+        if (cur_page()->graph == GR_SONG && ls_pick != PICK_NONE)
+            ls_pick = PICK_NONE;                      /* (1.8: SONG's pick) */
+        else if (cur_page()->graph != GR_PATS && ui.act)
             ui.act = 0;
         else
             go_home();

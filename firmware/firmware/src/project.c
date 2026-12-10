@@ -53,7 +53,7 @@
  *   - P_COUNT 104 (P_E0 96): LFO 2's SYNC TRIG POL, QUANTIZE and SPREAD (P_LSYNC .. P_SPRD) before the engine
  *     values. SPREAD (#148) came before FUN10's release, into the spare bytes below: a FUN10 of a 1.2 build before
  *     it holds 103 (byte 66) and loads by count (SPREAD 0, its engine values and their motion moved up by one);
- *   - 128 motion records (core.h MOTION_MAX, 64 before), 3 bytes each (place, id, the value as an int8_t: the values
+ *   - 128 motion records (core.h MOTION_DISK, 64 before), 3 bytes each (place, id, the value as an int8_t: the values
  *     were always -64..127): the block is 4 + 384 = 388 bytes (FUN9's 260 held 64 of 4 bytes);
  *   - each step's NUDGE (core.h step_nudge, -8..+7) in bit 7 of its four note bytes (bit j in note j), bits every
  *     earlier format wrote 0: the step stays 9 bytes;
@@ -115,7 +115,7 @@ typedef struct {                               /* one track */
     uint8_t engine, preset;
     step_t step[NSTEP];
 } proj_trk_t;
-typedef struct {
+typedef struct project {
     uint32_t magic, size;
     int16_t g[G_COUNT];
     uint8_t sel;                               /* the selected track */
@@ -125,10 +125,13 @@ typedef struct {
     uint8_t rsv;
     proj_trk_t t[NTRK];
     chain_config_t chain;
-    motion_store_t motion;
+    motion_disk_t motion;                      /* (FUN10's layout: motion_to_disk / motion_from_disk) */
     uint8_t fm6[NTRK][FM6_PACKED];             /* each track's FM6 patch, packed (eng_fm6.c) */
     uint8_t mch[NTRK];                         /* 1.5.5: MIDI IN TRACK's channels, as song.mch (PROJ_MIDI_OFF) */
     char name[PROJ_NAME_LEN];                  /* the project's name: upper-case ASCII 32..126, 0-padded; "" = none */
+    lists_t lists;                             /* Guru-600 1.8: the tracks' lists (stored in the chain's room: PROJ_LISTS) */
+    fol_t fol[NTRK];                           /* .. their chord follow (follow.c; after the lists' bits: PROJ_FOL_BIT) */
+    uint8_t has_lists, rsv2[3];                /* .. 0: a project of before 1.8 (its steps its own, lists_convert_*) */
     uint32_t sum;
 } project_t;
 /* Historical FUN5/6 types are frozen, independent of today's P_COUNT/step_t. */
@@ -214,7 +217,31 @@ typedef struct {                               /* format 1 (until 0.5 beta), rea
 } project_v1_t;
 _Static_assert(sizeof(project_v2_t) == 2552u && sizeof(project_v1_t) == 688u && sizeof(project_v3_t) == 2584u &&
                sizeof(project_v4_t) == 2680u, "formats 1 / 2 / 3 / 4 as they were stored");
-project_store_t proj_slot[4] __attribute__((section(".noinit")));
+/* Guru-600 1.8: PJ_N projects (A..H), each a record of crs.c packed by lz.c, in the eight sectors the four projects of
+ * before had (FL_EXT_LO .., an A/B pair each); those move here at the first boot (proj_store_boot). A project whose
+ * tracks play patterns of the pool keeps no copy of their steps (project_save_as): it takes a few hundred bytes to
+ * 2 KiB. The floor: a project that does not shrink (3840 bytes) still fits, one to a sector, seven sectors in use:
+ * at least 7 projects whatever they hold. Nothing of them in RAM but the one read last (proj_one; the four of before
+ * were kept in .noinit, 15 KiB). */
+static project_store_t proj_one __attribute__((section(".noinit")));   /* the project read last (proj_get; .noinit: proj_one_s says) */
+static uint8_t proj_one_s = 0xFFu;
+#ifndef CRS_FULL
+#define CRS_FULL (-100)                            /* (a build without the flash: crs.c's) */
+#endif                 /* .. its slot, 0xFF: none */
+#if FELUCCA_FLASH
+#define PJ_NSECT 8u
+#define PJ_TAG 0x314A5250u                         /* "PRJ1": crs.c's tag of the projects */
+_Static_assert(PROJ_STORE_SIZE + CRS_RH <= CRS_PMAX && PJ_NSECT - CRS_SPARE >= 7u, "projects: 7 always fit");
+static uint32_t pj_sector(uint32_t s) { return FL_EXT_LO + s * ST_SECTOR; }
+static struct {
+    uint8_t sect[PJ_N], flag[PJ_N];
+    uint16_t off[PJ_N], clen[PJ_N], fill[PJ_NSECT];
+    uint32_t gen[PJ_N], sseq[PJ_NSECT];
+} pj_ix __attribute__((section(".pool")));
+static crs_t pj_crs __attribute__((section(".pool")));
+#else
+static project_store_t proj_ram[PJ_N];             /* (a build without the flash: RAM only) */
+#endif
 
 static uint32_t proj_hash(const void *p, uint32_t n)   /* FNV-1a over n bytes */
 {
@@ -226,7 +253,7 @@ static uint32_t proj_hash(const void *p, uint32_t n)   /* FNV-1a over n bytes */
 }
 static uint32_t proj_sum(const project_t *p) { return proj_hash(p, sizeof *p - 4u); }
 static int proj_ok(const project_t *q) { return q->magic == PROJ_MAGIC && q->size == sizeof *q &&
-    q->sum == proj_sum(q) && chain_valid(&q->chain) && motion_valid(&q->motion); }
+    q->sum == proj_sum(q) && chain_valid(&q->chain) && motion_disk_valid(&q->motion); }
 
 /* G_RTYPE (id 24) was G_DRCH, the GM drum part's MIDI channel (0..16, 10 by default) until 1.0: a project of a
  * format before FUN7 may hold any channel there. FUN7 came after it was inert (always 0), so only those imports
@@ -341,13 +368,13 @@ static void proj_fm4(project_t *q)
     }
     if (!hit)
         return;
-    for (i = n = 0; i < q->motion.count && i < MOTION_MAX; i++) {
+    for (i = n = 0; i < q->motion.count && i < MOTION_DISK; i++) {
         const motion_event_t *e = &q->motion.event[i];
         if (((hit >> (e->place >> 6)) & 1u) && (MOTION_ID(e) >= P_E0 || (MOTION_ID(e) >= P_FM1_ATK && MOTION_ID(e) <= P_FM4_LEVEL)))
             continue;
         q->motion.event[n++] = *e;
     }
-    for (i = n; i < q->motion.count && i < MOTION_MAX; i++)
+    for (i = n; i < q->motion.count && i < MOTION_DISK; i++)
         memset(&q->motion.event[i], 0, sizeof q->motion.event[i]);
     q->motion.count = (uint8_t)n;
     q->sum = proj_sum(q);
@@ -373,13 +400,13 @@ static void proj_perc(project_t *q)
     }
     if (!hit)
         return;
-    for (i = n = 0; i < q->motion.count && i < MOTION_MAX; i++) {
+    for (i = n = 0; i < q->motion.count && i < MOTION_DISK; i++) {
         const motion_event_t *e = &q->motion.event[i];
         if (((hit >> (e->place >> 6)) & 1u) && MOTION_ID(e) >= P_E0)
             continue;
         q->motion.event[n++] = *e;
     }
-    for (i = n; i < q->motion.count && i < MOTION_MAX; i++)
+    for (i = n; i < q->motion.count && i < MOTION_DISK; i++)
         memset(&q->motion.event[i], 0, sizeof q->motion.event[i]);
     q->motion.count = (uint8_t)n;
     q->sum = proj_sum(q);
@@ -645,13 +672,111 @@ static uint32_t proj_j_id(uint32_t id)                /* today's id -> the one a
     return id >= P_JTYPE && id <= P_JMIX ? PROJ_NP_KEPT + id - P_JTYPE : id > P_JMIX ? id - PROJ_J_N : id;
 }
 _Static_assert(P_JMIX + 1u == P_E0 && P_JMIX - P_JTYPE + 1u == PROJ_J_N, "INSERT 2 just before the engine values");
+/* Guru-600 1.8: the lists in a FUN10 store, where firmware before reads an empty song chain (so it still loads the
+ * project, its tracks' patterns as they were saved): the chain's count 0, its reserved bytes 'L', 1, SONG | LAUNCH << 2;
+ * then the entries, 2 in 3 bytes (12 bits each: pat | reps << 7), track 1's A..P first, and the 4 entries the tracks are
+ * on, a nibble each: PROJ_LISTS_N bytes, the chain's 80 row bytes first, the rest in bit 7 of the tracks' FM6 patch
+ * bytes (PROJ_FM6_OFF: 7-bit values, the bit always 0 and masked off by every reader before) */
+#define PROJ_LISTS_N (NTRK * NENT * 3u / 2u + NTRK / 2u)
+#define PROJ_LISTS_TAIL (PROJ_LISTS_N - 80u)
+static void proj_lists_bytes(uint8_t *x, const lists_t *l)      /* l -> the PROJ_LISTS_N bytes */
+{
+    uint32_t i, k;
+    for (i = 0; i < NTRK * NENT; i += 2u) {
+        uint32_t a = l->pat[i / NENT][i % NENT] | (uint32_t)l->reps[i / NENT][i % NENT] << 7;
+        uint32_t c = l->pat[(i + 1u) / NENT][(i + 1u) % NENT] | (uint32_t)l->reps[(i + 1u) / NENT][(i + 1u) % NENT] << 7;
+        x[i / 2u * 3u] = (uint8_t)a; x[i / 2u * 3u + 1u] = (uint8_t)(a >> 8 | (c & 15u) << 4); x[i / 2u * 3u + 2u] = (uint8_t)(c >> 4);
+    }
+    for (k = 0; k < NTRK; k += 2u) x[NTRK * NENT * 3u / 2u + k / 2u] = (uint8_t)(l->cur[k] | l->cur[k + 1u] << 4);
+}
+static void proj_lists_of(lists_t *l, const uint8_t *x)         /* .. and back */
+{
+    uint32_t i, k;
+    for (i = 0; i < NTRK * NENT; i += 2u) {
+        uint32_t a = x[i / 2u * 3u] | (uint32_t)(x[i / 2u * 3u + 1u] & 15u) << 8;
+        uint32_t c = (uint32_t)x[i / 2u * 3u + 1u] >> 4 | (uint32_t)x[i / 2u * 3u + 2u] << 4;
+        l->pat[i / NENT][i % NENT] = (uint8_t)(a & 127u); l->reps[i / NENT][i % NENT] = (uint8_t)(a >> 7);
+        l->pat[(i + 1u) / NENT][(i + 1u) % NENT] = (uint8_t)(c & 127u); l->reps[(i + 1u) / NENT][(i + 1u) % NENT] = (uint8_t)(c >> 7);
+    }
+    for (k = 0; k < NTRK; k += 2u) {
+        uint8_t v = x[NTRK * NENT * 3u / 2u + k / 2u];
+        l->cur[k] = v & 15u; l->cur[k + 1u] = v >> 4;
+    }
+}
+static int proj_lists_valid(const lists_t *l)
+{
+    uint32_t k, e;
+    for (k = 0; k < NTRK; k++) {
+        if (l->cur[k] >= NENT) return 0;
+        for (e = 0; e < NENT; e++)
+            if (l->pat[k][e] > ENT_REST || l->reps[k][e] > REPS_CHAIN) return 0;
+    }
+    return l->song <= SONG_ONCE && l->launch <= LAUNCH_NOW;
+}
+#define PROJ_FOL_BIT (PROJ_LISTS_TAIL * 8u)           /* the chord follow: 7 bits a track (FOLLOW 3, MODE 2, NOTE 2) */
+_Static_assert(PROJ_FOL_BIT + NTRK * 7u <= NTRK * FM6_PACKED, "the lists' tail and the follow in the FM6 bytes' bit 7");
+static void proj_fol_put(uint8_t *b, uint32_t fm6, const fol_t *f)
+{
+    uint32_t k, i;
+    for (k = 0; k < NTRK; k++) {
+        uint32_t v = (f[k].src & 7u) | (f[k].mode & 3u) << 3 | (f[k].note & 3u) << 5;
+        for (i = 0; i < 7u; i++) {
+            uint32_t at = fm6 + PROJ_FOL_BIT + k * 7u + i;
+            b[at] = (uint8_t)((b[at] & 0x7Fu) | ((v >> i) & 1u) << 7);
+        }
+    }
+}
+static void proj_fol_get(fol_t *f, const uint8_t *b, uint32_t fm6)
+{
+    uint32_t k, i;
+    for (k = 0; k < NTRK; k++) {
+        uint32_t v = 0;
+        for (i = 0; i < 7u; i++) v |= (uint32_t)(b[fm6 + PROJ_FOL_BIT + k * 7u + i] >> 7) << i;
+        f[k].src = (uint8_t)(v & 7u); f[k].mode = (uint8_t)((v >> 3) & 3u); f[k].note = (uint8_t)((v >> 5) & 3u); f[k].rsv = 0;
+        if (!fol_valid(&f[k], k)) memset(&f[k], 0, sizeof f[k]);
+    }
+}
+static int proj_lists_put(uint8_t *b, uint32_t chn, uint32_t fm6, const lists_t *l)   /* (after the patches are in) */
+{
+    uint8_t x[PROJ_LISTS_N];
+    uint32_t i;
+    if (!proj_lists_valid(l)) return 0;
+    proj_lists_bytes(x, l);
+    memset(b + chn, 0, 4u);
+    b[chn + 1u] = 'L'; b[chn + 2u] = 2u; b[chn + 3u] = (uint8_t)(l->song | l->launch << 2);   /* (2: a rest is 127) */
+    for (i = 0; i < 80u; i++) b[chn + 4u + i] = x[i];
+    for (i = 0; i < PROJ_LISTS_TAIL * 8u; i++)
+        b[fm6 + i] = (uint8_t)((b[fm6 + i] & 0x7Fu) | ((x[80u + i / 8u] >> (i % 8u)) & 1u) << 7);
+    return 1;
+}
+static int proj_lists_get(lists_t *l, const uint8_t *b, uint32_t chn, uint32_t fm6)   /* 1: the store has them */
+{
+    uint8_t x[PROJ_LISTS_N];
+    uint32_t i;
+    if (b[chn] || b[chn + 1u] != 'L' || (b[chn + 2u] != 1u && b[chn + 2u] != 2u)) return 0;
+    for (i = 0; i < 80u; i++) x[i] = b[chn + 4u + i];
+    memset(x + 80u, 0, PROJ_LISTS_TAIL);
+    for (i = 0; i < PROJ_LISTS_TAIL * 8u; i++) x[80u + i / 8u] |= (uint8_t)((b[fm6 + i] >> 7) << (i % 8u));
+    memset(l, 0, sizeof *l);
+    proj_lists_of(l, x);
+    if (b[chn + 2u] == 1u) {                            /* (1.8's first builds: 64 patterns, a rest 65) */
+        uint32_t k, e;
+        for (k = 0; k < NTRK; k++)
+            for (e = 0; e < NENT; e++)
+                if (l->pat[k][e] == 65u) l->pat[k][e] = ENT_REST;
+                else if (l->pat[k][e] > 65u) l->pat[k][e] = 0;
+    }
+    l->song = b[chn + 3u] & 3u; l->launch = (b[chn + 3u] >> 2) & 3u;
+    return proj_lists_valid(l);
+}
+
 static int proj_pack(project_store_t *out, const project_t *q)
 {
-    uint8_t *b = out->raw; uint32_t pos = 68u, t, i; uint32_t magic = PROJ_MAGIC, size = PROJ_STORE_SIZE, sum;
+    uint8_t *b = out->raw; uint32_t pos = 68u, t, i, chn; uint32_t magic = PROJ_MAGIC, size = PROJ_STORE_SIZE, sum;
     for (t = 0; t < NTRK; t++)
         for (i = 0; i < FM6_PACKED; i++)
             if (q->fm6[t][i] > 127u) return 0;
-    if (!chain_valid(&q->chain) || !motion_valid(&q->motion) || P_COUNT > 127u) return 0;
+    if (!chain_valid(&q->chain) || !motion_disk_valid(&q->motion) || P_COUNT > 127u) return 0;
     memset(out, 0, sizeof *out); memcpy(b, &magic, 4); memcpy(b + 4, &size, 4);
     memcpy(b + 8, q->g, sizeof q->g); b[62] = q->sel; b[63] = q->parts; b[64] = q->phys; b[66] = PROJ_NP_KEPT;
     for (t = 0; t < NTRK; t++) {
@@ -678,15 +803,22 @@ static int proj_pack(project_store_t *out, const project_t *q)
         }
     }
     if (pos + sizeof q->chain + sizeof q->motion > PROJ_MIDI_OFF) return 0;
-    memcpy(b + pos, &q->chain, sizeof q->chain); pos += sizeof q->chain;
+    if (q->has_lists && !proj_lists_valid(&q->lists)) return 0;
+    memcpy(b + pos, &q->chain, sizeof q->chain);      /* (the lists over it at the end: proj_lists_put) */
+    chn = pos;
+    pos += sizeof q->chain;
     {   /* (INSERT 2 and the engine values: the ids the record names) */
-        motion_store_t m = q->motion;
-        for (i = 0; i < m.count && i < MOTION_MAX; i++)
+        motion_disk_t m = q->motion;
+        for (i = 0; i < m.count && i < MOTION_DISK; i++)
             m.event[i].param = (uint8_t)((m.event[i].param & MOTION_LOCK) | proj_j_id(MOTION_ID(&m.event[i])));
         memcpy(b + pos, &m, sizeof m);
     }
     proj_midi_pack(b, q);
     memcpy(b + PROJ_FM6_OFF, q->fm6, sizeof q->fm6);
+    if (q->has_lists) {                                 /* (Guru-600 1.8) */
+        proj_lists_put(b, chn, PROJ_FM6_OFF, &q->lists);
+        proj_fol_put(b, PROJ_FM6_OFF, q->fol);
+    }
     {   /* the name (0-padded; stops at the first 0) */
         char n[PROJ_NAME_LEN + 1u];
         memcpy(b + PROJ_NAME_OFF, n, proj_name_get(n, (const uint8_t *)q->name));
@@ -699,24 +831,25 @@ static int proj_pack(project_store_t *out, const project_t *q)
  * store's P_E0 (np - 8) on moved up with P_E0, as its values did (params_by_count); the ones below kept theirs. A
  * lock's bit 7 (MOTION_LOCK) stays: the id moves under it (a FUN8 / FUN7 of a 1.1 development build may hold
  * locks). 0: an id that store could not have named (np or more) */
-static int proj_motion_ids(motion_store_t *m, uint32_t np)
+static int proj_motion_ids_ev(motion_event_t *ev, uint32_t count, uint32_t np)
 {
     uint32_t i;
-    for (i = 0; i < m->count && i < MOTION_MAX; i++) {
-        uint32_t id = MOTION_ID(&m->event[i]);
+    for (i = 0; i < count; i++) {
+        uint32_t id = MOTION_ID(&ev[i]);
         if (np == PROJ_NP_KEPT && id >= np && id < np + PROJ_J_N) {   /* (INSERT 2) */
-            m->event[i].param = (uint8_t)((m->event[i].param & MOTION_LOCK) | (P_JTYPE + id - np));
+            ev[i].param = (uint8_t)((ev[i].param & MOTION_LOCK) | (P_JTYPE + id - np));
             continue;
         }
         if (id >= np) return 0;
         if (np < P_COUNT && id >= np - 8u)
-            m->event[i].param = (uint8_t)((m->event[i].param & MOTION_LOCK) | (id + P_COUNT - np));
+            ev[i].param = (uint8_t)((ev[i].param & MOTION_LOCK) | (id + P_COUNT - np));
     }
     return 1;
 }
+static int proj_motion_ids(motion_disk_t *m, uint32_t np) { return proj_motion_ids_ev(m->event, m->count, np); }
 /* the motion block of a FUN7 / FUN8 / FUN9 (PROJ_MOTION_V9 bytes at b: count, on, 2 reserved, 64 x (place, id, i16
  * value LE)) -> m: its records as they are (values -64..127, as motion_valid wanted then), the rest 0. 0: not one */
-static int proj_motion_v9(motion_store_t *m, const uint8_t *b)
+static int proj_motion_v9(motion_disk_t *m, const uint8_t *b)
 {
     uint32_t i;
     memset(m, 0, sizeof *m);
@@ -783,7 +916,11 @@ static int proj_unpack(project_t *q, const uint8_t *b, uint32_t st)
         if (v10)
             proj_j_set(q->t[t].p, jx);                  /* INSERT 2 (0 bits: OFF at its defaults, every project before) */
     }
-    if (v10)                                            /* (FUN10: sections, a slot per track; before: rows) */
+    if (v10 && proj_lists_get(&q->lists, b, pos, end)) {
+        q->has_lists = 1;                               /* (Guru-600 1.8: the lists, and an empty chain) */
+        proj_fol_get(q->fol, b, end);
+        chain_defaults(&q->chain);
+    } else if (v10)                                     /* (FUN10: sections, a slot per track; before: rows) */
         memcpy(&q->chain, b + pos, sizeof q->chain);
     else {
         chain_v9_t c9;
@@ -795,7 +932,7 @@ static int proj_unpack(project_t *q, const uint8_t *b, uint32_t st)
         memcpy(&q->motion, b + pos, sizeof q->motion);
     else if (!proj_motion_v9(&q->motion, b + pos))
         return 0;
-    if (!proj_motion_ids(&q->motion, np) || !chain_valid(&q->chain) || !motion_valid(&q->motion)) return 0;
+    if (!proj_motion_ids(&q->motion, np) || !chain_valid(&q->chain) || !motion_disk_valid(&q->motion)) return 0;
     if (v10)
         proj_midi_unpack(q, b);                         /* (1.5.5: 0 in every FUN10 before, FUN9..FUN7 have none) */
     for (t = 0; t < NTRK; t++) {
@@ -847,7 +984,7 @@ static uint8_t proj_cur = PROJ_NO_SLOT;      /* the slot the music was loaded fr
                                               * renames the music too); PROJ_NO_SLOT none (the editor's restore) */
 static union {                               /* serialized main-loop work; no retained expansion */
     project_store_t s;
-    uint8_t raw[3840];                         /* (the staging of a backup object, up to a storage object: editor_backup.c) */
+    uint8_t raw[4096];                         /* (the staging of a backup object, up to a sector's image: editor_backup.c) */
 } proj_wire_u __attribute__((section(".pool")));
 #define proj_wire (proj_wire_u.s)
 static uint8_t proj_wire_gen;                /* +1 whenever proj_wire is rewritten (a backup's runtime copy lives there) */
@@ -883,21 +1020,75 @@ static void proj_bound(project_t *q)
     q->sum = proj_sum(q);
 }
 
-#if FELUCCA_FLASH
-/* slot from flash into RAM (format 7, or format 6 / 5 / 4 / 3 / 2 / 1 converted) */
-static void proj_fetch(uint32_t slot)
+/* the project of slot as stored (FUN10; all 0: an empty slot), read into proj_one (the one read last stays there) */
+static const project_store_t *proj_get(uint32_t slot)
 {
-    project_store_t *q = &proj_slot[slot & 3u];
-    int n;
-    proj_wire_gen++;
-    n = st_load(OBJ_PROJECT0 + (slot & 3u), &proj_wire, sizeof proj_wire);
-    if (!proj_import(&proj_scratch, &proj_wire, n))
-        memset(q->raw, 0, 4);
-    else {
-        proj_bound(&proj_scratch);
-        if (!proj_pack(q, &proj_scratch))
-            memset(q->raw, 0, 4);
+    if (slot < PJ_N && proj_one_s == slot) return &proj_one;
+    proj_one_s = 0xFFu;
+    memset(proj_one.raw, 0, sizeof proj_one.raw);
+    if (slot >= PJ_N) return &proj_one;
+#if FELUCCA_FLASH
+    if (!flash_ok || !pj_crs.ok || crs_get(&pj_crs, slot, proj_one.raw) < 0) {
+        memset(proj_one.raw, 0, sizeof proj_one.raw);
+        return &proj_one;
     }
+#else
+    proj_one = proj_ram[slot];
+#endif
+    proj_one_s = (uint8_t)slot;
+    return &proj_one;
+}
+/* slot <- w (a FUN10 record; NULL: the slot emptied). 0; CRS_FULL: no room; < 0: failed (the slot as it was) */
+static int proj_put(uint32_t slot, const project_store_t *w)
+{
+    if (slot >= PJ_N) return -1;
+    proj_one_s = 0xFFu;
+#if FELUCCA_FLASH
+    if (!flash_ok || !pj_crs.ok) return -1;
+    return crs_put(&pj_crs, slot, w ? w->raw : 0);
+#else
+    if (w) proj_ram[slot] = *w;
+    else memset(&proj_ram[slot], 0, sizeof proj_ram[slot]);
+    return 0;
+#endif
+}
+#if FELUCCA_FLASH
+/* the four projects of before (storage.c objects OBJ_PROJECT0.., an A/B pair each in the eight sectors) -> slots A..D
+ * here, each as today's FUN10 (any format converted), then their sectors erased. Their current copies are not taken
+ * (crs_t.busy) until they have moved; a slot already here is kept (a cut moved it already) */
+static void proj_store_migrate(void)
+{
+    uint32_t o, cp;
+    st_hdr_t h;
+    for (o = 0; o < 4u; o++)
+        for (cp = 0; cp < 2u; cp++)
+            if (!st_head(OBJ_PROJECT0 + o, cp, &h)) pj_crs.busy |= 1u << (2u * o + cp);
+    if (!pj_crs.busy) return;
+    for (o = 0; o < 4u; o++) {
+        int n;
+        if (!(pj_crs.busy >> (2u * o) & 3u)) continue;
+        if (!crs_used(&pj_crs, o)) {
+            proj_wire_gen++;
+            n = st_load(OBJ_PROJECT0 + o, &proj_wire, sizeof proj_wire);
+            if (n > 0 && proj_import(&proj_scratch, &proj_wire, n)) {
+                proj_bound(&proj_scratch);
+                if (!proj_pack(&proj_wire, &proj_scratch) || proj_put(o, &proj_wire)) continue;   /* (the next boot) */
+            }
+        }
+        pj_crs.busy &= ~(3u << (2u * o));
+        for (cp = 0; cp < 2u; cp++)
+            if (!st_head(OBJ_PROJECT0 + o, cp, &h)) st_erase(pj_sector(2u * o + cp));
+    }
+}
+static void proj_store_boot(void)
+{
+    pj_crs.tag = PJ_TAG; pj_crs.sector = pj_sector; pj_crs.nsect = PJ_NSECT; pj_crs.nid = PJ_N;
+    pj_crs.raw = PROJ_STORE_SIZE;
+    pj_crs.sect = pj_ix.sect; pj_crs.off = pj_ix.off; pj_crs.clen = pj_ix.clen; pj_crs.flag = pj_ix.flag;
+    pj_crs.gen = pj_ix.gen; pj_crs.fill = pj_ix.fill; pj_crs.sseq = pj_ix.sseq; pj_crs.busy = 0;
+    crs_boot(&pj_crs);
+    proj_store_migrate();
+    proj_one_s = 0xFFu;
 }
 #endif
 
@@ -913,7 +1104,10 @@ static void project_capture(project_t *p)
     p->sel = song.sel;
     p->parts = NPART;
     p->phys = PROJ_PHYS;
-    p->chain = chain_config;
+    chain_defaults(&p->chain);                         /* (Guru-600 1.8: the lists instead, kept in the chain's room) */
+    p->lists = lists;
+    memcpy(p->fol, fol, sizeof p->fol);
+    p->has_lists = 1;
     for (i = 0; i < NTRK; i++) {
         for (uint32_t j = 0; j < P_COUNT; j++) p->t[i].p[j] = motion_base_value(&trk[i], j);
         p->t[i].engine = trk[i].eng_req;
@@ -921,7 +1115,7 @@ static void project_capture(project_t *p)
         memcpy(p->t[i].step, trk[i].step, sizeof trk[i].step);
         fm6_pack(fm6_patch[i], p->fm6[i]);
     }
-    p->motion = motion;
+    motion_to_disk(&p->motion, &motion);
     memcpy(p->mch, song.mch, sizeof p->mch);
     motion_unguard(f);
     memcpy(p->name, proj_name, str_len(proj_name));
@@ -937,32 +1131,39 @@ static int project_save_as(uint32_t slot, const char *name)
         ui_message("STOP TO SAVE");                     /* sequencer (storage_hw.c): only while stopped */
         return 1;
     }
+    if (lists_keep_all() == 1) {                        /* (Guru-600 1.8: the tracks' patterns into the pool first) */
+        ui_message("PATTERNS FULL");
+        return 1;
+    }
     project_capture(p);
     if (name) {
         memset(p->name, 0, sizeof p->name);
         memcpy(p->name, name, str_len(name) < PROJ_NAME_LEN ? str_len(name) : PROJ_NAME_LEN);
     }
-    proj_wire_gen++;
-    if (!proj_pack(&proj_wire, p)) { ui_message("SAVE FORMAT ERROR"); return 2; }
-
 #if FELUCCA_FLASH
-    if (flash_ok) {
-        if (st_save(OBJ_PROJECT0 + (slot & 3u), &proj_wire, sizeof proj_wire)) {
-            ui_message("SAVE ERROR");
-            return 2;
+    {   /* (Guru-600 1.8) a track on a pattern of the pool keeps no copy of its steps: the load takes the pool's
+         * (lists.c lists_loaded), and a pattern a stored project names is never emptied (lists_named) */
+        uint32_t k;
+        for (k = 0; k < NTRK; k++) {
+            uint32_t v = p->lists.cur[k] < NENT ? p->lists.pat[k][p->lists.cur[k]] : 0u;
+            if (v >= 1u && v <= PL_N && pool_used(v - 1u)) memset(p->t[k].step, 0, sizeof p->t[k].step);
         }
-        memcpy(&proj_slot[slot & 3u], &proj_wire, sizeof proj_wire);
-        proj_name_get(proj_name, (const uint8_t *)p->name);
-        proj_cur = (uint8_t)(slot & 3u);
-        pat_from_set((slot & 3u) + 1u);
-        ui_message("SAVED");
-        return 0;
+        p->sum = proj_sum(p);
     }
 #endif
-    memcpy(&proj_slot[slot & 3u], &proj_wire, sizeof proj_wire);
+    proj_wire_gen++;
+    if (!proj_pack(&proj_wire, p)) { ui_message("SAVE FORMAT ERROR"); return 2; }
+    if (slot >= PJ_N) return 1;
+    {
+        int rc = proj_put(slot, &proj_wire);
+        if (rc) { ui_message(rc == CRS_FULL ? "MEMORY FULL" : "SAVE ERROR"); return 2; }
+    }
     proj_name_get(proj_name, (const uint8_t *)p->name);
-    proj_cur = (uint8_t)(slot & 3u);
-    pat_from_set((slot & 3u) + 1u);
+    proj_cur = (uint8_t)slot;
+    pat_from_set(slot + 1u);
+#if FELUCCA_FLASH
+    if (flash_ok) { ui_message("SAVED"); return 0; }
+#endif
     ui_message("SAVED (RAM)");
     return 0;
 }
@@ -1011,7 +1212,7 @@ static int project_info(uint32_t slot, char *b, uint16_t *len48, uint32_t *den, 
         memset(den, 0, NTRK * sizeof *den);
         memset(n, 0, NTRK);
     }
-    if (!proj_import(&proj_scratch, &proj_slot[slot & 3u], sizeof(project_store_t)))
+    if (!proj_import(&proj_scratch, proj_get(slot), sizeof(project_store_t)))
         return 0;
     proj_name_get(b, (const uint8_t *)proj_scratch.name);
     for (k = 0; len48 && k < NTRK; k++)
@@ -1031,7 +1232,7 @@ static int project_rename(uint32_t slot, const char *name)
         ui_message("STOP TO SAVE");
         return 1;
     }
-    if (!proj_import(p, &proj_slot[slot & 3u], sizeof(project_store_t))) {
+    if (slot >= PJ_N || !proj_import(p, proj_get(slot), sizeof(project_store_t))) {
         ui_message("EMPTY SLOT");
         return 1;
     }
@@ -1039,14 +1240,11 @@ static int project_rename(uint32_t slot, const char *name)
     memcpy(p->name, name, str_len(name) < PROJ_NAME_LEN ? str_len(name) : PROJ_NAME_LEN);
     proj_wire_gen++;
     if (!proj_pack(&proj_wire, p)) { ui_message("SAVE FORMAT ERROR"); return 2; }
-#if FELUCCA_FLASH
-    if (flash_ok && st_save(OBJ_PROJECT0 + (slot & 3u), &proj_wire, sizeof proj_wire)) {
-        ui_message("SAVE ERROR");
-        return 2;
+    {
+        int rc = proj_put(slot, &proj_wire);
+        if (rc) { ui_message(rc == CRS_FULL ? "MEMORY FULL" : "SAVE ERROR"); return 2; }
     }
-#endif
-    memcpy(&proj_slot[slot & 3u], &proj_wire, sizeof proj_wire);
-    if (proj_cur == (slot & 3u))
+    if (proj_cur == slot)
         proj_name_get(proj_name, (const uint8_t *)p->name);
 #if FELUCCA_FLASH
     if (flash_ok) { ui_message("RENAMED"); return 0; }
@@ -1063,7 +1261,7 @@ static int project_rename(uint32_t slot, const char *name)
 static int project_erase(uint32_t slot)
 {
     uint32_t k;
-    slot &= 3u;
+    if (slot >= PJ_N) return 1;
     if (transport_busy()) {                            /* (a flash erase silences the audio: project_save_as) */
         ui_message("STOP TO ERASE");
         return 1;
@@ -1072,13 +1270,10 @@ static int project_erase(uint32_t slot)
         ui_message("EMPTY SLOT");
         return 1;
     }
-#if FELUCCA_FLASH
-    if (flash_ok && st_save(OBJ_PROJECT0 + slot, &proj_wire, 0)) {
+    if (proj_put(slot, 0)) {
         ui_message("ERASE ERROR");
         return 2;
     }
-#endif
-    memset(&proj_slot[slot], 0, sizeof proj_slot[slot]);
     if (proj_cur == slot)
         proj_cur = PROJ_NO_SLOT;
     for (k = 0; k < NTRK; k++)
@@ -1114,7 +1309,7 @@ static int project_restore_runtime(const project_t *input)
     seq_stop();
     transport_req = 0;
     chain_config = p->chain;
-    motion = p->motion;
+    motion_from_disk(&motion, &p->motion);
     memset(motion_active, 0, sizeof motion_active);
     motion_base_valid = 0;
     ui.song_row = 0;
@@ -1169,6 +1364,7 @@ static int project_restore_runtime(const project_t *input)
         pat_sig[k] = ~steps_sig(t);                     /* a project's steps are the user's */
     }
     undo_depth--;
+    lists_loaded(p);                                    /* (Guru-600 1.8: the lists; each track its entry's pattern) */
     sync_reload = 1;
     ui.force = 1;
     ui_message("LOADED");
@@ -1177,14 +1373,11 @@ static int project_restore_runtime(const project_t *input)
 }
 static void project_load(uint32_t slot)
 {
-#if FELUCCA_FLASH
-    if (flash_ok && !proj_import(&proj_scratch, &proj_slot[slot & 3u], sizeof(project_store_t))) proj_fetch(slot);
-#endif
-    if (!proj_import(&proj_scratch, &proj_slot[slot & 3u], sizeof(project_store_t))) { ui_message("EMPTY SLOT"); return; }
+    if (slot >= PJ_N || !proj_import(&proj_scratch, proj_get(slot), sizeof(project_store_t))) { ui_message("EMPTY SLOT"); return; }
     proj_bound(&proj_scratch);                          /* a retained RAM slot of an older format: as from flash */
     if (!project_restore_runtime(&proj_scratch)) {
-        proj_cur = (uint8_t)(slot & 3u);
-        pat_from_set((slot & 3u) + 1u);
+        proj_cur = (uint8_t)slot;
+        pat_from_set(slot + 1u);
     }
 }
 
@@ -1224,69 +1417,34 @@ static void persist_boot(void)                    /* before settings_init / pane
         for (k = 0; k < SMP_USER_SLOTS; k++)
             smp_user_scan(k);
     }
+    pool_boot();                                   /* (Guru-600 1.8: the pattern pool's chunks) */
     {
         int n = st_load(OBJ_SETTINGS, &p, sizeof p);
         if (settings_import(&p, n))
             persist_saved = p;
     }
-    {   /* projects: fill empty RAM slots from flash, so the slot list is right after power-on */
-        uint32_t i;
-        for (i = 0; i < 4u; i++)
-            if (!proj_import(&proj_scratch, &proj_slot[i], sizeof(project_store_t)))
-                proj_fetch(i);
-    }
+    proj_store_boot();                             /* (Guru-600 1.8: the projects' store; the four of before moved in) */
+    lists_convert_boot();                          /* (Guru-600 1.8: the projects of before, to the pool and the lists) */
     up_boot();                                     /* user presets */
 #endif
 }
 
-static int project_used(uint32_t slot) { return proj_import(&proj_scratch, &proj_slot[slot & 3u], sizeof(project_store_t)); }
+static int project_used(uint32_t slot)
+{
+    if (slot >= PJ_N) return 0;
+#if FELUCCA_FLASH
+    return flash_ok && pj_crs.ok && crs_used(&pj_crs, slot);
+#else
+    return proj_import(&proj_scratch, &proj_ram[slot], sizeof(project_store_t));
+#endif
+}
 
-/* Main loop only: no flash access or copies when the ISR changes rows. */
+/* (Guru-600 1.8: the 1.2 song chain's preparation is gone: the lists play the song, lists.c. SONG's PLAY: the transport) */
 static uint32_t chain_prepare(void)
 {
-    uint32_t i, k, j, used = 0;
     if (transport_busy())
         return 2;
-    if (!chain_valid(&chain_config) || !chain_config.count)
-        return 1;
-    for (i = 0; i < chain_config.count; i++)            /* the slots the lanes play (not the silent ones) */
-        for (k = 0; k < NTRK; k++) {
-            uint32_t s = chain_config.row[i].slot[k];
-            if (s >= 4u || ((used >> s) & 1u))
-                continue;
-            if (!project_used(s))
-                return 3u + s;
-            used |= 1u << s;
-        }
-    chain.config = chain_config;
-    for (i = 0; i < 4u; i++)
-        if ((used >> i) & 1u) {
-            project_t *p = &proj_scratch;
-            if (!proj_import(p, &proj_slot[i], sizeof(project_store_t))) return 3u + i;
-            chain.source[i].motion = p->motion;
-            /* A song keeps its current instruments. Engine-specific motion from
-             * another instrument would change a kit/wave/algorithm unexpectedly. */
-            {
-                motion_store_t *m = &chain.source[i].motion; uint32_t n = 0;
-                for (uint32_t e = 0; e < m->count; e++) {
-                    const motion_event_t *v = &m->event[e]; uint32_t owner = v->place >> 6;
-                    if (MOTION_ID(v) >= P_FM1_ATK && p->t[owner].engine != trk[owner].eng_req) continue;
-                    m->event[n++] = *v;
-                }
-                m->count = (uint8_t)n;
-            }
-            for (k = 0; k < NTRK; k++) {
-                memcpy(chain.source[i].step[k], p->t[k].step, sizeof p->t[k].step);
-                proj_steps(chain.source[i].step[k]);
-                chain.source[i].qnt[k] = p->t[k].p[P_SQNT] != 0;
-                for (j = 0; j < 4u; j++)
-                    chain.source[i].timing[k][j] = (int16_t)clamp(p->t[k].p[P_SLEN + j],
-                        TP[P_SLEN + j].min, TP[P_SLEN + j].max);
-            }
-        }
-    RING_PUBLISH();
-    chain.armed = 1;
-    transport_req = 1;
+    lists_before_play(); transport_req = 1;
     return 0;
 }
 
@@ -1414,7 +1572,7 @@ static uint32_t autosave_sig(void)
             h = as_mix(h, &song.g[i], sizeof song.g[i]);
     h = as_mix(h, song.mch, sizeof song.mch);           /* (1.5.5: MIDI IN TRACK's channels, the project's) */
     h = as_mix(h, &motion, sizeof motion);
-    h = as_mix(h, &chain_config, sizeof chain_config);
+    h = lists_sig(h);                                   /* (Guru-600 1.8: the lists, each track's pattern) */
     return as_mix(h, proj_name, sizeof proj_name);
 }
 
@@ -1452,6 +1610,9 @@ static void autosave_poll(void)
         return;
     as.last = fm1_ms;
     as.wrote = 1;
+    lists_keep_all();                                   /* (Guru-600 1.8: the patterns first; one that finds no room stays
+                                                         * in its track, saved with the project's own steps) */
+    sig = as.seen = autosave_sig();                     /* (the keep may name a new pattern: what is saved, not a change) */
     project_capture(&proj_scratch);
     proj_wire_gen++;
     as.err = !proj_pack(&proj_wire, &proj_scratch) || st_save(OBJ_AUTOSAVE, &proj_wire, sizeof proj_wire) != 0;
@@ -1475,6 +1636,8 @@ static int autosave_boot(int allowed)
         n = st_load(OBJ_AUTOSAVE, &proj_wire, sizeof proj_wire);
         if (n > 0 && proj_import(&proj_scratch, &proj_wire, n)) {
             proj_bound(&proj_scratch);
+            if (!proj_scratch.has_lists)
+                lists_convert_one(&proj_scratch);       /* (Guru-600 1.8: an autosave of before) */
             if (!project_restore_runtime(&proj_scratch)) {
                 rc = 1;                                 /* (Guru-600: no RESTORED banner over the start) */
             }

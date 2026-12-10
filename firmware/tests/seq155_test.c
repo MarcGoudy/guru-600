@@ -191,27 +191,39 @@ static int cond_song(void)
     t->p[P_SLEN] = 12;
     for (i = 1; i < NTRK; i++)
         track_defaults_steps(&trk[i]);
-    project_save(0);
-    chain_config.count = 2;
-    chain_config.row[0] = (chain_row_t){{0, 0, 0, 0}, 4};
-    chain_config.row[1] = (chain_row_t){{0, 0, 0, 0}, 2};
-    ok = chain_prepare() == 0;
-    while (n < 256u && i++ < 40000u && (chain.running || chain.armed)) {
+    /* (1.8: the SONG's lists) entry A the pattern 4 passes, entry B the same pattern 2 passes, SONG ONCE */
+    if (!pl.ok) pool_boot();                         /* (the device: at power-on) */
+    lists_defaults();
+    lists.cur[0] = 0; trk_pat[0] = PL_N;
+    ok = lists_keep(0) == 0 && lists.pat[0][0] != 0u;
+    lists.pat[0][1] = lists.pat[0][0];
+    lists.reps[0][0] = 3; lists.reps[0][1] = 1;
+    lists.song = SONG_ONCE;
+    lists_before_play();
+    transport_req = 1;
+    i = 0;
+    do {
         uint32_t v0 = vage, k;
         events_block(CTL);
+        lists_poll();
         for (; v0 < vage; v0++)
             for (k = 0; k < NVOICE; k++)
                 if (trk[0].v[k].age == v0 + 1u && n < 256u)
                     nt[n++] = trk[0].v[k].note;
-    }
+    } while (n < 256u && i++ < 40000u && (song.playing || transport_req));
     for (i = 0; i < n; i++) {
         c1 += nt[i] == 64u;
         c4 += nt[i] == 68u;
     }
-    ok &= !chain.running && c1 == 3u && c4 == 1u;     /* 1:3: section 1 loops 1 4, section 2 loop 1; 4:4: section 1's 4th */
-    bad += check("conditions in a SONG: each section from its loop 1 (1:3 x3 over 4 + 2 repeats, 4:4 once)", ok);
-    chain_defaults(&chain_config);
-    memset(proj_slot, 0, sizeof proj_slot);
+    ok &= !song.playing && c1 == 3u && c4 == 1u;     /* 1:3: entry A loops 1 4, entry B loop 1; 4:4: entry A's 4th */
+    bad += check("conditions in a SONG: each entry from its loop 1 (1:3 x3 over 4 + 2 passes, 4:4 once)", ok);
+    if (!ok) printf("  (notes %u, 1:3 %u, 4:4 %u, playing %u)\n", n, c1, c4, song.playing);
+    lists.song = SONG_OFF;
+    lists_defaults();
+    proj_one_s = 0xFFu;   /* (1.8: the projects' store; no copy in RAM) */
+#if !FELUCCA_FLASH
+    memset(proj_ram, 0, sizeof proj_ram);
+#endif
     return bad;
 }
 
@@ -587,15 +599,22 @@ static int test_double_half(void)
         ok &= t->p[P_SLEN] == 64 && msg_is("64 STEPS: NO ROOM") && !undo.trk && !memcmp(t->step, ref, sizeof ref);
         bad += check("DOUBLE from LEN 40: 64 (steps 1..24 copied); at 64: NO ROOM, nothing done", ok);
         t->p[P_SLEN] = 8;
-        for (i = 0; motion.count < MOTION_MAX - 4u; i++)
-            motion_set_event(&trk[1 + i % 3u], i / 3u % NSTEP, P_REV + i / 192u, (int16_t)(i % 100u));
-        for (i = 0; i < 4u; i++)
-            motion_set_lock(t, i, P_REV, 40);           /* (the 128 used: no room for 4 copies) */
-        memcpy(ref, t->step, sizeof ref);
-        tkey(12);
-        ok = t->p[P_SLEN] == 8 && msg_is("AUTOMATION FULL") && !memcmp(t->step, ref, sizeof ref) && motion_count(t) == 4u;
+        {                                               /* (1.8: a track holds MOTION_TRK records, a pattern's) */
+            uint32_t id, st, before;
+            for (id = 0; id < P_COUNT && motion_count(t) < MOTION_TRK - 7u; id++)
+                if (motion_param(id))
+                    for (st = 16; st < NSTEP && motion_count(t) < MOTION_TRK - 7u; st++)
+                        (void)motion_set_event(t, st, id, param_desc_of(eng_idx(t->eng_req), id)->min);
+            for (i = 0; i < 4u; i++)
+                motion_set_lock(t, i, P_REV, 40);       /* (MOTION_TRK - 3 used: no room for 4 copies) */
+            before = motion_count(t);
+            memcpy(ref, t->step, sizeof ref);
+            tkey(12);
+            ok = t->p[P_SLEN] == 8 && msg_is("AUTOMATION FULL") && !memcmp(t->step, ref, sizeof ref) &&
+                 motion_count(t) == before && before == MOTION_TRK - 3u;
+        }
         btn_up(B_SEQ); frame();
-        bad += check("  the 128 records with no room for the copies: AUTOMATION FULL, nothing done", ok);
+        bad += check("  a track's 63 records with no room for the copies: AUTOMATION FULL, nothing done", ok);
         for (i = 0; i < NTRK; i++)
             motion_clear(&trk[i]);
     }

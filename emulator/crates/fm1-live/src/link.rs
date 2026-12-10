@@ -8,7 +8,7 @@
 //!   from it:       F0 7D 47 36 50 00 b0 b1 n0 n1 n2 n3 F7 (its keys held), 50 01 e c F7 (its detents), 50 02 v0 v1 F7
 //!                  (its MASTER pot) (Felucca/firmware/src/screen_mirror.c, the panel link)
 //! Only each side's own hands travel: nothing goes round.
-use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
 use std::sync::{mpsc, Arc, Mutex};
 use std::time::{Duration, Instant};
 
@@ -45,6 +45,9 @@ pub struct Remote {
     /// (Marc, 5/12: presses lost) every change of the FM-1's keys, in order: main.rs plays one a frame, so that a
     /// press and its release that came together are both seen
     pub keys: Mutex<std::collections::VecDeque<(u32, u32)>>,
+    /// (1.8) the FM-1's place as last told (frame 50 6: HOME, page, menu, row, track, bank, cursor), not yet given to
+    /// this emulator's firmware (main.rs)
+    pub place: Mutex<Option<[u8; 8]>>,
 }
 
 /// The FM-1's USB MIDI port (the Guru-600 calls it "Felucca"); never the emulator's own ("Guru-600"), nor the
@@ -53,6 +56,59 @@ pub fn is_fm1(name: &str) -> bool {
     let l = name.to_lowercase();
     (l.contains("felucca") || l.contains("fm-1") || l.contains("fm1")) && !l.contains("fm1-live") && !l.contains("screen")
         && l != "guru-600"
+}
+
+/// (Guru-600 1.8, Marc: « je veux que tout fonctionne dans la 1.8 ») a port that may be a network MIDI session (macOS's
+/// "Network Session", whatever its name and the Mac's language): neither an FM-1 by name nor this program's own, nor
+/// the Mac's IAC buses
+fn may_be_net(name: &str) -> bool {
+    let l = name.to_lowercase();
+    !is_fm1(name) && !l.contains("guru") && !l.contains("screen") && !l.contains("fm1-live") && !l.contains("iac")
+}
+
+/// the editor's ping (F0 7D 46 4C 25 F7, firmware editor.c ED_PING) on port `name`: answered within `ms`
+pub fn ping_port(name: &str, ms: u64) -> bool {
+    let (Ok(mut mi), Ok(mo)) = (midir::MidiInput::new("Guru-600 probe"), midir::MidiOutput::new("Guru-600 probe")) else { return false };
+    mi.ignore(midir::Ignore::None);
+    let pin = mi.ports().into_iter().find(|p| mi.port_name(p).map(|n| n == name).unwrap_or(false));
+    let pout = mo.ports().into_iter().find(|p| mo.port_name(p).map(|n| n == name).unwrap_or(false));
+    let (Some(pin), Some(pout)) = (pin, pout) else { return false };
+    let (tx, rx) = mpsc::channel::<()>();
+    let mut buf: Vec<u8> = Vec::new();
+    let Ok(_cin) = mi.connect(&pin, "probe", move |_, msg, _| {
+        for &b in msg {
+            if b == 0xF0 { buf.clear(); }
+            if b >= 0xF8 { continue; }
+            buf.push(b);
+            if b == 0xF7 {
+                if buf.len() >= 6 && buf[..5] == [0xF0, 0x7D, 0x46, 0x4C, 25] { let _ = tx.send(()); }
+                buf.clear();
+            }
+            if buf.len() > 4096 { buf.clear(); }
+        }
+    }, ()) else { return false };
+    let Ok(mut out) = mo.connect(&pout, "probe") else { return false };
+    for _ in 0..2 {                                       // (the FM-1 takes one frame at a time: a second try)
+        let _ = out.send(&PING);
+        if rx.recv_timeout(Duration::from_millis(ms / 2)).is_ok() { return true }
+    }
+    false
+}
+pub const PING: [u8; 6] = [0xF0, 0x7D, 0x46, 0x4C, 25, 0xF7];
+/// (1.8) the FM-1's last word of any kind on the link's port (ms since the epoch): over Wi-Fi it is there while it talks
+static HEARD_MS: AtomicU64 = AtomicU64::new(0);
+fn now_ms() -> u64 { std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0) }
+/// (1.8) the network session's port while the FM-1 is linked through it: the emulator's MIDI in leaves it alone (main.rs
+/// midi_inputs), the FM-1's keys coming as its panel's already
+pub static NET_PORT: Mutex<String> = Mutex::new(String::new());
+
+/// (1.8) the FM-1 over Wi-Fi: the first network session port where an FM-1 answers the ping
+pub fn find_net() -> Option<String> {
+    let (Ok(mi), Ok(mo)) = (midir::MidiInput::new("Guru-600 probe"), midir::MidiOutput::new("Guru-600 probe")) else { return None };
+    let outs: Vec<String> = mo.ports().iter().filter_map(|p| mo.port_name(p).ok()).collect();
+    let ins: Vec<String> = mi.ports().iter().filter_map(|p| mi.port_name(p).ok()).collect();
+    drop((mi, mo));
+    ins.into_iter().find(|n| may_be_net(n) && outs.contains(n) && ping_port(n, 1200))
 }
 
 fn frame_keys(btn: u32, notes: u32) -> [u8; 13] {
@@ -83,7 +139,9 @@ fn request(out: &mut midir::MidiOutputConnection, ed: &mpsc::Receiver<Vec<u8>>, 
     let t0 = Instant::now();
     while t0.elapsed() < Duration::from_millis(ms) {
         if let Ok(a) = ed.recv_timeout(Duration::from_millis(20)) {
-            if a.first() == Some(&cmd) { return Some(a[1..].to_vec()) }
+            // (1.8, over Wi-Fi: a late answer to the piece before, come after its time, is not this one's)
+            let mine = cmd != 66 || (args.len() >= 6 && a.len() >= 8 && a[1] == args[0] && a[3..8] == args[1..6]);
+            if a.first() == Some(&cmd) && mine { return Some(a[1..].to_vec()) }
         }
     }
     None
@@ -114,7 +172,7 @@ fn capture_with(out: &mut midir::MidiOutputConnection, ed: &mpsc::Receiver<Vec<u
             args.extend_from_slice(&u32_7(off as u32));
             args.extend_from_slice(&[(k & 127) as u8, (k >> 7) as u8]);
             let mut r = None;
-            for _ in 0..2 { r = request(out, ed, 66, &args, 1000); if r.is_some() { break } }
+            for _ in 0..3 { r = request(out, ed, 66, &args, 1500); if r.is_some() { break } }
             let r = r.ok_or("the FM-1 stopped answering")?;
             if r.len() < 9 || r[0] as u32 != id || r[1] != 0 || r32_7(&r, 2) != Some(off as u32) || (r[7] as usize | (r[8] as usize) << 7) != k {
                 return Err("unexpected backup piece".into());
@@ -166,11 +224,21 @@ pub fn start(remote: Arc<Remote>, rx: mpsc::Receiver<ToFm1>, quit: Arc<AtomicBoo
     remote.pot.store(u32::MAX, Ordering::Relaxed);
     std::thread::spawn(move || {
         let mut restarted = false;                       // (this connection's FM-1 already started again from its memory)
+        let mut net_at = Instant::now() - Duration::from_secs(10);   // (1.8: the last look for an FM-1 over Wi-Fi)
         while !quit.load(Ordering::Relaxed) {
             let (Ok(mut mi), Ok(mo)) = (midir::MidiInput::new("Guru-600 link"), midir::MidiOutput::new("Guru-600 link")) else { return };
             mi.ignore(midir::Ignore::None);                   // (SysEx: midir ignores it unless asked)
-            let pin = mi.ports().into_iter().find(|p| mi.port_name(p).map(|n| is_fm1(&n)).unwrap_or(false));
-            let pout = mo.ports().into_iter().find(|p| mo.port_name(p).map(|n| is_fm1(&n)).unwrap_or(false));
+            let mut pin = mi.ports().into_iter().find(|p| mi.port_name(p).map(|n| is_fm1(&n)).unwrap_or(false));
+            let mut pout = mo.ports().into_iter().find(|p| mo.port_name(p).map(|n| is_fm1(&n)).unwrap_or(false));
+            let mut net = false;                             // (1.8: the FM-1 over Wi-Fi, by a network MIDI session)
+            if (pin.is_none() || pout.is_none()) && net_at.elapsed() >= Duration::from_secs(3) {
+                net_at = Instant::now();
+                if let Some(n) = find_net() {
+                    pin = mi.ports().into_iter().find(|p| mi.port_name(p).map(|m| m == n).unwrap_or(false));
+                    pout = mo.ports().into_iter().find(|p| mo.port_name(p).map(|m| m == n).unwrap_or(false));
+                    net = pin.is_some() && pout.is_some();
+                }
+            }
             let (Some(pin), Some(pout)) = (pin, pout) else {
                 while rx.try_recv().is_ok() {}   // (not "restarted = false": the FM-1 is gone a moment as it starts again)
                 remote.present.store(false, Ordering::Relaxed);
@@ -183,6 +251,7 @@ pub fn start(remote: Arc<Remote>, rx: mpsc::Receiver<ToFm1>, quit: Arc<AtomicBoo
             let mut buf: Vec<u8> = Vec::new();
             let (etx, erx) = mpsc::channel::<Vec<u8>>();
             let Ok(_cin) = mi.connect(&pin, "link", move |_, msg, _| {
+                HEARD_MS.store(now_ms(), Ordering::Relaxed);
                 if std::env::var_os("GURU_LINK_DEBUG").is_some() { eprintln!("in {} bytes: {:02X?}", msg.len(), &msg[..msg.len().min(8)]); }
                 for &b in msg {
                     if b == 0xF0 { buf.clear(); buf.push(b); continue; }
@@ -201,6 +270,7 @@ pub fn start(remote: Arc<Remote>, rx: mpsc::Receiver<ToFm1>, quit: Arc<AtomicBoo
                         }
                         1 if f.len() >= 9 => r.enc.lock().unwrap().push((f[6], f[7] as i32 - 64)),
                         2 if f.len() >= 9 => r.pot.store(f[6] as u32 | (f[7] as u32) << 7, Ordering::Relaxed),
+                        6 if f.len() >= 15 => { let mut v = [0u8; 8]; v.copy_from_slice(&f[6..14]); *r.place.lock().unwrap() = Some(v); }
                         _ => {}
                     }
                 }
@@ -220,11 +290,23 @@ pub fn start(remote: Arc<Remote>, rx: mpsc::Receiver<ToFm1>, quit: Arc<AtomicBoo
                 std::thread::sleep(Duration::from_millis(100));
             }
             if gone { restarted = false; remote.present.store(false, Ordering::Relaxed); continue; }
-            eprintln!("linked to the FM-1 ({name}): reading its memory");
+            eprintln!("linked to the FM-1 ({name}{}): reading its memory", if net { ", Wi-Fi" } else { "" });
+            if net { *NET_PORT.lock().unwrap() = name.clone(); }
             // first, this emulator becomes that FM-1: its whole memory (sounds, music, settings, places, samples)
             // read and put here; the machine starts again with it (main.rs Bk::Objs), then the panels go together
             remote.syncing.store(true, Ordering::Relaxed);
             std::thread::sleep(Duration::from_millis(500));   // (the connection settled: else the first request is lost)
+            if !restarted && net {
+                // (1.8) over Wi-Fi, no start again: the FM-1's radio would take its time to come back to the session;
+                // its memory is read as it is, and both go HOME (frame 50 4, as the emulator starts there)
+                // (9/12, Marc: the emulator not the same as the FM-1) first the FM-1 keeps what it plays now (frame 50 5:
+                // the autosave, the settings, the places, as before a restart), then HOME
+                restarted = true;
+                let _ = out.send(&[0xF0, 0x7D, 0x47, 0x36, 50, 5, 0xF7]);
+                std::thread::sleep(Duration::from_millis(1200));   // (its flash written: the main loop busy meanwhile)
+                let _ = out.send(&[0xF0, 0x7D, 0x47, 0x36, 50, 4, 0xF7]);
+                std::thread::sleep(Duration::from_millis(150));
+            }
             if !restarted {
                 // once per connection: the FM-1 keeps what it plays in its flash and starts again (firmware
                 // screen_mirror.c lnk_restart), so that both machines start from the very same memory and state, menus
@@ -243,6 +325,7 @@ pub fn start(remote: Arc<Remote>, rx: mpsc::Receiver<ToFm1>, quit: Arc<AtomicBoo
             }
             // its memory read, only what changed since the last time (the cache, kept on the disk: the samples once)
             let _ = out.send(&[0xF0, 0x7D, 0x47, 0x36, 50, 0, 0xF7]);
+            std::thread::sleep(Duration::from_millis(60));   // (the FM-1 takes one frame at a time: not with the next)
             let got = loop {
                 if quit.load(Ordering::Relaxed) { return }
                 match capture_cached(&mut out, &erx) {
@@ -278,6 +361,7 @@ pub fn start(remote: Arc<Remote>, rx: mpsc::Receiver<ToFm1>, quit: Arc<AtomicBoo
             remote.linked.store(true, Ordering::Relaxed);
             let _ = out.send(&on(remote.mute_fm1.load(Ordering::Relaxed)));
             let (mut last_on, mut last_check) = (Instant::now(), Instant::now());
+            let mut heard = Instant::now();                  // (1.8, over Wi-Fi: the FM-1's last word, its ping's answer)
             loop {
                 if quit.load(Ordering::Relaxed) {
                     let _ = out.send(&frame_keys(0, 0));
@@ -295,7 +379,13 @@ pub fn start(remote: Arc<Remote>, rx: mpsc::Receiver<ToFm1>, quit: Arc<AtomicBoo
                     last_on = Instant::now();
                     if out.send(&on(remote.mute_fm1.load(Ordering::Relaxed))).is_err() { break; }
                 }
-                if last_check.elapsed() >= Duration::from_secs(1) {   // (the FM-1 unplugged: its port is gone)
+                while erx.try_recv().is_ok() { heard = Instant::now(); }
+                if now_ms().saturating_sub(HEARD_MS.load(Ordering::Relaxed)) < 1000 { heard = Instant::now(); }   // (its keys, its notes, anything)
+                if net && last_check.elapsed() >= Duration::from_secs(2) {   // (1.8: a session's port stays: ask, and listen)
+                    last_check = Instant::now();
+                    if heard.elapsed() > Duration::from_secs(15) { break; }
+                    if out.send(&PING).is_err() { break; }
+                } else if !net && last_check.elapsed() >= Duration::from_secs(1) {   // (the FM-1 unplugged: its port is gone)
                     last_check = Instant::now();
                     let still = midir::MidiInput::new("Guru-600 probe").map(|p| p.ports().iter().any(|q| p.port_name(q).map(|n| n == name).unwrap_or(false))).unwrap_or(true);
                     if !still { break; }
@@ -303,6 +393,7 @@ pub fn start(remote: Arc<Remote>, rx: mpsc::Receiver<ToFm1>, quit: Arc<AtomicBoo
                 std::thread::sleep(Duration::from_millis(4));
             }
             eprintln!("the FM-1 went away");
+            NET_PORT.lock().unwrap().clear();
             restarted = false;
             remote.present.store(false, Ordering::Relaxed);
             remote.linked.store(false, Ordering::Relaxed);

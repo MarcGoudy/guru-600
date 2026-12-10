@@ -291,7 +291,7 @@ static int ev_act_ready(void)
     if (k == EVK_TOP)
         return motion_count(TSEL) != 0u;
     if (k == EVK_ADD)
-        return ev_sid(ui.ev_id) || (motion.count < MOTION_MAX && ev_id_ok(TSEL, ui.ev_id));
+        return ev_sid(ui.ev_id) || (motion.count < MOTION_MAX && motion_count(TSEL) < MOTION_TRK && ev_id_ok(TSEL, ui.ev_id));
     return k == EVK_REC;
 }
 
@@ -476,7 +476,7 @@ static void ev_oct(void)
             ui_message("ALREADY LISTED");
             return;
         }
-        if (motion.count >= MOTION_MAX) {
+        if (motion.count >= MOTION_MAX || motion_count(t) >= MOTION_TRK) {   /* (1.8: a track's MOTION_TRK) */
             ui_message("AUTOMATION FULL");
             return;
         }

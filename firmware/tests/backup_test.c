@@ -6,6 +6,7 @@
 static unsigned char host_samples[3][0x14000];
 #define SMP_USER_XIP(k) host_samples[k]
 #define main hostsim_main
+#define LISTS_REAL 1                               /* (Guru-600 1.8: the pool and the lists, lists_real.h) */
 #include "hostsim.c"
 #undef main
 
@@ -38,6 +39,16 @@ static void fl_plain_window_init(void) {}
 #include "../firmware/src/storage.c"
 #include "../firmware/src/upreset.c"
 #include "../firmware/src/project.c"
+#include "lists_real.h"                   /* (Guru-600 1.8) */
+
+/* (1.8) a project record of any format (zero padded to a store) into slot s of the projects' store */
+static int proj_plant(uint32_t s, const void *b, uint32_t n)
+{
+    static project_store_t t;
+    memset(&t, 0, sizeof t);
+    memcpy(&t, b, n < sizeof t ? n : sizeof t);
+    return proj_put(s, &t);
+}
 #include "old_pack.h"
 
 enum { ED_BACKUP_LIST = 65, ED_BACKUP_GET, ED_BACKUP_PUT };
@@ -76,7 +87,7 @@ static void reset(void)
     memset(trk, 0, sizeof trk);
     memset(&chain, 0, sizeof chain);
     chain_defaults(&chain_config);
-    memset(proj_slot, 0, sizeof proj_slot);
+    proj_one_s = 0xFFu;   /* (1.8: the projects' store; no copy in RAM) */
     memset(up_bank, 0, sizeof up_bank);
     memset(&persist_saved, 0, sizeof persist_saved);
     memset(&settings, 0, sizeof settings);
@@ -90,6 +101,7 @@ static void reset(void)
     erase_error = 0;
     erases = 0;
     ed_bk_valid = ed_bk_put = 0;
+    proj_store_boot();                             /* (1.8: the projects' store on the erased flash) */
 }
 
 static uint32_t call(uint32_t cmd, const uint8_t *a, uint32_t n)
@@ -179,10 +191,10 @@ int main(void)
 
     reset();
     trk[0].step[0] = (step_t){{60}, 1, ST_NOTE, 0, 96, 0, 0};
-    bad += check("LIST captures the runtime: 16 objects (id 8 empty, id 9 the FM6 patches, 10..12), runtime 3840 B (FUN10)",
-                 list(0, &len, &crc) == 0 && rep[2] == 16u && len == sizeof(project_store_t) && len == 3840u &&
+    bad += check("LIST captures the runtime: 37 objects (id 8 empty, id 9 the FM6 patches, 10..12, 1.8: projects 40..47, the pool 13..30), runtime 3840 B (FUN10)",
+                 list(0, &len, &crc) == 0 && rep[2] == 37u && ED_BK_N == 37u && len == sizeof(project_store_t) && len == 3840u &&
                  crc == st_crc32(ED_BK_RAW, len));
-    bad += check("an empty project slot lists as length 0", list(2, &len, &crc) == 0 && len == 0);
+    bad += check("an empty sector of the projects' store lists as length 0", list(40, &len, &crc) == 0 && len == 0);
     bad += check("GET of the runtime copy", get(0, 0, 64) == 0);
     project_save(0);
     bad += check("a project save after LIST reused the staging RAM: GET of the runtime is stale (5)",
@@ -280,7 +292,7 @@ int main(void)
     proj_pack(&st, &proj_scratch);
     bad += check("a FUN10 project restores into slot 3 (flash and RAM)",
                  put_all(4, &st, sizeof st, st_crc32(&st, sizeof st)) == 0 && project_used(2) &&
-                 !memcmp(&proj_slot[2], &st, sizeof st) && st_load(OBJ_PROJECT0 + 2, &proj_wire, sizeof proj_wire) == (int)sizeof st);
+                 !memcmp(proj_get(2), &st, sizeof st) && ((proj_one_s = 0xFFu), !memcmp(proj_get(2), &st, sizeof st)));
     {   /* FUN8 of 1.0.x (3584 bytes, 91 parameters) and FUN9 of 1.1 (3648, 99): restore as FUN10, E0 at P_E0, lanes
          * 100 %, the four 1.2 parameters at their defaults; a FUN9 with 64 motion records keeps them all */
         static uint8_t v8[3584], v9[3648];
@@ -291,8 +303,8 @@ int main(void)
         proj_scratch.t[2].p[P_LN3] = 127;              /* (FUN8 had no lane levels) */
         bad += check("a FUN8 project (1.0.x) restores as FUN10 into slot 2, E0 at P_E0, lane levels 100 %",
                      old_pack(v8, &proj_scratch, OLD_FUN8, 91u) == sizeof v8 &&
-                     put_all(3, v8, sizeof v8, st_crc32(v8, sizeof v8)) == 0 && ((uint32_t *)proj_slot[1].raw)[0] == PROJ_MAGIC &&
-                     proj_import(&proj_scratch, &proj_slot[1], sizeof st) && proj_scratch.t[2].p[P_E0] == 2 &&
+                     put_all(3, v8, sizeof v8, st_crc32(v8, sizeof v8)) == 0 && ((uint32_t *)proj_get(1)->raw)[0] == PROJ_MAGIC &&
+                     proj_import(&proj_scratch, proj_get(1), sizeof st) && proj_scratch.t[2].p[P_E0] == 2 &&
                      proj_scratch.t[2].p[P_LN3] == 127 && proj_scratch.t[1].step[3].note[0] == 64u);
         project_capture(&proj_scratch);
         for (k = 0; k < 64u; k++)
@@ -300,8 +312,8 @@ int main(void)
         proj_scratch.motion.count = 64;
         proj_scratch.motion.on = 2;
         ok = old_pack(v9, &proj_scratch, OLD_FUN9, 99u) == sizeof v9 &&
-             put_all(4, v9, sizeof v9, st_crc32(v9, sizeof v9)) == 0 && ((uint32_t *)proj_slot[2].raw)[0] == PROJ_MAGIC &&
-             proj_import(&proj_scratch, &proj_slot[2], sizeof st) && proj_scratch.t[2].p[P_E0] == 2 &&
+             put_all(4, v9, sizeof v9, st_crc32(v9, sizeof v9)) == 0 && ((uint32_t *)proj_get(2)->raw)[0] == PROJ_MAGIC &&
+             proj_import(&proj_scratch, proj_get(2), sizeof st) && proj_scratch.t[2].p[P_E0] == 2 &&
              proj_scratch.t[2].p[P_LN3] == 90 && proj_scratch.motion.count == 64u && proj_scratch.motion.event[63].value == 63 &&
              proj_scratch.t[0].p[P_LSYNC] == 0 && proj_scratch.t[0].p[P_LTRIG] == 0 && proj_scratch.t[0].p[P_LPOL] == 0 &&
              proj_scratch.t[0].p[P_SQNT] == 1;
@@ -319,8 +331,8 @@ int main(void)
     memset(&v6.chain, 0, sizeof v6.chain);
     v6.sum = proj_hash(&v6, sizeof v6 - 4u);
     bad += check("a FUN6 project restores as FUN10, bounded, its E0 at P_E0",
-                 put_all(5, &v6, sizeof v6, st_crc32(&v6, sizeof v6)) == 0 && ((uint32_t *)proj_slot[3].raw)[0] == PROJ_MAGIC &&
-                 proj_import(&proj_scratch, &proj_slot[3], sizeof st) && proj_scratch.t[0].step[0].n == 4u &&
+                 put_all(5, &v6, sizeof v6, st_crc32(&v6, sizeof v6)) == 0 && ((uint32_t *)proj_get(3)->raw)[0] == PROJ_MAGIC &&
+                 proj_import(&proj_scratch, proj_get(3), sizeof st) && proj_scratch.t[0].step[0].n == 4u &&
                  proj_scratch.t[0].step[0].note[0] == 127u && proj_scratch.t[0].p[P_E0] ==
                  clamp(3, param_desc_of(trk[0].engine, P_E0)->min, param_desc_of(trk[0].engine, P_E0)->max));
     {   /* 1.0.3: the FM6 patch bank (id 8) is retired; an older archive's bank moves into its user presets (ids 6, 7
@@ -378,17 +390,21 @@ int main(void)
         bad += check("an id 9 of another layout is refused (2), the patches kept",
                      put_all(9, &got, sizeof got, st_crc32(&got, sizeof got)) == 2u && !upf_get(0, pk));
         bad += check("an id 9 of the wrong size is refused at begin (1)", put_begin(9, sizeof got - 4u, 0) == 1u);
-        bad += check("an id 13 is refused (1)", put_begin(13, 0, 0) == 1u);
+        bad += check("an id 31 is refused (1); 13 (1.8: a pool sector) shorter than an image too", put_begin(31, 0, 0) == 1u &&
+                     put_begin(13, 3u, 0) == 1u);
         bad += check("a build without the P600 places refuses a non-empty id 10 at begin (1)", put_begin(10, 100, 0) == 1u);
         bad += check("an id 11 of the wrong size is refused at begin (1)", put_begin(11, FVB_LEN - 4u, 0) == 1u);
         bad += check("an id 12 of the wrong size is refused at begin (1)", put_begin(12, 100, 0) == 1u);
     }
-    memcpy(&st, &proj_slot[2], sizeof st);
+    static project_store_t keep2;
+    memcpy(&st, proj_get(2), sizeof st);
+    memcpy(&keep2, proj_get(2), sizeof keep2);
+    st.raw[100] ^= 1;                                    /* (another project: its own hash no longer matters here) */
+    memcpy(st.raw + PROJ_STORE_SIZE - 4, &(uint32_t){proj_hash(st.raw, PROJ_STORE_SIZE - 4)}, 4);
     erase_error = 1;
-    proj_slot[2].raw[100] ^= 1;                          /* (marks the RAM copy, to see it is kept) */
-    memcpy(&v6, &proj_slot[2], sizeof v6);
-    bad += check("a flash error on commit (4) keeps the slot's RAM copy",
-                 put_all(4, &st, sizeof st, st_crc32(&st, sizeof st)) == 4u && !memcmp(&proj_slot[2], &v6, sizeof v6));
+    bad += check("a flash error on commit (4) keeps the slot as it was (1.8: the store)",
+                 put_all(4, &st, sizeof st, st_crc32(&st, sizeof st)) == 4u && ((proj_one_s = 0xFFu), !memcmp(proj_get(2), &keep2, sizeof keep2)));
+    memcpy(&st, &keep2, sizeof st);
     erase_error = 0;
     bad += check("an empty project object clears the slot", put_all(4, 0, 0, st_crc32(0, 0)) == 0 && !project_used(2));
     st.raw[200] ^= 1;                                    /* hash no longer matches */

@@ -5,11 +5,13 @@
 // into the user presets restored before it); 9: the user presets' FM6 patches (1.0.3)
 // Guru-600: 10 the P600's places, 11 the FM6 voice bank, 12 SLICE's MAN slices, after the samples (restored in this
 // order): the machine comes back exactly as it was
-export const BACKUP_IDS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 32, 33, 34, 10, 11, 12];
-const BACKUP_IDS_V3 = BACKUP_IDS.filter((id) => id < 10 || id >= 32);   // 1.0.3 on (before Guru-600), and their archives
+// Guru-600 1.8: USR3 (34) retired; 13..28 the pattern pool's 16 chunks, after the rest (restored before the music now, 0)
+export const BACKUP_IDS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 32, 33, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28];
+const BACKUP_IDS_V4 = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 32, 33, 34, 10, 11, 12];   // Guru-600 1.0 .. 1.7, and their archives
+const BACKUP_IDS_V3 = BACKUP_IDS_V4.filter((id) => id < 10 || id >= 32);   // 1.0.3 on (before Guru-600), and their archives
 const BACKUP_IDS_V2 = BACKUP_IDS_V3.filter((id) => id !== 9);           // 1.0..1.0.2, and their archives
 const BACKUP_IDS_V1 = BACKUP_IDS_V2.filter((id) => id !== 8);           // firmware before FM6, and its archives
-const idsOf = (n) => [BACKUP_IDS, BACKUP_IDS_V3, BACKUP_IDS_V2, BACKUP_IDS_V1].find((ids) => ids.length === n) || null;
+const idsOf = (n) => [BACKUP_IDS, BACKUP_IDS_V4, BACKUP_IDS_V3, BACKUP_IDS_V2, BACKUP_IDS_V1].find((ids) => ids.length === n) || null;
 export const BACKUP_CMD = { LIST: 65, GET: 66, PUT: 67 };
 const BACKUP_CHUNK = 256;
 export const bkU32 = (n) => Array.from({ length: 5 }, (_, i) => (n >>> (i * 7)) & (i === 4 ? 15 : 127));
@@ -118,8 +120,11 @@ export async function restoreBackup(request, file, onProgress = () => {}) {
   const ask = async (r, o = {}) => request(r, { timeout: 4000, retries: 0, ...o });
   const put = async (args) => { const a = await ask([BACKUP_CMD.PUT, args]); bkCheck(a[2]); return a; };
   // Restore live music last. Other objects commit individually; a disconnect can leave a partial restore.
+  let nslots = 3;                          // (Guru-600 1.8: 2 sample slots; an archive's USR3 is left out there)
+  try { const a = await ask([15, []], { timeout: 1500 }); if (a.length && a[0] >= 1 && a[0] <= 3) nslots = a[0]; } catch (e) {}
   for (const o of [...archive.objects.slice(2), archive.objects[1], archive.objects[0]]) {
     if (o.id <= 1 && !o.size) continue;    // (an export of the Mac application without them: the FM-1 keeps its own)
+    if (o.id >= 32 && o.id - 32 >= nslots) { done += o.size; onProgress(done, total); continue; }
     if (o.id >= 32) {
       const slot = o.id - 32;
       const check = (a) => { if (a[0] !== slot) throw new Error("Unexpected sample reply"); bkCheck(a.at(-1)); };

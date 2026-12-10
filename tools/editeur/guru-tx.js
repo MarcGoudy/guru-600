@@ -13,7 +13,7 @@ Object.assign(TX, {
     dlmac: "Gespeichert. Öffnen Sie %s dort, wo Sie die Datei gespeichert haben, doppelklicken Sie auf das Installationsprogramm und folgen Sie seinen drei Schritten. Danach funktioniert der Editor ohne Internet, über sein eigenes Symbol.",
     dlwin: "Gespeichert. Entpacken Sie %s dort, wo Sie die Datei gespeichert haben, und doppelklicken Sie auf Guru-600 Editor.exe (bei einer Warnung von Windows: Weitere Informationen, dann Trotzdem ausführen). Danach funktioniert der Editor ohne Internet, über sein eigenes Symbol.",
     nomidi: "Dieser Browser hat kein MIDI: Verwenden Sie Chrome, Edge, Brave, Opera…", denied: "Der MIDI-Zugriff wurde verweigert.",
-    nodevice: "Kein FM-1 gefunden: Schließen Sie ihn per USB an, mit der Guru-600-Firmware.", oldfw: "Dieser FM-1 braucht die Guru-600-Firmware.",
+    nodevice: "Kein FM-1 gefunden: Schließen Sie ihn per USB an, mit der Guru-600-Firmware.", oldfw: "Dieser FM-1 braucht die Guru-600-Firmware.", nosession: "Der FM-1 ist noch nicht in der Netzwerksitzung: Warten Sie einige Sekunden und klicken Sie dann erneut.",
     connected: "FM-1 verbunden", disconnected: "FM-1 getrennt",
     save: "Den aktuellen Sound auf Speicherplatz %s speichern? Der Sound dort wird ersetzt.", saved: "Auf Speicherplatz %s gespeichert",
     full: "Die Speicherplätze sind voll (55 Sounds).", notp6: "Diese Spur spielt keinen P600-Sound.",
@@ -47,7 +47,7 @@ Object.assign(TX, {
     dlmac: "Guardado. Abra %s donde lo guardó, haga doble clic en el instalador y siga sus tres pasos. Después el editor funciona sin Internet, desde su propio icono.",
     dlwin: "Guardado. Descomprima %s donde lo guardó y haga doble clic en Guru-600 Editor.exe (si Windows avisa: Más información, luego Ejecutar de todas formas). Después el editor funciona sin Internet, desde su propio icono.",
     nomidi: "Este navegador no tiene MIDI: use Chrome, Edge, Brave, Opera…", denied: "Se denegó el acceso MIDI.",
-    nodevice: "No se encontró ningún FM-1: conéctelo por USB, con el firmware Guru-600.", oldfw: "Este FM-1 necesita el firmware Guru-600.",
+    nodevice: "No se encontró ningún FM-1: conéctelo por USB, con el firmware Guru-600.", oldfw: "Este FM-1 necesita el firmware Guru-600.", nosession: "El FM-1 aún no está en la sesión de red: espere unos segundos y vuelva a hacer clic.",
     connected: "FM-1 conectado", disconnected: "FM-1 desconectado",
     save: "¿Guardar el sonido actual en la posición %s? Se sustituye el sonido que hay ahora.", saved: "Guardado en la posición %s",
     full: "La memoria de las posiciones está llena (55 sonidos).", notp6: "Esta pista no toca un sonido P600.",
@@ -81,7 +81,7 @@ Object.assign(TX, {
     dlmac: "Salvato. Aprite %s dove lo avete salvato, fate doppio clic sul programma di installazione e seguite i suoi tre passaggi. Poi l'editor funziona senza Internet, dalla sua icona.",
     dlwin: "Salvato. Estraete %s dove lo avete salvato, poi fate doppio clic su Guru-600 Editor.exe (se Windows avvisa: Ulteriori informazioni, poi Esegui comunque). Poi l'editor funziona senza Internet, dalla sua icona.",
     nomidi: "Questo browser non ha il MIDI: usare Chrome, Edge, Brave, Opera…", denied: "L'accesso MIDI è stato rifiutato.",
-    nodevice: "Nessun FM-1 trovato: collegarlo via USB, con il firmware Guru-600.", oldfw: "Questo FM-1 richiede il firmware Guru-600.",
+    nodevice: "Nessun FM-1 trovato: collegarlo via USB, con il firmware Guru-600.", oldfw: "Questo FM-1 richiede il firmware Guru-600.", nosession: "L'FM-1 non è ancora nella sessione di rete: attendere qualche secondo, poi fare di nuovo clic.",
     connected: "FM-1 collegato", disconnected: "FM-1 scollegato",
     save: "Salvare il suono attuale nella posizione %s? Il suono che vi si trova viene sostituito.", saved: "Salvato nella posizione %s",
     full: "La memoria delle posizioni è piena (55 suoni).", notp6: "Questa traccia non suona un suono P600.",
@@ -115,7 +115,7 @@ Object.assign(TX, {
     dlmac: "已保存。在保存位置打开 %s，双击安装程序，然后按照其三个步骤操作。之后编辑器无需联网，从其图标打开即可使用。",
     dlwin: "已保存。在保存位置解压 %s，然后双击 Guru-600 Editor.exe（如果 Windows 发出警告：点击“更多信息”，再点击“仍要运行”）。之后编辑器无需联网，从其图标打开即可使用。",
     nomidi: "此浏览器不支持 MIDI：请使用 Chrome、Edge、Brave、Opera…", denied: "MIDI 访问被拒绝。",
-    nodevice: "未找到 FM-1：请通过 USB 连接装有 Guru-600 固件的 FM-1。", oldfw: "此 FM-1 需要 Guru-600 固件。",
+    nodevice: "未找到 FM-1：请通过 USB 连接装有 Guru-600 固件的 FM-1。", oldfw: "此 FM-1 需要 Guru-600 固件。", nosession: "FM-1 尚未加入网络会话：请等待几秒钟，然后再次点击。",
     connected: "FM-1 已连接", disconnected: "FM-1 已断开",
     save: "将当前音色保存到位置 %s？该位置现有的音色将被替换。", saved: "已保存到位置 %s",
     full: "位置存储已满（55 个音色）。", notp6: "此音轨演奏的不是 P600 音色。",
@@ -149,7 +149,7 @@ Object.assign(TX, {
     dlmac: "保存しました。保存した場所で %s を開き、インストーラーをダブルクリックして、3 つの手順に従ってください。その後、エディターはインターネットなしで、専用のアイコンから使えます。",
     dlwin: "保存しました。保存した場所で %s を展開し、Guru-600 Editor.exe をダブルクリックしてください（Windows の警告が出たら「詳細情報」→「実行」）。その後、エディターはインターネットなしで、専用のアイコンから使えます。",
     nomidi: "このブラウザーは MIDI に対応していません。Chrome、Edge、Brave、Opera などを使ってください。", denied: "MIDI へのアクセスが拒否されました。",
-    nodevice: "FM-1 が見つかりません。Guru-600 ファームウェアの FM-1 を USB で接続してください。", oldfw: "この FM-1 には Guru-600 ファームウェアが必要です。",
+    nodevice: "FM-1 が見つかりません。Guru-600 ファームウェアの FM-1 を USB で接続してください。", oldfw: "この FM-1 には Guru-600 ファームウェアが必要です。", nosession: "FM-1 はまだネットワークセッションに参加していません。数秒待ってから、もう一度クリックしてください。",
     connected: "FM-1 を接続しました", disconnected: "FM-1 が切断されました",
     save: "現在のサウンドを枠 %s に保存しますか？そこにあるサウンドは置き換えられます。", saved: "枠 %s に保存しました",
     full: "枠のメモリーがいっぱいです（55 サウンド）。", notp6: "このトラックは P600 のサウンドを演奏していません。",
@@ -254,3 +254,23 @@ const NET_TX = {
     net_p_search: "%s を探しています…", net_p_join: "%s に接続中…", net_p_ok: "接続しました：%s", net_p_fail: "接続できません：%s", net_p_slow: "まだ試しています：パスワードを確認してください。新しい機器を受け入れるまで 1〜2 分かかるルーターもあります。" },
 };
 for (const l in NET_TX) Object.assign(TX[l] = TX[l] || {}, NET_TX[l]);
+
+// (Guru-600 1.8) the SONG page's messages (guru-song.js has en and fr)
+const SONG_TX = {
+  de: { sqnew: "NEUES PATTERN", sqrest: "PAUSE", songclr: "Diese Position leeren? Ihr Pattern geht mit, wenn nichts anderes es benutzt.", songbad: "Der FM-1 hat abgelehnt.",
+    songfull: "Patterns voll: Leeren Sie zuerst einige.", songstop: "Stoppen Sie den FM-1, um dies zu tun.", songnone: "Auf dieser Position gibt es nichts zu tun.",
+    songhint: "Klicken Sie auf eine Position, Doppelklick schickt die Spur dorthin.", songold: "Aktualisieren Sie den FM-1 auf Guru-600 1.8, um die Listen zu nutzen." },
+  es: { sqnew: "PATRÓN NUEVO", sqrest: "SILENCIO", songclr: "¿Vaciar esta entrada? Su patrón también se va si nada más lo usa.", songbad: "El FM-1 lo ha rechazado.",
+    songfull: "Patrones llenos: vacíe algunos primero.", songstop: "Detenga el FM-1 para hacer esto.", songnone: "No hay nada que hacer en esta entrada.",
+    songhint: "Haga clic en una entrada; doble clic para enviar la pista allí.", songold: "Actualice el FM-1 a Guru-600 1.8 para usar las listas." },
+  it: { sqnew: "NUOVO PATTERN", sqrest: "PAUSA", songclr: "Svuotare questo elemento? Anche il suo pattern se ne va se nient'altro lo usa.", songbad: "L'FM-1 ha rifiutato.",
+    songfull: "Pattern esauriti: svuotarne prima alcuni.", songstop: "Fermare l'FM-1 per eseguire questa operazione.", songnone: "Niente da fare su questo elemento.",
+    songhint: "Fare clic su un elemento, doppio clic per mandarvi la traccia.", songold: "Aggiornare l'FM-1 a Guru-600 1.8 per usare le liste." },
+  zh: { sqnew: "新样式", sqrest: "休止", songclr: "清空此条目？若无其他条目使用，其样式也会一并删除。", songbad: "FM-1 拒绝了该操作。",
+    songfull: "样式已满：请先清除一些。", songstop: "请先停止 FM-1 再执行此操作。", songnone: "此条目没有可执行的操作。",
+    songhint: "单击选择条目，双击把音轨送到该条目。", songold: "请将 FM-1 更新到 Guru-600 1.8 以使用列表。" },
+  ja: { sqnew: "新しいパターン", sqrest: "休符", songclr: "このエントリーを空にしますか？ほかで使われていなければ、そのパターンも削除されます。", songbad: "FM-1 が拒否しました。",
+    songfull: "パターンがいっぱいです。先にいくつか空けてください。", songstop: "この操作を行うには FM-1 を停止してください。", songnone: "このエントリーで行える操作はありません。",
+    songhint: "エントリーをクリックで選択、ダブルクリックでトラックをそこへ送ります。", songold: "リストを使うには、FM-1 を Guru-600 1.8 にアップデートしてください。" },
+};
+for (const l in SONG_TX) Object.assign(TX[l] = TX[l] || {}, SONG_TX[l]);

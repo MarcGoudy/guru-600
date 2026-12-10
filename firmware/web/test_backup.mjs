@@ -67,15 +67,17 @@ const order = target.log.filter((x) => typeof x === "number");
 ok(order.at(-1) === 0 && order.at(-2) === 1 && order.indexOf(2) < order.indexOf(1), "backup: restore order: projects, banks, samples, settings, live music last");
 ok([0, 1, 2, 6].every((id) => target.objs.get(id).every((v, i) => v === objs.find((o) => o[0] === id)[1][i])), "backup: restored objects equal the source");
 {   /* the FM6 patch bank (id 8) and the archives of firmware before it (11 objects, no id 8) */
-  ok(BACKUP_IDS.length === 16 && file.objects.some((o) => o.id === 8) && file.objects.some((o) => o.id === 9) &&
-     [10, 11, 12].every((id) => file.objects.some((o) => o.id === id)),
-    "backup: 16 objects: id 8 (the retired FM6 bank, empty), id 9 (the user presets' FM6 patches), Guru-600's 10..12");
-  const v3 = JSON.parse(JSON.stringify(file)); v3.objects = v3.objects.filter((o) => o.id < 10 || o.id >= 32);
-  ok(readBackup(v3).objects.length === 13, "backup: an archive of Felucca 1.0.3 on (13 objects) still reads");
-  const v2 = JSON.parse(JSON.stringify(file)); v2.objects = v2.objects.filter((o) => o.id < 9 || o.id >= 32);
-  ok(readBackup(v2).objects.length === 12, "backup: an archive of 1.0..1.0.2 (12 objects, the bank as id 8) still reads");
-  const old = JSON.parse(JSON.stringify(file)); old.objects = old.objects.filter((o) => o.id < 8 || o.id >= 32);
-  ok(readBackup(old).objects.length === 11, "backup: an archive of the 11 objects before FM6 still reads");
+  ok(BACKUP_IDS.length === 31 && file.objects.some((o) => o.id === 8) && file.objects.some((o) => o.id === 9) &&
+     [10, 11, 12].every((id) => file.objects.some((o) => o.id === id)) &&
+     [...Array(16).keys()].every((c) => file.objects.some((o) => o.id === 13 + c)) && !file.objects.some((o) => o.id === 34),
+    "backup: 31 objects: id 8 (the retired FM6 bank, empty), id 9 (the user presets' FM6 patches), Guru-600's 10..12, 1.8's pool 13..28 (no USR3)");
+  // (an archive of before 1.8: USR3, id 34, after 33; no pool)
+  const before18 = (keep) => { const f = JSON.parse(JSON.stringify(file)); f.objects = f.objects.filter((o) => o.id < 13 || o.id >= 32).filter(keep);
+    f.objects.splice(f.objects.findIndex((o) => o.id === 33) + 1, 0, { id: 34, size: 0, crc: 0, data: "" }); return f; };
+  ok(readBackup(before18(() => true)).objects.length === 16, "backup: an archive of Guru-600 1.0 .. 1.7 (16 objects, USR3) still reads");
+  ok(readBackup(before18((o) => o.id < 10 || o.id >= 32)).objects.length === 13, "backup: an archive of Felucca 1.0.3 on (13 objects) still reads");
+  ok(readBackup(before18((o) => o.id < 9 || o.id >= 32)).objects.length === 12, "backup: an archive of 1.0..1.0.2 (12 objects, the bank as id 8) still reads");
+  ok(readBackup(before18((o) => o.id < 8 || o.id >= 32)).objects.length === 11, "backup: an archive of the 11 objects before FM6 still reads");
   const odd = JSON.parse(JSON.stringify(file)); odd.objects = odd.objects.filter((o) => o.id !== 33);
   ok(throws(() => readBackup(odd)), "backup: an archive missing another object is refused");
 }
@@ -86,7 +88,11 @@ ok([0, 1, 2, 6].every((id) => target.objs.get(id).every((v, i) => v === objs.fin
     const r = await v2dev.request([cmd, a]);
     if (cmd !== BACKUP_CMD.LIST) return r;
     const n = r[2], keep = [];
-    for (let i = 0; i < n; i++) { const id = r[3 + i * 11]; if (id < 9 || id >= 32) keep.push(...r.slice(3 + i * 11, 14 + i * 11)); }
+    for (let i = 0; i < n; i++) {
+      const id = r[3 + i * 11];
+      if (id < 9 || id >= 32) keep.push(...r.slice(3 + i * 11, 14 + i * 11));
+      if (id === 33) keep.push(34, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);   // (USR3, before Guru-600 1.8)
+    }
     return [1, 0, keep.length / 11, ...keep];
   }, "1.0.2");
   const to103 = device([]);

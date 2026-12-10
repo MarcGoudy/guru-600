@@ -229,7 +229,9 @@ static void step_set_nudge(step_t *s, int32_t v)
     uint32_t u = (uint32_t)(v < -8 ? -8 : v > 7 ? 7 : v) & 15u;
     s->flags = (uint8_t)((s->flags & ~SF_NUDGE) | (u & 7u) << 5 | (u >> 1 & 4u));
 }
-#define MOTION_MAX 128u          /* 1.2 (FUN10): 64 before */
+#define MOTION_DISK 128u         /* FUN10 projects' records (motion_disk_t; 64 before 1.2) */
+#define MOTION_TRK 63u           /* Guru-600 1.8: a track's records at most (a pattern holds them: pattern.c PT_EV) */
+#define MOTION_MAX (MOTION_TRK * NTRK)   /* (1.8: 252, a pattern of any track always fits; 128 before) */
 /* Four tracks x64 steps fit one byte. Values retain their signed parameter range (-64..127: an int8_t, 1.2).
  * param: the P_* id (< 128: P_COUNT is at most 127, project.c), bit 7 (MOTION_LOCK, 1.1) a parameter lock: the value
  * sounds on that step only and goes back after it (motion.c motion_step); without it an automation event, the
@@ -238,7 +240,8 @@ static void step_set_nudge(step_t *s, int32_t v)
 #define MOTION_ID(e) ((uint32_t)(e)->param & 0x7Fu)
 typedef struct { uint8_t place, param; int8_t value; } motion_event_t;
 typedef struct { uint8_t count, on, rsv[2]; motion_event_t event[MOTION_MAX]; } motion_store_t;
-_Static_assert(sizeof(motion_store_t) == 388u, "motion disk layout (FUN10)");
+typedef struct { uint8_t count, on, rsv[2]; motion_event_t event[MOTION_DISK]; } motion_disk_t;   /* (FUN10's) */
+_Static_assert(sizeof(motion_disk_t) == 388u && MOTION_MAX < 256u, "motion disk layout (FUN10); count is a byte");
 #define CHAIN_ROWS 16u
 /* A song section (1.2, FUN10): the PROJECT slot each track plays (0..3, A..D; CHAIN_SILENT "-": that track plays
  * nothing there) and its repeats (1..16). Up to 1.1 a row was {slot, repeat}, all four tracks on that slot

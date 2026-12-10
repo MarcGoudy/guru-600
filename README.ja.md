@@ -18,7 +18,7 @@
 <img src="https://img.shields.io/badge/languages-7-8b5cf6?style=flat-square" alt="7 languages">
 </p>
 
-<p align="center"><b>1.7 の新機能：Bluetooth MIDI、Wi-Fi、Ableton Link、そして m-bootloader をネイティブ搭載。</b>iPad、スマートフォン、コンピューターからケーブルなしでFM-1を演奏し、Ableton LiveやすべてのLink対応アプリとテンポを合わせられます。</p>
+<p align="center"><b>1.8 の新機能：8 つのプロジェクトと 126 のパターン、ソング、コード・フォロー、そしてすべてワイヤレスで。</b>エディターとエミュレーターが、ケーブルなしで Wi-Fi 経由で FM-1 につながるようになりました。</p>
 
 <br>
 
@@ -35,7 +35,24 @@
 
 <br>
 
-## 1.7 の新機能：ワイヤレス
+## 1.8 の新機能
+
+<table>
+<tr>
+<td width="33%" valign="top" align="center"><img src="media/n-song.webp" width="240" alt="GLO › SONG"><br><br><b>パターンとソング</b><br><sub>8つのプロジェクトで共有する126のパターン、トラックごとに16項目のリスト、リストをたどるソング。演奏しながら、小節単位またはすぐにパターンを切り替えられます。</sub></td>
+<td width="33%" valign="top" align="center"><img src="media/n-follow.webp" width="240" alt="SEL › FOLLOW"><br><br><b>コード・フォロー</b><br><sub>一度書いたベースやアルペジオが、ほかのトラックが弾くコードに付いていきます。C で書いたものが、コードに合わせて F、そして G へ移ります。</sub></td>
+<td width="33%" valign="top" align="center"><img src="media/n-midi-wifi.webp" width="240" alt="MENU › NETWORK › MIDI"><br><br><b>すべてワイヤレスで</b><br><sub>MIDI は Wi-Fi でも送れます。エディターとエミュレーターがケーブルなしで FM-1 につながり、MIDI 端子につないだキーボードもワイヤレスになります。</sub></td>
+</tr>
+<tr>
+<td width="33%" valign="top" align="center"><img src="media/n-projects.webp" width="240" alt="SAVE › PROJECT"><br><br><b>8 つのプロジェクト</b><br><sub>A〜H の 8 スロット。各プロジェクトに、音色、テンポ、ミックスを含むソング全体を保存します。パターンのプールは圧縮して場所を空けています。</sub></td>
+<td width="33%" valign="top" align="center"><img src="media/n-editor.webp" width="240" alt="SEQUENCER"><br><br><b>より見やすいエディター</b><br><sub>タブを3色のファミリーに分け、SEQUENCER には書いているパターン（PATTERN ▶ 12）を表示。クリックで別のパターンを選べます。</sub></td>
+<td width="33%" valign="top" align="center"><img src="media/n-env-fm6.webp" width="240" alt="ENV"><br><br><b>FM6 と ENV ページ</b><br><sub>FM6 トラックでは、ENV ページが効かないことを表示します。FM6 の音色はそれぞれ独自のエンベロープを持っています。</sub></td>
+</tr>
+</table>
+
+<br>
+
+## 1.7 から：ワイヤレス
 
 <table>
 <tr>
@@ -134,7 +151,7 @@ WPA2、またはWPA2/WPA3混在モードの2.4 GHzネットワークです。ほ
 <details>
 <summary><b>エディターはケーブルなしで使えますか？</b></summary>
 <br>
-まだです：エディタは USB で FM-1 と通信します。Bluetooth は音符、ノブ、クロックを、Wi-Fi は Ableton Link を伝えます。ケーブルなしのエディタは今後のアップデートで予定しています。
+はい、1.8 から：Mac のネットワーク MIDI セッション（Audio MIDI 設定）を通じて Wi-Fi で使えます。エミュレーターも同じようにつながります。Screen には USB ケーブルが必要です。ファームウェアのアップデートは引き続きケーブルで行います。
 </details>
 
 <details>

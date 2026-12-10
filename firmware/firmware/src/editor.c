@@ -194,7 +194,8 @@ static void ed_load_after(const ed_load_t *b)
         if (TSEL->p[i] != b->p[i])
             ed_w.v[i] = TSEL->p[i];
 }
-static int ed_room(void) { return so_w - so_r + 8u <= SXQ / 2u; }
+static int ed_room(void) { return sx_net || so_w - so_r + 8u <= SXQ / 2u; }   /* (Guru-600 1.8: over Wi-Fi, USB's queue
+                                                                                      * is not where it goes: unplugged, it never drains) */
 static void ed_known(uint32_t k, uint32_t id)            /* the editor's own change of trk[k].p[id]: no push */
 {
     uint32_t j;
@@ -213,8 +214,9 @@ static void ed_sync(void)                                /* main loop */
     if (!ed_w.on || now - ed_w.run_ms < 5u)
         return;
     ed_w.run_ms = now;
-    if (!usb.config || usb.resets != ed_w.resets || now - ed_w.last_ms > 3000u) {
-        ed_w.on = 0;                                     /* no host, USB reset, or 3 s without a request */
+    if ((!usb.config && !sx_net) || usb.resets != ed_w.resets || now - ed_w.last_ms > 3000u) {
+        ed_w.on = 0;                                     /* no host, USB reset, or 3 s without a request (Guru-600 1.8:
+                                                          * an editor over Wi-Fi MIDI, usb.c sx_net, needs no USB) */
         return;
     }
     if (sync_reload || ed_eng(TSEL) != ed_w.eng || TSEL->preset != ed_w.preset || song.sel != ed_w.sel) {
@@ -367,11 +369,11 @@ static int ed_flash_stop(void)
 static void ed_motion_reply(uint32_t k, uint32_t rc, uint32_t kinds, uint32_t full)
 {
     track_t *t = &trk[k];
-    uint32_t i, n = motion_count(t), cap = full ? MOTION_MAX : 64u, j;
+    uint32_t i, n = motion_count(t), cap = full ? MOTION_TRK : 64u, j;   /* (Guru-600 1.8: a track's MOTION_TRK) */
     n = n < cap ? n : cap;
     ed_b(k); ed_b(rc); ed_b(motion_enabled(t));
     if (full) {
-        ed_b(n); ed_b(n >> 7); ed_b(MOTION_MAX); ed_b(MOTION_MAX >> 7);
+        ed_b(n); ed_b(n >> 7); ed_b(MOTION_TRK); ed_b(MOTION_TRK >> 7);
     } else {
         ed_b(n); ed_b(64u);
     }
@@ -420,8 +422,9 @@ static int ed_args_ok(uint32_t cmd, const uint8_t *a, uint32_t n)
         return (n == 1u || (n == 2u && (a[1] == 2u || a[1] == 7u || a[1] == 8u)) || (n == 3u && a[1] == 1u && a[2] <= 1u) ||
                 (n == 6u && (a[1] == 3u || a[1] == 5u)) || (n == 4u && a[1] == 4u) || (n == 3u && a[1] == 6u)) &&
                a[0] < NTRK;
-    case ED_SONG:
-        return n && (a[0] == 1u || a[0] == 5u || n == 1u);
+    case ED_SONG:                                  /* (Guru-600 1.8: the lists' ops, 9 ENTRY, 10 LAUNCH, 11 SONG, 12 EDIT) */
+        return n && (a[0] == 1u || a[0] == 5u || n == 1u || (a[0] == 9u && n == 5u) || (a[0] == 10u && n == 3u) ||
+                     (a[0] == 11u && (n == 2u || n == 3u)) || (a[0] == 12u && n == 4u) || (a[0] == 13u && n == 4u));
     default:
         return 1;                                  /* variable payloads validate in their handler */
     }
@@ -587,18 +590,18 @@ static void ed_handle(const uint8_t *f, uint32_t n)   /* f: the bytes between F0
         ed_b(TSEL->preset);
         break;
     }
-    case ED_PROJECT:                                       /* 0 = load, 1 = save, 2 = query; slot 0..3 */
-        if (na < 2u || a[0] > 2u || a[1] >= 4u)
+    case ED_PROJECT:                                       /* 0 = load, 1 = save, 2 = query; slot 0..7 (1.8: A..H) */
+        if (na < 2u || a[0] > 2u || a[1] >= PJ_N)
             return;
         if (a[0] == 1u) {
             if (ed_flash_stop() || project_save(a[1]))
                 return;                              /* the legacy reply has no failure bit: do not confirm a failed save */
         }
         else if (a[0] == 0u)
-            project_load(a[1] & 3u);
+            project_load(a[1]);
         ed_b(a[0]);
-        ed_b(a[1] & 3u);
-        ed_b(project_used(a[1] & 3u));
+        ed_b(a[1]);
+        ed_b(project_used(a[1]));
         break;
     case ED_NAMES:                                         /* preset names of an engine */
         if (na < 1u || a[0] >= NENGINES)
@@ -872,6 +875,41 @@ static void ed_handle(const uint8_t *f, uint32_t n)   /* f: the bytes between F0
                                                          * per track (1.2, `57 01`) */
         uint32_t rc = 0, op, lanes, w, k;
         chain_config_t c;
+        if (na && a[0] >= 8u && a[0] <= 13u) {          /* Guru-600 1.8: the lists. 8 GET; 9 ENTRY k e pat reps; 10 LAUNCH
+                                                         * k e; 11 SONG mode; 12 EDIT k e pick (0 REST, 1..126 a pattern);
+                                                         * 13 k e what (0 NEW, 1 COPY, 2 CLEAR). Reply: op, rc, SONG, LAUNCH,
+                                                         * each track's entry, staged entry (16: none) and pattern (126:
+                                                         * none), the 64 entries' pat (127: a rest) and reps, the pool's
+                                                         * patterns used (18 x 7 bits) */
+            uint32_t e;
+            if (a[0] == 9u) {
+                if (na < 5u || a[1] >= NTRK || a[2] >= NENT || a[3] > ENT_REST || a[4] > REPS_CHAIN ||
+                    (a[3] >= 1u && a[3] <= PL_N && !pool_used(a[3] - 1u))) rc = 1;
+                else {
+                    lists.reps[a[1]][a[2]] = a[4];
+                    if (lists.pat[a[1]][a[2]] != a[3]) rc = (uint32_t)lists_put(a[1], a[2], a[3]);
+                }
+            } else if (a[0] == 10u) rc = na < 3u || a[1] >= NTRK || a[2] >= NENT ? 1u : (uint32_t)lists_launch(a[1], a[2]);
+            else if (a[0] == 11u) {                     /* SONG, and (a third byte) LAUNCH */
+                if (na < 2u || a[1] > SONG_ONCE || (na > 2u && a[2] > LAUNCH_NOW)) rc = 1;
+                else { lists.song = a[1]; if (na > 2u) lists.launch = a[2]; }
+            }
+            else if (a[0] == 12u) rc = na < 4u || a[1] >= NTRK || a[2] >= NENT || a[3] > PL_N ? 1u :
+                                       (uint32_t)lists_edit(a[1], a[2], a[3] == 0u ? PICK_REST : (int32_t)a[3]);
+            else if (a[0] == 13u) rc = na < 4u || a[1] >= NTRK || a[2] >= NENT || a[3] > 2u ? 1u :
+                                       (uint32_t)lists_edit(a[1], a[2], (int32_t)PICK_NEW + (int32_t)a[3]);
+            ui.force = 1;
+            ed_b(a[0]); ed_b(rc); ed_b(lists.song); ed_b(lists.launch);
+            for (k = 0; k < NTRK; k++) { ed_b(lists.cur[k]); ed_b(lists_staged(k)); ed_b(trk_pat[k]); }
+            for (k = 0; k < NTRK; k++)
+                for (e = 0; e < NENT; e++) { ed_b(lists.pat[k][e]); ed_b(lists.reps[k][e]); }
+            for (k = 0; k < (PL_N + 6u) / 7u; k++) {
+                uint32_t v = 0;
+                for (e = 0; e < 7u && k * 7u + e < PL_N; e++) v |= (uint32_t)pool_used(k * 7u + e) << e;
+                ed_b(v);
+            }
+            break;
+        }
         if (!na || a[0] > 7u) return;
         op = a[0] & 3u;
         lanes = a[0] >> 2;
@@ -990,7 +1028,7 @@ static int ed_p6(const uint8_t *f, uint32_t n)
                 song.rec ^= (uint8_t)(1u << song.sel); /* stopped starts the transport (live recording) */
                 ui.force = 1;
                 if ((song.rec >> song.sel) & 1u && !song.playing && !seq_counting())
-                    transport_req = 1;
+                    { lists_before_play(); transport_req = 1; }
             }
             o[k - 1u] = song.playing ? 1u : 0u;        /* (what was asked lands with the next audio block) */
             r = song.rec & 0x7Fu;

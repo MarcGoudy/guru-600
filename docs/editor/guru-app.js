@@ -513,7 +513,7 @@ const TX = {
         dlmac: "Saved. Open %s where you saved it, double-click the installer, then follow its three steps. The editor then works without Internet, from its own icon.",
         dlwin: "Saved. Unzip %s where you saved it, then double-click Guru-600 Editor.exe (if Windows warns: More info, then Run anyway). The editor then works without Internet, from its own icon.",
         nomidi: "This browser has no MIDI: use Chrome, Edge, Brave, Opera…", denied: "MIDI access was refused.", nodevice: "No FM-1 found: connect it by USB, with the Guru-600 firmware.",
-        oldfw: "This FM-1 needs the Guru-600 firmware.", connected: "FM-1 connected", disconnected: "FM-1 disconnected",
+        oldfw: "This FM-1 needs the Guru-600 firmware.", nosession: "The FM-1 is not in the network session yet: wait a few seconds, then click again.", connected: "FM-1 connected", disconnected: "FM-1 disconnected",
         save: "Save the current sound in place %s? The sound there now is replaced.", saved: "Saved in place %s", full: "The memory of the places is full (55 sounds).",
         notp6: "This track does not play a P600 sound.", orig: "Bring back the original sound of place %s?", origdone: "Original sound back",
         reset: "Bring back the 255 original sounds? Every sound you saved or imported is erased.", resetdone: "The 255 original sounds are back",
@@ -527,8 +527,8 @@ const TX = {
         dlmac: "C'est enregistré. Ouvrez %s là où vous l'avez enregistré, double-cliquez sur l'installateur, puis suivez ses trois étapes. L'éditeur fonctionne ensuite sans Internet, depuis sa propre icône.",
         dlwin: "C'est enregistré. Décompressez %s là où vous l'avez enregistré, puis double-cliquez sur Guru-600 Editor.exe (si Windows prévient : Informations complémentaires, puis Exécuter quand même). L'éditeur fonctionne ensuite sans Internet, depuis sa propre icône.",
         nomidi: "Ce navigateur n'a pas le MIDI : utilisez un navigateur compatible MIDI, Chrome, Edge, Brave, Opera…", denied: "L'accès au MIDI a été refusé.",
-        nodevice: "Aucun FM-1 trouvé : branchez-le en USB, avec le firmware Guru-600.", oldfw: "Ce FM-1 doit avoir le firmware Guru-600.",
-        connected: "FM-1 branché", disconnected: "FM-1 débranché",
+        nodevice: "Aucun FM-1 trouvé : branchez-le en USB, avec le firmware Guru-600.", oldfw: "Ce FM-1 doit avoir le firmware Guru-600.", nosession: "Le FM-1 n'est pas encore dans la session réseau : attendez quelques secondes, puis cliquez de nouveau.",
+        connected: "FM-1 branché", disconnected: "FM-1 déconnecté",
         save: "Enregistrer le son actuel à la place %s ? Le son qui s'y trouve est remplacé.", saved: "Enregistré à la place %s", full: "La mémoire des places est pleine (55 sons).",
         notp6: "Cette piste ne joue pas un son P600.", orig: "Rétablir le son d'origine de la place %s ?", origdone: "Son d'origine rétabli",
         reset: "Rétablir les 255 sons d'origine ? Tous les sons enregistrés ou importés sont effacés.", resetdone: "Les 255 sons d'origine sont rétablis",
@@ -610,9 +610,14 @@ async function connect(quiet = false) {   // quiet: at the opening, nothing said
   try { if (!access) { access = await navigator.requestMIDIAccess({ sysex: true }); access.onstatechange = onMidiState; } }
   catch (e) { return toast(tx("denied")); }
   const isF = (p) => /felucca|fm-?1|guru/i.test(p.name || "") && p.state !== "disconnected";
-  const input = [...access.inputs.values()].find(isF), output = [...access.outputs.values()].find(isF);
+  // (Guru-600 1.8) no FM-1 on USB: a Mac's network session (Audio MIDI Setup, "Session 1"), the FM-1 joined over Wi-Fi
+  const isN = (p) => /session|network|réseau|netzwerk|red|rete/i.test(p.name || "") && p.state !== "disconnected";
+  let input = [...access.inputs.values()].find(isF), output = [...access.outputs.values()].find(isF);
+  if (!input || !output) { input = [...access.inputs.values()].find(isN); output = [...access.outputs.values()].find(isN); }
   if (!input || !output) return quiet ? undefined : toast(tx("nodevice"));
+  const viaNet = !isF(input);                          // (1.8) over Wi-Fi MIDI: slower answers, now and then one lost
   const link = new Link(input, output, onPush);
+  link.slow = viaNet ? 3 : 1;
   link.onNote = farNote;
   const d = new Device(link);
   try {
@@ -624,7 +629,8 @@ async function connect(quiet = false) {   // quiet: at the opening, nothing said
     link.close();
     // (quiet, no answer: an FM-1 still starting, or the Guru-600 application booting: asked again, 30 s at most)
     if (quiet && /timeout/.test(e.message) && ++quietTries < 15) return void setTimeout(() => connect(true), 2000);
-    return quiet ? undefined : toast(/timeout/.test(e.message) ? tx("oldfw") : tx("noreply"));
+    return quiet ? undefined : toast(/timeout/.test(e.message) ? tx(viaNet ? "nosession" : "oldfw") : tx("noreply"));   // (1.8: over
+                                                                     // Wi-Fi, no answer: the FM-1 not in the session yet)
   }
   quietTries = 0;
   dev = d;
@@ -638,9 +644,10 @@ async function connect(quiet = false) {   // quiet: at the opening, nothing said
   showConn(true); toast(tx("connected"));
   majVerifier(dev.info.version);
   if (page !== "sound" && pageOpen[page]) pageOpen[page]();   // (the page shown read from the FM-1 now)
-  pinger = setInterval(() => { if (dev) dev.watch(true).catch(() => lost()); }, 1000);   // (WATCH lasts 3 s without a request: asked
+  let missed = 0;                                       // (1.8: over Wi-Fi, lost after 4 missed answers in a row, not 1)
+  pinger = setInterval(() => { if (dev) dev.watch(true).then(() => { missed = 0; }, () => { if (++missed >= (viaNet ? 4 : 1)) lost(); }); }, 1000);   // (WATCH lasts 3 s without a request: asked
                                                                                          // again each second, it never lapses)
-  morphPoller = setInterval(pollMorph, 30);     // (an MSTATE answer takes 1-2 ms on the FM-1)
+  morphPoller = setInterval(pollMorph, viaNet ? 200 : 30);   // (1.8: over Wi-Fi, 5 a second)     // (an MSTATE answer takes 1-2 ms on the FM-1)
 }
 // (Guru-600 1.0.2) le FM-1 annonce « GURU-600 1.0.2 (v1.6.1) » ; avant la 1.0.2 : « FELUCCA v1.6.1 », une version plus ancienne.
 // La dernière version publiée : la Release « Latest » de GitHub (sans réseau, ou sans réponse : rien n'est dit).
@@ -793,7 +800,22 @@ function showTransport(playing, armed) {
 }
 async function transport(op) {
   if (!dev) return toast(tx("offline"));
+  if (op === 2) return stopSure();
   try { const a = await dev.link.ask(true, 15, [op]); showTransport(a[0], a[1]); } catch (e) { toast(tx("noreply")); }
+}
+// (1.8, Marc 9/12: over Wi-Fi a STOP could be lost on the way and the song played on) STOP until the FM-1 says it is
+// stopped: STOP (2) does nothing to a FM-1 already stopped, so it is sent again; 0 only asks (playing, armed). The
+// stop lands with the FM-1's next audio block: asked again a moment later
+async function stopSure() {
+  if (!dev) return toast(tx("offline"));
+  const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+  for (let i = 0; i < 4; i++) {
+    try { await dev.link.ask(true, 15, [2]); } catch (e) {}
+    await pause(60 * (dev.link.slow || 1));
+    try { const a = await dev.link.ask(true, 15, [0]); showTransport(a[0], a[1]); if (!a[0]) return true; } catch (e) {}
+  }
+  toast(tx("noreply"));
+  return false;
 }
 document.getElementById("t-play").addEventListener("pointerdown", () => transport(1));
 document.getElementById("t-stop").addEventListener("pointerdown", () => transport(2));

@@ -103,10 +103,26 @@ static uint64_t wa_blk[(sizeof(struct wa_mem) + 7u) / 8u] __attribute__((section
 static uint8_t radio_wanted;                    /* the radio started (radio_on) */
 static volatile uint8_t nw_ble_out;             /* Bluetooth MIDI out: on while the radio runs */
 static void plat_yield_radio(void) { fm1_wdt_feed(); }   /* (a wait inside the stack: the watchdog; the main loop polls) */
+#if FM1B_WIFI
+#define NO_RING 64u                             /* (1.8) what goes out to Wi-Fi MIDI, for nm_send (the main loop) */
+static uint32_t no_buf[NO_RING];
+static volatile uint32_t no_w, no_r;
+static volatile uint8_t nm_live;                /* a Wi-Fi MIDI session is up */
+#endif
 static void nw_out_tap(uint32_t pkt)            /* usb.c midi_out_event: the main loop and the render */
 {
     uint32_t f;
-    if (!nw_ble_out || (pkt & 15u) < 8u) return;   /* (SysEx and the rest stay on USB) */
+    if ((pkt & 15u) < 8u) return;               /* (SysEx and the rest stay on USB) */
+#if FM1B_WIFI
+    if (nm_live && no_w - no_r < NO_RING) {     /* (1.8) to the Wi-Fi MIDI session too */
+        f = irq_save();
+        no_buf[no_w % NO_RING] = pkt;
+        RING_PUBLISH();
+        no_w++;
+        irq_restore(f);
+    }
+#endif
+    if (!nw_ble_out) return;
     f = irq_save();
     ble_midi_tap(pkt, TO_BLE_HOST);
     irq_restore(f);
@@ -132,6 +148,444 @@ static uint32_t nw_dhcp_t;                      /* (radio_poll: a failed DHCP's 
 static uint8_t nw_maxst;                        /* the furthest join step reached (wifi_own.c WC_*): nw_status */
 static uint8_t nw_bt_on = 1;                    /* Bluetooth as last given to the radio (radio_on starts it) */
 static uint8_t nw_asked;                        /* TURN ON BLUETOOTH? opened this power-on */
+#if FM1B_WIFI
+/* ---- Guru-600 1.8: MIDI over Wi-Fi (RTP-MIDI, Apple's "Network Session"). The session code below is Arctic Scream's
+ * net.c nm_* (Copyright (C) 2026 PolarPatch, GPL-3.0-only; from FM-1 Again, app/net.h, GPL-3.0-or-later), as the
+ * Guru-600 takes it: its name, its rings, and SysEx both ways (the editor without a cable: usb.c sysex_from_net, the
+ * replies by nw_sysex_out), which Arctic Scream leaves on USB. With an address (MENU > NETWORK JOIN's network, or
+ * HOTSPOT's own), the FM-1 looks for a session on the network (an mDNS question for _apple-midi._udp, from its own
+ * port so the answer comes back to it) and invites the first it finds: a Mac's (Audio MIDI Setup's network session), an
+ * iPhone's or iPad's (an app's). A computer may invite it too (its address, port 5004). Then what goes out on USB-MIDI
+ * goes there too (nw_out_tap), and what comes from it plays as MIDI in does (midi_enqueue, source 3). No journal. */
+#define NM_CTL 5004u                            /* the session's two ports: control, then data */
+#define NM_DATA 5005u
+#define NM_MDNS 0xE00000FBu                     /* 224.0.0.251:5353 */
+enum { NM_OFF, NM_SEARCH, NM_INV_CTL, NM_INV_DATA, NM_UP };
+static struct {
+    uint8_t st, tries, open;
+    uint32_t ip, addr;                          /* the peer's address; ours when the ports were opened */
+    uint16_t pctl, pdata, seq;                  /* its ports; our RTP sequence */
+    uint32_t token, ssrc, at, heard, ck_at;     /* (ms: the last thing sent, heard from it, the last sync) */
+    uint16_t qid;
+    uint16_t sxn;                               /* a SysEx message coming in pieces: its bytes so far */
+} nms;
+static const char NM_NAME[] = "Guru-600";
+#define NM_RING 64u
+static uint32_t nm_i_buf[NM_RING], nm_i_w, nm_i_r;   /* in (from wifi_poll), to midi_enqueue: both the main loop */
+static uint8_t nm_buf[600], nm_tmp[256], nm_inst[256], nm_sx[512];   /* (main loop only) */
+
+static uint8_t *nm_u16(uint8_t *p, uint32_t v) { p[0] = (uint8_t)(v >> 8); p[1] = (uint8_t)v; return p + 2; }
+static uint8_t *nm_u32(uint8_t *p, uint32_t v) { p = nm_u16(p, v >> 16); return nm_u16(p, v & 0xFFFFu); }
+static uint32_t nm_g16(const uint8_t *p) { return (uint32_t)p[0] << 8 | p[1]; }
+static uint32_t nm_g32(const uint8_t *p) { return nm_g16(p) << 16 | nm_g16(p + 2); }
+static uint64_t nm_now(void)                    /* the session's clock: 100 us steps (shifts: no 64-bit multiply) */
+{
+    uint64_t t = fm1_ms;
+    return (t << 3) + (t << 1);
+}
+static void nm_word(const char *w, uint16_t ours, uint16_t port, uint32_t token)   /* IN, OK, BY */
+{
+    uint8_t b[16 + sizeof NM_NAME], *p = b;
+    p = nm_u16(p, 0xFFFFu);
+    *p++ = (uint8_t)w[0];
+    *p++ = (uint8_t)w[1];
+    p = nm_u32(p, 2u);
+    p = nm_u32(p, token);
+    p = nm_u32(p, nms.ssrc);
+    if (w[0] != 'B') {
+        memcpy(p, NM_NAME, sizeof NM_NAME);
+        p += sizeof NM_NAME;
+    }
+    plat_net_udp_send(ours, nms.ip, port, b, (uint32_t)(p - b));
+}
+static void nm_ck(uint32_t count, const uint8_t *in)   /* a clock sync: count 0 starts it, 1 and 2 answer */
+{
+    uint8_t b[36], *p = b;
+    uint64_t t = nm_now();
+    int i;
+    p = nm_u16(p, 0xFFFFu);
+    *p++ = 'C';
+    *p++ = 'K';
+    p = nm_u32(p, nms.ssrc);
+    *p++ = (uint8_t)count;
+    *p++ = 0, *p++ = 0, *p++ = 0;
+    if (in) memcpy(p, in, 24);
+    else memset(p, 0, 24);
+    for (i = 0; i < 8; i++) p[8u * count + (uint32_t)i] = (uint8_t)(t >> (56 - 8 * i));
+    plat_net_udp_send(NM_DATA, nms.ip, nms.pdata, b, sizeof b);
+}
+static void nm_lost(void)
+{
+    nms.st = nms.open ? NM_SEARCH : NM_OFF;
+    nms.at = 0;
+    nm_live = 0;
+    nms.sxn = 0;
+    no_r = no_w;
+}
+/* a name in an mDNS message, read through its pointers into o as it goes on the wire; its length, 0 bad */
+static uint32_t nm_name(const uint8_t *m, uint32_t n, uint32_t at, uint8_t *o, uint32_t room, uint32_t *after)
+{
+    uint32_t len = 0, hops = 0;
+    int jumped = 0;
+    while (at < n) {
+        uint32_t l = m[at];
+        if ((l & 0xC0u) == 0xC0u) {
+            if (at + 1 >= n || ++hops > 8) return 0;
+            if (!jumped && after) *after = at + 2;
+            jumped = 1;
+            at = (l & 0x3Fu) << 8 | m[at + 1];
+            continue;
+        }
+        if (l > 63u || at + 1 + l > n || len + 1 + l + 1 > room) return 0;
+        memcpy(o + len, m + at, 1 + l);
+        len += 1 + l;
+        at += 1 + l;
+        if (!l) {
+            if (!jumped && after) *after = at;
+            return len;
+        }
+    }
+    return 0;
+}
+static void nm_ask(const uint8_t *name, uint32_t nlen, uint32_t type)   /* an mDNS question, answered to our port */
+{
+    uint8_t b[300], *p = b;
+    if (nlen + 16 > sizeof b) return;
+    p = nm_u16(p, nms.qid);
+    p = nm_u16(p, 0);
+    p = nm_u16(p, 1);
+    p = nm_u32(p, 0);
+    p = nm_u16(p, 0);
+    memcpy(p, name, nlen);
+    p += nlen;
+    p = nm_u16(p, type);
+    p = nm_u16(p, 0x8001u);                     /* IN, an answer to us alone */
+    plat_net_udp_send(NM_CTL, NM_MDNS, 5353, b, (uint32_t)(p - b));
+}
+static void nm_mdns(uint32_t src, const uint8_t *m, uint32_t n)   /* an answer: the session's port (SRV), or ask it */
+{
+    uint32_t i, at = 12, cnt, ilen = 0;
+    if (n < 12 || nm_g16(m) != nms.qid || !(m[2] & 0x80u) || nms.st != NM_SEARCH) return;
+    for (i = nm_g16(m + 4); i; i--) {           /* the questions again */
+        if (!nm_name(m, n, at, nm_tmp, sizeof nm_tmp, &at)) return;
+        at += 4;
+    }
+    cnt = nm_g16(m + 6) + nm_g16(m + 8) + nm_g16(m + 10);
+    for (i = 0; i < cnt && at < n; i++) {
+        uint32_t type, rl;
+        if (!nm_name(m, n, at, nm_tmp, sizeof nm_tmp, &at) || at + 10 > n) return;
+        type = nm_g16(m + at);
+        rl = nm_g16(m + at + 8);
+        at += 10;
+        if (at + rl > n) return;
+        if (type == 33u && rl >= 6u) {          /* SRV: the control port; the address is the one that answered */
+            nms.ip = src;
+            nms.pctl = (uint16_t)nm_g16(m + at + 4);
+            nms.pdata = (uint16_t)(nms.pctl + 1u);
+            nms.st = NM_INV_CTL, nms.tries = 0, nms.at = 0;
+            return;
+        }
+        if (type == 12u && !ilen)               /* PTR: the session's own name, to ask its SRV */
+            ilen = nm_name(m, n, at, nm_inst, sizeof nm_inst, 0);
+        at += rl;
+    }
+    if (ilen) nm_ask(nm_inst, ilen, 33u);
+}
+/* a SysEx message from Wi-Fi MIDI (the main loop) into the same frames as USB's (usb.c sysex_byte): not while USB is
+ * in the middle of one (dropped: the editor asks again) */
+static void sysex_from_net(const uint8_t *p, uint32_t n)
+{
+    uint32_t f = irq_save(), i;
+    if (!usb.sx_on) {
+        sx_from_net = 1;
+        for (i = 0; i < n; i++) sysex_byte(p[i]);
+        sx_from_net = 0;
+    }
+    irq_restore(f);
+}
+/* (Guru-600 1.8, 9/12: the emulator's first request lost) the Mac puts messages sent close together in one packet, and
+ * the editor's frame (usb.c sx_frame) holds one at a time: the short ones wait here, in order, and go one a main-loop
+ * pass as the frame is free (radio_poll); a long one (an upload's piece, sent alone) goes at once */
+#define NQ_N 6u
+#define NQ_LEN 64u
+static uint8_t nq_buf[NQ_N][NQ_LEN], nq_len[NQ_N], nq_r, nq_w;
+static void nq_put(const uint8_t *p, uint32_t n)
+{
+    if (n > NQ_LEN || (nq_r == nq_w && !sx_ready)) {   /* (long, or nothing waits and the frame is free: at once) */
+        sysex_from_net(p, n);
+        return;
+    }
+    if ((uint8_t)(nq_w - nq_r) >= NQ_N)
+        return;                                  /* (full: dropped, as before) */
+    memcpy(nq_buf[nq_w % NQ_N], p, n);
+    nq_len[nq_w % NQ_N] = (uint8_t)n;
+    nq_w++;
+}
+static void nq_pump(void)                        /* radio_poll: the next one, once the frame is free */
+{
+    if (nq_r != nq_w && !sx_ready) {
+        sysex_from_net(nq_buf[nq_r % NQ_N], nq_len[nq_r % NQ_N]);
+        nq_r++;
+    }
+}
+/* (Guru-600) the SysEx bytes in a command list: F0 .. F7 whole, or in pieces (F0 .. F0, F7 .. F0, F7 .. F7); a whole
+ * message goes to the editor's frames (usb.c sysex_from_net) */
+static uint32_t nm_sysex(const uint8_t *b, uint32_t at, uint32_t end)
+{
+    uint32_t s = at;
+    int cont = b[at] == 0xF7u;                  /* (a piece after the first) */
+    at++;
+    while (at < end && b[at] != 0xF7u && b[at] != 0xF0u && b[at] != 0xF4u) at++;
+    if (at >= end) { nms.sxn = 0; return end; }
+    if (!cont) { nms.sxn = 0; nm_sx[nms.sxn++] = 0xF0u; }
+    else if (!nms.sxn) return at + 1;            /* (a piece of one we did not see start) */
+    for (s++; s < at && nms.sxn < sizeof nm_sx - 1u; s++) nm_sx[nms.sxn++] = b[s];
+    if (b[at] == 0xF7u) {                       /* the end: the whole message */
+        nm_sx[nms.sxn++] = 0xF7u;
+        nq_put(nm_sx, nms.sxn);
+        nms.sxn = 0;
+    } else if (b[at] == 0xF4u)
+        nms.sxn = 0;                             /* (cancelled) */
+    return at + 1;
+}
+static void nm_midi_in(const uint8_t *b, uint32_t n)   /* the MIDI in a data packet, queued for radio_poll */
+{
+    uint32_t at, len, end, st = 0;
+    int first = 1, z;
+    if (n < 13 || (b[0] & 0xC0u) != 0x80u) return;
+    at = 12u + 4u * (b[0] & 15u);
+    if (at >= n) return;
+    z = b[at] & 0x20;
+    if (b[at] & 0x80u) {
+        if (at + 1 >= n) return;
+        len = (b[at] & 15u) << 8 | b[at + 1];
+        at += 2;
+    } else
+        len = b[at++] & 15u;
+    end = at + len < n ? at + len : n;
+    while (at < end) {
+        uint32_t d, c, k;
+        if (!first || z)                        /* a delta time: up to four bytes */
+            for (k = 0; k < 4u && at < end; k++)
+                if (!(b[at++] & 0x80u)) break;
+        first = 0;
+        if (at >= end) break;
+        if (b[at] == 0xF0u || (b[at] == 0xF7u && nms.sxn)) {   /* SysEx (Guru-600: to the editor) */
+            at = nm_sysex(b, at, end);
+            st = 0;
+            continue;
+        }
+        if (b[at] & 0x80u) st = b[at++];
+        if (st == 0xF0u || st == 0xF7u) {
+            while (at < end && b[at] != 0xF7u && b[at] != 0xF0u && b[at] != 0xF4u) at++;
+            at++;
+            st = 0;
+            continue;
+        }
+        if (!st) break;
+        c = st >= 0xF8u || st == 0xF6u ? 0u : st == 0xF2u || st < 0xC0u || (st & 0xF0u) == 0xE0u ? 2u : 1u;
+        if (at + c > end) break;
+        d = (st >> 4) | st << 8;                /* (a USB-MIDI packet: its code index, as midi_enqueue takes it) */
+        if (c > 0u) d |= (uint32_t)b[at] << 16;
+        if (c > 1u) d |= (uint32_t)b[at + 1] << 24;
+        if (st >= 0xF8u) d = 0xFu | st << 8;    /* (real time: one byte, CIN F) */
+        at += c;
+        if (st >= 0xF0u && st < 0xF8u) st = 0;
+        if (nm_i_w - nm_i_r < NM_RING) nm_i_buf[nm_i_w++ % NM_RING] = d;
+    }
+}
+static void nm_rx(void *ctx, uint32_t src, uint16_t sport, const uint8_t *p, uint32_t n, int64_t at_us)
+{
+    uint32_t data = (uint32_t)(uintptr_t)ctx;
+    (void)at_us;
+    if (!data && sport == 5353u) {
+        nm_mdns(src, p, n);
+        return;
+    }
+    if (n >= 4 && p[0] == 0xFF && p[1] == 0xFF) {   /* the session's words */
+        if (p[2] == 'I' && p[3] == 'N' && n >= 16) {   /* invited: yes (one session: a new one takes its place) */
+            if (!data || src != nms.ip) {
+                nms.ip = src, nms.pctl = sport, nms.pdata = (uint16_t)(sport + 1u);
+                nms.st = NM_INV_DATA, nms.tries = 0, nms.at = fm1_ms, nms.heard = fm1_ms;
+                nm_live = 0;
+            } else {
+                nms.pdata = sport, nms.st = NM_UP, nms.ck_at = 0, nms.heard = fm1_ms;
+                nm_live = 1;
+            }
+            nm_word("OK", data ? NM_DATA : NM_CTL, sport, nm_g32(p + 8));
+            return;
+        }
+        if (src != nms.ip) return;
+        nms.heard = fm1_ms;
+        if (p[2] == 'O' && p[3] == 'K' && n >= 16 && nm_g32(p + 8) == nms.token) {
+            if (nms.st == NM_INV_CTL)
+                nms.st = NM_INV_DATA, nms.tries = 0, nms.at = 0;
+            else if (nms.st == NM_INV_DATA && data)
+                nms.st = NM_UP, nms.ck_at = 0, nm_live = 1;
+        } else if ((p[2] == 'N' && p[3] == 'O') || (p[2] == 'B' && p[3] == 'Y'))
+            nm_lost();
+        else if (p[2] == 'C' && p[3] == 'K' && n >= 36 && data && p[8] < 2u)
+            nm_ck(p[8] + 1u, p + 12);
+        return;
+    }
+    if (data && src == nms.ip && nms.st == NM_UP) {
+        nms.heard = fm1_ms;
+        nm_midi_in(p, n);
+    }
+}
+static void nm_header(uint8_t *b, uint32_t len)  /* an RTP-MIDI packet's 14 bytes: the long command list, B set */
+{
+    b[0] = 0x80, b[1] = 0x61;
+    nm_u16(b + 2, nms.seq++);
+    nm_u32(b + 4, (uint32_t)nm_now());
+    nm_u32(b + 8, nms.ssrc);
+    b[12] = (uint8_t)(0x80u | len >> 8);
+    b[13] = (uint8_t)len;
+}
+static void nm_send(void)                       /* what went out since the last pass: one RTP-MIDI packet */
+{
+    uint8_t *b = nm_buf, *p = b + 14;
+    uint32_t len, w = no_w;
+    while (no_r != w) {
+        uint32_t pk = no_buf[no_r % NO_RING], st = pk >> 8 & 0xFFu, c;
+        if (st >= 0x80u && (st < 0xF0u || st >= 0xF8u)) {
+            c = st >= 0xF8u ? 0u : (st & 0xF0u) == 0xC0u || (st & 0xF0u) == 0xD0u ? 1u : 2u;
+            if (p + 2 + c > b + sizeof nm_buf) break;
+            if (p != b + 14) *p++ = 0;          /* (a delta time of none) */
+            *p++ = (uint8_t)st;
+            if (c > 0u) *p++ = (uint8_t)(pk >> 16 & 0x7Fu);
+            if (c > 1u) *p++ = (uint8_t)(pk >> 24 & 0x7Fu);
+        }
+        no_r++;
+    }
+    len = (uint32_t)(p - (b + 14));
+    if (!len) return;
+    nm_header(b, len);
+    plat_net_udp_send(NM_DATA, nms.ip, nms.pdata, b, 14u + len);
+}
+/* (1.8) lcd.c lcd_blit, between the screen's parts (the main loop, out of radio_poll): what waits for the session goes
+ * out now, not after the frame (a full redraw: ~45 ms). Sending only: nothing comes in here (no state changes mid-draw) */
+static void nx_flush(void);
+static void radio_quick(void)
+{
+    if (nm_live && nms.st == NM_UP) {
+        if (no_r != no_w)
+            nm_send();
+        nx_flush();                              /* (the screen's strip just drawn, gathered) */
+    }
+}
+/* (Guru-600) usb.c ota_wire_send, a request that came over Wi-Fi: the reply, F0 .. F7. 0 sent, -1 not.
+ * (1.8, Screen and the emulator without a cable) a datagram is 512 bytes at most (wifi_own.c OWN_UDP_MAX), 498 of MIDI
+ * after the header: a longer message goes in pieces, one a packet, as RTP-MIDI cuts SysEx (RFC 6295): F0 .. F0, then
+ * F7 .. F0, then F7 .. F7 (the receiver joins them; usb.c's nm_sysex does the same for what comes in) */
+#define NM_MAX 498u
+/* (9/12, measured on the FM-1 while playing: ~240 packets a second, each with its own cost whatever its size, the FM-1
+ * busy sending up to 0.7 s a second) the short messages are gathered into one packet, one after another (a delta time
+ * of none between them, RFC 6295), sent when the next would not fit, between the screen's strips (radio_quick) and at
+ * each main-loop pass (radio_poll): a tenth of the packets, or fewer */
+static uint8_t nx_buf[14u + NM_MAX];
+static uint32_t nx_len;
+static uint32_t nx_us_all;                       /* (screen_mirror.c) us spent sending them, ever (wraps) */
+static uint32_t nx_us16, nx_st_us;               /* (screen_mirror.c) us a byte on the air, 16ths, running mean; us sending */
+static void nx_flush(void)
+{
+    if (nx_len && nm_live && nms.st == NM_UP) {
+        uint32_t t0 = fm1_ticks(), us;
+        nm_header(nx_buf, nx_len);
+        plat_net_udp_send(NM_DATA, nms.ip, nms.pdata, nx_buf, 14u + nx_len);
+        us = (fm1_ticks() - t0) / FM1_TICKS_PER_US;
+        nx_st_us += us;
+        nx_us_all += us;
+        if (nx_len >= 128u) {
+            uint32_t v = us * 16u / nx_len;
+            nx_us16 = nx_us16 ? nx_us16 - nx_us16 / 8u + v / 8u : v;
+        }
+    }
+    nx_len = 0;
+}
+static int nw_sysex_out(const uint8_t *p, uint32_t n)
+{
+    uint32_t i = 0;
+    if (!nm_live || nms.st != NM_UP || n < 2u || p[0] != 0xF0u) return -1;
+    if (n < NM_MAX) {                            /* short: gathered */
+        if (nx_len && nx_len + 1u + n > NM_MAX) nx_flush();
+        if (nx_len) nx_buf[14u + nx_len++] = 0;  /* (the delta time before a command after the first) */
+        memcpy(nx_buf + 14u + nx_len, p, n);
+        nx_len += n;
+        return 0;
+    }
+    nx_flush();                                  /* (what was waiting first, in order) */
+    nm_send();
+    while (i < n) {
+        uint8_t *o = nm_buf + 14;
+        uint32_t k, len = 0, last;
+        if (i) o[len++] = 0xF7u;                 /* (a piece after the first) */
+        k = n - i;
+        last = k <= NM_MAX - len;
+        if (!last) k = NM_MAX - len - 1u;        /* (room for the F0 that says "more to come") */
+        memcpy(o + len, p + i, k);
+        len += k;
+        i += k;
+        if (!last) o[len++] = 0xF0u;
+        nm_header(nm_buf, len);
+        if (plat_net_udp_send(NM_DATA, nms.ip, nms.pdata, nm_buf, 14u + len)) return -1;
+    }
+    return 0;
+}
+static void nm_tick(void)                       /* main loop (radio_poll) */
+{
+    uint32_t now = fm1_ms, addr = radio_wanted && nw_wifi_get() ? plat_wifi_addr() : 0u;
+    if (!nms.ssrc) nms.ssrc = 0x47360000u ^ now * 2654435761u;
+    if (nms.open && addr != nms.addr) {           /* the network gone or changed: the ports go too */
+        if (nms.st == NM_UP) nm_word("BY", NM_CTL, nms.pctl, nms.token);
+        plat_net_udp_close(NM_CTL);
+        plat_net_udp_close(NM_DATA);
+        nms.open = 0;
+        nm_lost();
+    }
+    if (addr && !nms.open) {
+        if (plat_net_udp_open(NM_CTL, nm_rx, (void *)0) == 0 && plat_net_udp_open(NM_DATA, nm_rx, (void *)1) == 0) {
+            nms.open = 1, nms.addr = addr, nms.st = NM_SEARCH, nms.at = 0;
+        } else {
+            plat_net_udp_close(NM_CTL);
+            return;
+        }
+    }
+    switch (nms.st) {
+    case NM_SEARCH:                             /* ask every 2 s */
+        if (!nms.at || now - nms.at >= 2000u) {
+            static const uint8_t Q[] = "\013_apple-midi\004_udp\005local";
+            nms.at = now;
+            nms.qid = (uint16_t)(now | 1u);
+            nm_ask(Q, sizeof Q, 12u);
+        }
+        break;
+    case NM_INV_CTL:
+    case NM_INV_DATA:                           /* invite, once a second, five times */
+        if (!nms.at || now - nms.at >= 1000u) {
+            if (nms.tries++ >= 5u) {
+                nm_lost();
+                break;
+            }
+            nms.at = now;
+            if (nms.tries == 1u && nms.st == NM_INV_CTL) nms.token = now * 2246822519u + 1u;
+            if (nms.st == NM_INV_CTL) nm_word("IN", NM_CTL, nms.pctl, nms.token);
+            else nm_word("IN", NM_DATA, nms.pdata, nms.token);
+        }
+        break;
+    case NM_UP:
+        nm_send();
+        if (!nms.ck_at || now - nms.ck_at >= 5000u) {   /* a sync every 5 s: its answers say it is there */
+            nms.ck_at = now;
+            nm_ck(0, 0);
+        }
+        if (now - nms.heard > 30000u) nm_lost(); /* nothing heard for 30 s: gone */
+        break;
+    default:
+        break;
+    }
+}
+#endif
 static void radio_poll(void)                    /* main.c: the main loop, every pass (and its UI wait) */
 {
     uint32_t pkt, from, f, n = 0, bt = !(ui_prefs3 & (PREF_BT_OFF >> 24));
@@ -167,6 +621,16 @@ static void radio_poll(void)                    /* main.c: the main loop, every 
     lk_tick();
 #endif
 #if FM1B_WIFI
+    nm_tick();                                  /* (1.8) Wi-Fi MIDI: the session, what goes out */
+    nq_pump();                                  /* .. its SysEx waiting for the editor's frame */
+    nx_flush();                                 /* .. and what was gathered to go out */
+    n = 0;
+    while (nm_i_r != nm_i_w && n++ < 32u) {     /* .. what came in: as MIDI in (source 3, as Bluetooth's) */
+        pkt = nm_i_buf[nm_i_r++ % NM_RING];
+        f = irq_save();
+        midi_enqueue(pkt, 3u);
+        irq_restore(f);
+    }
     if (wc.st > nw_maxst && wc.st < WC_FAIL)    /* (the network's status: how far a join went) */
         nw_maxst = wc.st;
     if (wc.st == WC_UP && wl.on && wl.ip.dhcp_state == WIFI_IP_DHCP_FAILED) {   /* no address: asked again 3 s on (the */
@@ -445,7 +909,7 @@ static uint32_t nw_sig(void)
     return radio_wanted ? (uint32_t)plat_wifi_state() * 7u + plat_wifi_ip() + (uint32_t)plat_wifi_ap_state() * 31u +
                           (lk.on && plat_link_on() ? plat_link_peers() * 131u + 1u : 0u) : 0u;
 }
-static const char *nw_row(uint32_t k)           /* 0 NETWORK, 1 ADDRESS, 2 PASSWORD, 3 LINK */
+static const char *nw_row(uint32_t k)           /* 0 NETWORK, 1 ADDRESS, 2 PASSWORD, 3 LINK, 4 MIDI (1.8: the session) */
 {
     static char s[34];
     char t[34];
@@ -453,6 +917,11 @@ static const char *nw_row(uint32_t k)           /* 0 NETWORK, 1 ADDRESS, 2 PASSW
     uint32_t ip = st == WIFI_CONNECTED ? plat_wifi_ip() : 0u;
     char *p;
     s[0] = 0;
+#if FM1B_WIFI
+    if (k == 4u)
+        return !radio_wanted || !nms.open ? "NO NETWORK" : nms.st == NM_UP ? "CONNECTED" :
+               nms.st == NM_INV_CTL || nms.st == NM_INV_DATA ? "INVITING" : "SEARCHING";
+#endif
     if (k == 3u)
         return (uint32_t)song.g[G_CLOCK] != CK_LINK ? "CLK NOT LINK" : !radio_wanted || !plat_link_on() ? "NO NETWORK" :
                !plat_link_peers() ? "ALONE" : (nw_u(s, plat_link_peers()), nw_s(s + str_len(s), " PEERS"), s);

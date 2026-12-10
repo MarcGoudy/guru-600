@@ -408,6 +408,7 @@ static void fm1_main(void)
         felucca_dbg.stage = 1;
         ui_input();
         settings_poll();                              /* queued settings save: only while stopped */
+        lists_poll();                                 /* Guru-600 1.8: the song's next patterns, the waiting copies */
         autosave_poll();                              /* (1.2) the music, stopped and idle: project.c */
 #if FELUCCA_P600
         p600_store_poll();                            /* the imported programs, stopped (p600_store.c) */

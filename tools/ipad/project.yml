@@ -1,0 +1,27 @@
+# Guru-600 Screen for iPad (5/12/2026): the Xcode project, made by XcodeGen (brew install xcodegen; xcodegen in this folder)
+name: GuruScreen
+options:
+  bundleIdPrefix: fr.marcmasse
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  GuruScreen:
+    type: application
+    platform: iOS
+    sources: [GuruScreen]
+    settings:
+      base:
+        PRODUCT_NAME: "Guru-600 Screen"
+        PRODUCT_BUNDLE_IDENTIFIER: fr.marcmasse.guru-600-screen
+        MARKETING_VERSION: "1.6.0"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UIRequiresFullScreen: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_CFBundleDisplayName: "Guru Screen"
+        INFOPLIST_KEY_LSApplicationCategoryType: "public.app-category.music"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SWIFT_VERSION: "5.0"

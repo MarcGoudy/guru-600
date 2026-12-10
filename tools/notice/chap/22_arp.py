@@ -2,7 +2,7 @@
 CH("arp", "The arpeggiator", "L'arpégiateur",
  P2("The arpeggiator plays the notes you hold one after the other, in time with the tempo. Press <b>ARP</b>. It acts on the selected track, with any engine. Set MODE to OFF to play normally again.",
     "L'arpégiateur joue l'une après l'autre les notes tenues, en rythme avec le tempo. Appuyez sur <b>ARP</b>. Il agit sur la piste choisie, avec n'importe quel moteur. Réglez MODE sur OFF pour revenir au jeu normal.") +
- page("flt", "shots/pg_arp1.png", "ARP 1/2", "ARP 1/2", "The pattern and its speed.", "Le motif et sa vitesse.",
+ page("flt", "shots/pg_arp1.png", "ARP 1/2", "ARP 1/2", "The pattern and its speed.", "Le pattern et sa vitesse.",
       [("MODE", "OFF, UP, DN, UPDN, RND, ORD (the order you pressed them), REPEAT, and for chords DNUP, UP+8, CONV, DIVG, PINKY, THUMB, WALK, CHORD.", "OFF, UP, DN, UPDN, RND, ORD (l'ordre d'appui), REPEAT, et pour les accords DNUP, UP+8, CONV, DIVG, PINKY, THUMB, WALK, CHORD.", "15 modes", "15 modes"),
        ("RATE", "The note value of each step, 4 bars to 1/32.", "La valeur de chaque note, de 4 mesures à 1/32.", "10 values", "10 valeurs"),
        ("OCT", "How many octaves it climbs.", "Le nombre d'octaves parcourues.", "1–4", "1–4"),

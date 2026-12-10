@@ -1,21 +1,25 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Guru-600 editor: the PROJECTS page: the four projects A..D (the four tracks, their steps, the song, the automation:
+// Guru-600 editor: the PROJECTS page: the eight projects A..H (1.8; the four tracks, their sounds, the song, the automation:
 // Felucca's PROJECT, 9) and the 32 USER sounds (a sound and its 16-step pattern: UP_LIST 16, UP_STORE 19, UP_LOAD 20,
 // UP_ERASE 21), these on the selected track.
 "use strict";
 
-let projUsed = [true, true, true, false], userList = Array.from({ length: 32 }, (_, i) => (i < 5 ? { used: true, engine: [14, 14, 0, 12, 10][i],
+let projUsed = [true, true, true, false, false, false, false, false], userList = Array.from({ length: 32 }, (_, i) => (i < 5 ? { used: true, engine: [14, 14, 0, 12, 10][i],
   name: ["MY BASS", "WARM PAD", "SAW LEAD", "E.PIANO", "BEAT 1"][i] } : { used: false, engine: 0, name: "" })), userSel = 0;
 
 // the PROJECTS page uses its space: larger letters and buttons on the cards, the hint readable and centred, the
 // buttons under USER SOUNDS level (ERASE had the SOUND page's margin)
-document.head.insertAdjacentHTML("beforeend", "<style>#usersec #u-erase { margin-top: 0; }.ub { align-items: center; } .ub .btn { height: 46px; font-size: 19px; }.pj { gap: 22px; padding: 0 20px; } .pj .pl { font-size: 66px; width: 58px; } .pj .ps { font-size: 23px; }.pj .pb { gap: 10px; } .pj .btn { width: 104px; height: 48px; font-size: 20px; }.phint { font-size: 14px; text-align: center; padding: 6px 14px 12px; }.urow .nm { font-size: 17px; }</style>");
+document.head.insertAdjacentHTML("beforeend", "<style>#usersec #u-erase { margin-top: 0; }.ub { align-items: center; } .ub .btn { height: 46px; font-size: 19px; }.pj { gap: 18px; padding: 0 16px; } .pj .pl { font-size: 46px; width: 44px; } .pj .ps { font-size: 20px; }.pj .pb { gap: 10px; } .pj .btn { width: 104px; height: 40px; font-size: 18px; }.phint { font-size: 14px; text-align: center; padding: 6px 14px 12px; }.urow .nm { font-size: 17px; }</style>");
+// (1.8, 9/12) the projects' colours, A..D: they were guru-song.js's before 1.8 (its rewrite for the lists dropped them,
+// and the page was never built)
+const SLOTC = ["var(--osc)", "var(--lfo)", "var(--env)", "var(--pm)", "var(--mph)", "var(--ext)", "var(--flt)", "var(--vce)", "#6b675e"];
+const PJ_N = 8, PJ_L = "ABCDEFGH";
 (function buildProjects() {
   const pr = h("div", "sec"); pr.id = "projsec"; pr.dataset.page = "projects"; pr.style.setProperty("--c", "var(--snd)");
-  pr.innerHTML = `<div class="ttl">PROJECTS</div><div class="bd projbd">${["A", "B", "C", "D"].map((l, k) =>
+  pr.innerHTML = `<div class="ttl">PROJECTS</div><div class="bd projbd">${[...PJ_L].map((l, k) =>
     `<div class="pj" data-k="${k}" style="--sc:${SLOTC[k]}"><div class="pl">${l}</div><div class="ps"></div>` +
     `<div class="pb"><div class="btn psave">SAVE</div><div class="btn pload">LOAD</div></div></div>`).join("")}</div>` +
-    `<div class="phint">A PROJECT HOLDS THE FOUR TRACKS: THEIR SOUNDS, STEPS AND AUTOMATION, THE MIX AND THE SONG.<br>THE SONG PLAYS ITS SECTIONS FROM THESE SLOTS.</div>`;
+    `<div class="phint"><span>A PROJECT HOLDS THE FOUR TRACKS: THEIR SOUNDS, STEPS AND AUTOMATION, THE MIX AND THE SONG.</span> <span>THE 126 PATTERNS ARE SHARED BY THE EIGHT PROJECTS.</span></div>`;
   abs(pr, 12, 155, 560, 773);
   const us = h("div", "sec"); us.id = "usersec"; us.dataset.page = "projects"; us.style.setProperty("--c", "var(--snd)");
   us.innerHTML = `<div class="ttl">USER SOUNDS</div><div class="bd userbd"><div id="userlist"></div>` +
@@ -40,14 +44,14 @@ userListEl.addEventListener("dblclick", (e) => { const r = e.target.closest(".ur
 document.querySelectorAll("#projsec .pj").forEach((e, k) => {
   e.querySelector(".psave").addEventListener("click", async () => {
     if (!dev) return toast(tx("offline"));
-    if (projUsed[k] && !await uiConfirm(tx("projover", "ABCD"[k]))) return;
-    try { const a = await dev.link.ask(false, 9, [1, k], (r) => r[0] === 1 && r[1] === k, 4000); projUsed[k] = !!a[2]; drawProjects(); toast(tx("projsaved", "ABCD"[k])); }
+    if (projUsed[k] && !await uiConfirm(tx("projover", PJ_L[k]))) return;
+    try { const a = await dev.link.ask(false, 9, [1, k], (r) => r[0] === 1 && r[1] === k, 4000); projUsed[k] = !!a[2]; drawProjects(); toast(tx("projsaved", PJ_L[k])); }
     catch (er) { toast(tx("projfail")); }
   });
   e.querySelector(".pload").addEventListener("click", async () => {
     if (!dev) return toast(tx("offline"));
-    if (!projUsed[k] || !await uiConfirm(tx("projload", "ABCD"[k]))) return;
-    try { await dev.link.ask(false, 9, [0, k], (r) => r[0] === 0 && r[1] === k, 3000); dirty = false; await reloadAll(); toast(tx("projloaded", "ABCD"[k])); }
+    if (!projUsed[k] || !await uiConfirm(tx("projload", PJ_L[k]))) return;
+    try { await dev.link.ask(false, 9, [0, k], (r) => r[0] === 0 && r[1] === k, 3000); dirty = false; await reloadAll(); toast(tx("projloaded", PJ_L[k])); }
     catch (er) { toast(tx("noreply")); }
   });
 });
@@ -92,7 +96,7 @@ async function userRead() {   // UP_LIST: start, count, total, per slot used, en
 async function projRead() {
   if (!dev) return;
   if (dev.info && dev.info.engines) engNames = dev.info.engines;
-  for (let k = 0; k < 4; k++) projUsed[k] = !!(await dev.link.ask(false, 9, [2, k], (r) => r[0] === 2 && r[1] === k))[2];
+  for (let k = 0; k < PJ_N; k++) projUsed[k] = !!(await dev.link.ask(false, 9, [2, k], (r) => r[0] === 2 && r[1] === k))[2];
   await userRead();
 }
 pageOpen.projects = () => { drawProjects(); if (dev) projRead().catch((e) => console.warn(e)); };

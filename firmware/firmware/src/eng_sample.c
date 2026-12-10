@@ -38,25 +38,23 @@ static uint32_t pow2_q16(int32_t d16)
 }
 
 /* ---- user sample slots (loaded from the web editor into flash, see web/EDITOR_PROTOCOL.md)
- * 3 slots of 80 KiB at flash 0xA0000.. (Felucca data region), read through the plain XIP
+ * 2 slots of 80 KiB at flash 0xA0000.. (Felucca data region), read through the plain XIP
  * window. Slot = header (magic, count, name, data length, CRC32) + up to 16 zones in the
- * smp_zone_t layout (off relative to the slot's data at +512) + IMA ADPCM data. */
+ * smp_zone_t layout (off relative to the slot's data at +512) + IMA ADPCM data.
+ * Guru-600 1.8 (9/12/2026, Marc): USR3 retired, its flash (0xC8000..) the pattern pool's. Its SET / SRC value stays
+ * (SMP_USER_NAMED: what a sound or a project was saved with stays valid), an empty slot for good (the missing sample's
+ * sine, as an empty USR1), hidden from the knobs (params.c enum_orig). The P600's imported programs keep their two
+ * sectors at 0xD9000 / 0xDA000 (storage.c OBJ_P600), outside the slots now. */
 #include "../hal/fm1_xip.h"   /* relative: hostsim includes this file too */
-#define SMP_USER_SLOTS 3
+#define SMP_USER_SLOTS 2                            /* the slots in flash (uploads, scans, backups, SLICE's records) */
+#define SMP_USER_NAMED 3                            /* USR1..USR3 in SET / SRC (USR3 retired: never scanned, empty) */
 #define SMP_USER_BASE 0xA0000u
 #define SMP_USER_SIZE 0x14000u
 #define SMP_USER_DATA 512u
 #define SMP_USER_MAGIC 0x504D5346u                  /* "FSMP" */
-#if FELUCCA_P600
-/* the P600 build keeps its imported programs in the 3rd slot's 18th and 19th sectors (storage.c OBJ_P600): that slot's
- * data ends before them (68 KiB of sample data instead of 79.5); its last sector, the slices' record, stays its own */
-#define SMP_SLOT_END(k) ((k) == 2u ? 17u * 4096u : SMP_USER_SIZE)   /* (17 sectors) */
-#define SMP_SLOT_KEEP(k, sec) ((k) == 2u && ((sec) == 17u || (sec) == 18u))   /* sectors an erase leaves */
-#else
 #define SMP_SLOT_END(k) SMP_USER_SIZE
 #define SMP_SLOT_KEEP(k, sec) 0
-#endif
-#define SMP_NALL (SMP_NSETS + SMP_USER_SLOTS)
+#define SMP_NALL (SMP_NSETS + SMP_USER_NAMED)
 typedef struct {
     uint32_t magic;
     uint16_t version;
@@ -65,8 +63,8 @@ typedef struct {
     uint32_t data_len, crc, rsv2[2];
     smp_zone_t zone[16];
 } smp_user_hdr_t;                                   /* 32 + 16 x 28 = 480 B, data at +512 */
-static smp_zone_t usr_zone[SMP_USER_SLOTS][16];     /* RAM copy, off rebased onto SMP_DATA */
-static uint8_t usr_nz[SMP_USER_SLOTS];
+static smp_zone_t usr_zone[SMP_USER_NAMED][16];     /* RAM copy, off rebased onto SMP_DATA (USR3's: always empty) */
+static uint8_t usr_nz[SMP_USER_NAMED];
 static const char *const SMP_ALL_NAMES[SMP_NALL] = {SMP_SET_NAMES_INIT, "USR1", "USR2", "USR3"};
 
 #ifndef SMP_USER_XIP                                /* host tests: a RAM image of the slots */
@@ -134,7 +132,7 @@ static int smp_set_missing(uint32_t si)
 {
     if (si < SMP_NSETS)
         return !SMP_ZONES[SMP_SETS[si].z0].n;
-    return !usr_nz[(si - SMP_NSETS) % SMP_USER_SLOTS];
+    return !usr_nz[(si - SMP_NSETS) % SMP_USER_NAMED];
 }
 
 /* zone index in a voice: < 0x8000 built-in, else 0x8000 | slot << 5 | zone */

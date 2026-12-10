@@ -18,7 +18,7 @@
 <img src="https://img.shields.io/badge/languages-7-8b5cf6?style=flat-square" alt="7 languages">
 </p>
 
-<p align="center"><b>New in 1.7: Bluetooth MIDI, Wi-Fi, Ableton Link and m-bootloader, natively built in.</b> Play the FM-1 with no cable from an iPad, a phone or a computer, and in time with Ableton Live and every Link app.</p>
+<p align="center"><b>New in 1.8: eight projects and 126 patterns, songs, chord follow, and wireless from end to end.</b> The editor and the emulator now connect to the FM-1 over Wi-Fi, with no cable.</p>
 
 <br>
 
@@ -35,7 +35,24 @@
 
 <br>
 
-## New in 1.7: wireless
+## New in 1.8
+
+<table>
+<tr>
+<td width="33%" valign="top" align="center"><img src="media/n-song.webp" width="240" alt="GLO › SONG"><br><br><b>Patterns and songs</b><br><sub>126 patterns shared by eight projects, a 16-entry list per track, songs that run through the lists, and patterns switched while playing, on the bar or at once.</sub></td>
+<td width="33%" valign="top" align="center"><img src="media/n-follow.webp" width="240" alt="SEL › FOLLOW"><br><br><b>Chord follow</b><br><sub>A bass line or an arpeggio written once follows the chords another track plays: written in C, it moves to F, then to G, along with them.</sub></td>
+<td width="33%" valign="top" align="center"><img src="media/n-midi-wifi.webp" width="240" alt="MENU › NETWORK › MIDI"><br><br><b>Wireless, end to end</b><br><sub>MIDI also travels over Wi-Fi: the editor and the emulator connect to the FM-1 without a cable, and a keyboard on its MIDI socket goes wireless too.</sub></td>
+</tr>
+<tr>
+<td width="33%" valign="top" align="center"><img src="media/n-projects.webp" width="240" alt="SAVE › PROJECT"><br><br><b>Eight projects</b><br><sub>Eight slots, A to H: each project keeps a whole song, with its sounds, tempo and mix. The pattern pool is compressed to make room.</sub></td>
+<td width="33%" valign="top" align="center"><img src="media/n-editor.webp" width="240" alt="SEQUENCER"><br><br><b>A clearer editor</b><br><sub>The tabs in three color families, and on SEQUENCER the pattern you write, PATTERN ▶ 12: one click to choose another.</sub></td>
+<td width="33%" valign="top" align="center"><img src="media/n-env-fm6.webp" width="240" alt="ENV"><br><br><b>FM6 and the ENV page</b><br><sub>On an FM6 track, the ENV page says it does nothing: each FM6 sound has its own envelope.</sub></td>
+</tr>
+</table>
+
+<br>
+
+## Since 1.7: wireless
 
 <table>
 <tr>
@@ -134,7 +151,7 @@ No: a new version keeps your sounds, projects and settings. The editor tells you
 <details>
 <summary><b>Does the editor work without the cable?</b></summary>
 <br>
-Not yet: the editor talks to the FM-1 over USB. Bluetooth carries notes, knobs and the clock; Wi-Fi carries Ableton Link. The editor without a cable is planned for a coming update.
+Yes, since 1.8: over Wi-Fi, through a Mac's network MIDI session (Audio MIDI Setup). The emulator connects the same way; Screen needs the USB cable. Updating the firmware still goes through the cable.
 </details>
 
 <details>

@@ -42,14 +42,16 @@ static int motion_recording(void)
 static int motion_capacity(void)
 {
     int bad = 0; ui_power_on();
-    for (uint32_t i = 0; i < MOTION_MAX; i++)          /* (128 since 1.2: two ids on each of the 64 steps) */
+    for (uint32_t i = 0; i < MOTION_TRK; i++)          /* (Guru-600 1.8: a track holds a pattern's 63) */
         bad += motion_set_event(&trk[0], i % NSTEP, i < NSTEP ? P_REV : P_DLY, (int16_t)(i % NSTEP));
     motion_store_t saved = motion;
-    bad += check("full event pool refuses append without overwriting earlier events", motion_set_event(&trk[1], 0, P_REV, 90) == 2 &&
+    bad += check("a full track refuses append without overwriting earlier events", motion_set_event(&trk[0], 63, P_DLY, 90) == 2 &&
         !memcmp(&motion, &saved, sizeof saved));
-    bad += check("full pool still permits a targeted overwrite", !motion_set_event(&trk[0], 12, P_REV, 100) && motion.count == MOTION_MAX);
+    bad += check("full track still permits a targeted overwrite", !motion_set_event(&trk[0], 12, P_REV, 100) && motion.count == MOTION_TRK);
     motion_delete_event(&trk[0], 12, P_REV);
-    bad += check("deleting one event releases one slot", motion.count == MOTION_MAX - 1u && !motion_set_event(&trk[1], 0, P_REV, 90));
+    bad += check("deleting one event releases one slot", motion.count == MOTION_TRK - 1u && !motion_set_event(&trk[0], 63, P_DLY, 90));
+    bad += check("another track has its own 63", !motion_set_event(&trk[1], 0, P_REV, 90) && motion_count(&trk[1]) == 1u);
+    motion_delete_event(&trk[0], 63, P_DLY);
     saved = motion; motion_store_t invalid = motion; invalid.count = MOTION_MAX + 1;
     bad += check("invalid restore leaves the pool intact", motion_replace_track(&trk[0], &invalid) != 0 && !memcmp(&motion, &saved, sizeof saved));
     motion_clear(&trk[0]);
@@ -78,7 +80,7 @@ static int compact_project(void)
     motion_set_event(t, 3, P_REV, 110);
     project_t before, after; project_store_t packed, corrupt;
     project_capture(&before);
-    bad += check("FUN10 fits the retained and flash extent", sizeof(proj_slot) == 4u * 3840u && proj_pack(&packed, &before));
+    bad += check("FUN10 fits the retained and flash extent", sizeof(project_store_t) == 3840u && proj_pack(&packed, &before));
     bad += check("FUN10 round trip preserves signed values/FM params/probability/motion", proj_import(&after, &packed, sizeof packed) &&
         !memcmp(&before, &after, sizeof before));
     corrupt = packed; corrupt.raw[112] ^= 1u;
@@ -165,13 +167,6 @@ static int fun7_89(void)
         after.motion.event[1].value == 40 && after.motion.event[2].param == P_FM1_ATK);
     bad += check("  written again (P_COUNT parameters): the same project", proj_pack(&old, &after) && old.raw[66] == PROJ_NP_KEPT &&
         proj_import(&before, &old, sizeof old) && !memcmp(&before, &after, sizeof before));
-    pack_fun7_89(&old, &before, &m);                                /* SONG: a slot of the old firmware */
-    memcpy(&proj_slot[2], &old, sizeof old);
-    chain_config.count = 1; chain_config.row[0] = chain_row_of(2, 1);
-    ok = chain_prepare() == 0;
-    bad += check("  SONG: an 89-parameter slot's motion plays at today's ids (E0 at P_E0)", ok &&
-        chain.source[2].motion.count == 3u && chain.source[2].motion.event[1].param == P_E0);
-    seq_stop(); chain_config.count = 0; chain.armed = 0;
     m.event[1].param = 82;                                          /* (any id P_E0 .. P_E7 of then moves up) */
     pack_fun7_89(&old, &before, &m);
     bad += check("  E1 (82) -> P_E1", proj_import(&after, &old, sizeof old) && after.motion.event[1].param == P_E1);
@@ -194,12 +189,15 @@ static int loads_and_song(void)
     undo_swap(); bad += check("sound undo restores the original motion pool and base", motion_count(t) == 2u && t->p[P_REV] == 21 &&
                               t->eng_req == e0);
     undo_swap(); bad += check("sound redo restores the loaded motion state", motion_count(t) == 1u && t->eng_req == e1);
-    undo_swap(); project_save(0);
-    t->p[P_REV] = 43; t->step[0].note[0] = 72; chain_config.count = 1; chain_config.row[0] = chain_row_of(0, 1);
-    bad += check("song preparation imports saved motion alongside steps", chain_prepare() == 0 && chain.source[0].motion.count == 2u);
-    seq_start(); seq_tick(t, CTL);
-    bad += check("song plays saved automation with current instruments", chain.running && t->p[P_REV] == 100 && t->step[0].note[0] == 72);
-    seq_stop(); bad += check("song stop restores current base and editable pattern", t->p[P_REV] == 43 && t->step[0].note[0] == 72);
+    undo_swap();
+    /* (Guru-600 1.8: the SONG's lists) a pattern kept, the track on another entry, back: its steps and motion again */
+    if (!pl.ok) pool_boot();
+    lists_defaults(); trk_pat[0] = PL_N;
+    bad += check("lists: the track's pattern kept with its motion", lists_keep(0) == 0 && lists.pat[0][0] != 0u);
+    bad += check("  another (empty) entry: no steps, no motion", lists_go(0, 1) == 0 && !motion_count(t) && !t->step[0].n);
+    bad += check("  back: the steps and both records again", lists_go(0, 0) == 0 && motion_count(t) == 2u &&
+                 t->step[0].note[0] == 60 && motion_lock_get(t, 1, P_E0, &v));
+    lists_defaults(); trk_pat[0] = PL_N;
     return bad;
 }
 static int repeat_mode(void)
@@ -573,7 +571,7 @@ static int lock_project(void)
          * before the DRUM lane levels, as a 1.1 development build wrote it): moves with its id, keeps bit 7 */
         static const uint32_t np[2] = {89u, 91u};
         for (uint32_t n = 0; n < 2u; n++) {
-            motion_store_t m = before.motion;
+            motion_disk_t m = before.motion;
             for (i = 0; i < m.count; i++)
                 if ((m.event[i].param & 0x7Fu) == P_E4)
                     m.event[i].param = (uint8_t)((P_E4 - (P_COUNT - np[n])) | MOTION_LOCK);
@@ -587,15 +585,14 @@ static int lock_project(void)
             bad += check("    an id that store could not name (np): refused", !proj_motion_ids(&m, np[n]));
         }
     }
-    chain_config.count = 1; chain_config.row[0] = chain_row_of(2, 1);
-    motion_clear(t); t->p[P_REV] = 20;
-    bad += check("SONG: a slot's locks come with its motion", chain_prepare() == 0 && chain.source[2].motion.count == 3u);
-    seq_start(); seq_tick(t, CTL);
-    lock_next(t); lock_next(t);
-    ok = chain.running && t->seq_idx == 2u && t->p[P_REV] == 101;
-    lock_next(t);
-    bad += check("  a song plays them on their step, back after it", ok && t->p[P_REV] == 33);
-    seq_stop(); chain_config.count = 0; chain.armed = 0;
+    /* (Guru-600 1.8: the SONG's lists) the locks kept in a pattern, the track elsewhere and back: they play again */
+    if (!pl.ok) pool_boot();
+    lists_defaults(); trk_pat[0] = PL_N;
+    ok = lists_keep(0) == 0 && lists_go(0, 1) == 0 && !motion_count(t) && lists_go(0, 0) == 0 && motion_lock_count(t) == 2u;
+    bad += check("lists: a pattern's locks come with its motion", ok && lock_passes(t,
+        (const int16_t[8]){20, 33, 101, 33, 33, 33, 33, 33}));
+    seq_stop();
+    lists_defaults(); trk_pat[0] = PL_N;
     return bad;
 }
 /* the UI: hold a step, turn a knob (ui_input.c lock_*) */
@@ -813,13 +810,13 @@ static int auto_list(void)
     turn(EN_K4, 1);
     bad += check("  a song playing: STOP TO EDIT", motion.event[0].value == v && str_eq(ui.msg, "STOP TO EDIT"));
     chain.running = 0;
-    for (i = 0; motion.count < MOTION_MAX; i++)          /* the 128 used (track 2) */
-        motion_set_event(&trk[1], i % NSTEP, i < NSTEP ? P_REV : P_DLY, 10);
-    turn(EN_K1, 5);
+    for (i = 0; motion_count(t) < MOTION_TRK && i < 2u * NSTEP; i++)   /* (Guru-600 1.8: the track's 63 used) */
+        motion_set_event(t, i % NSTEP, i < NSTEP ? P_CHOR : P_DLY, 10);
+    turn(EN_K1, 5 + (int)MOTION_TRK - 1);               /* (past the 63 rows: the row that adds) */
     press(B_OCTUP);
-    bad += check("  the 128 used: OCT+ adds nothing, AUTOMATION FULL", motion_count(t) == 1u &&
+    bad += check("  the track's 63 used: OCT+ adds nothing, AUTOMATION FULL", motion_count(t) == MOTION_TRK &&
         str_eq(ui.msg, "AUTOMATION FULL") && !act_ready());
-    motion_clear(&trk[1]);
+    for (i = 0; i < 2u * NSTEP; i++) { motion_delete_event(t, i % NSTEP, i < NSTEP ? P_CHOR : P_DLY); }
     for (i = 0; i < P_COUNT; i++)                        /* names: an id each, none of DIGITAL's, lanes on DRUM only */
         if (ev_id_ok(t, i) && ((i >= P_FM1_ATK && i <= P_FM4_LEVEL) || (i >= P_LN0 && i <= P_LN7) || !motion_param(i)))
             break;

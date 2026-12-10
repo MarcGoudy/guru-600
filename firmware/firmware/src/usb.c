@@ -750,6 +750,8 @@ stall:
     sie_wr(S_CSR0, 0x60);
 }
 
+static uint8_t sx_net, sx_from_net;             /* (Guru-600 1.8) the last frame came over Wi-Fi MIDI: the replies go back
+                                                 * there (radio_guru.c nw_sysex_out); sx_from_net while one is fed in */
 /* SysEx assembly: only short commands matter here */
 static void sysex_byte(uint8_t b)
 {
@@ -795,6 +797,7 @@ static void sysex_byte(uint8_t b)
             usb.ota_req = 1;
         else if (sx_collect && sx_pos) {
             sx_frame_len = sx_pos;
+            sx_net = sx_from_net;                       /* (1.8: where the replies go) */
             RING_PUBLISH();
             sx_ready = 1;                               /* main loop: ota_take() / ed_service() */
         }
@@ -874,9 +877,13 @@ static void ep1_rx(void)                                /* leaves the packet (NA
 static uint32_t ota_now_ms(void);
 static void ota_idle(void);
 
-static int ota_wire_send(const uint8_t *p, uint32_t n)   /* F0..F7 -> USB-MIDI SysEx packets */
+/* F0..F7 -> USB-MIDI SysEx packets; net: to the Wi-Fi MIDI session first (1.8: Screen and the emulator keep their own
+ * way, screen_mirror.c, whatever the last frame's was) */
+static int ota_wire_send_to(const uint8_t *p, uint32_t n, uint32_t net)
 {
     uint32_t i = 0, t0 = ota_now_ms();
+    if (net && nw_sysex_out(p, n) == 0)
+        return 0;
     sx_busy = 1;
     while (i < n) {
         uint32_t k = n - i >= 3u ? 3u : n - i, pkt;
@@ -898,6 +905,7 @@ static int ota_wire_send(const uint8_t *p, uint32_t n)   /* F0..F7 -> USB-MIDI S
     sx_busy = 0;
     return 0;
 }
+static int ota_wire_send(const uint8_t *p, uint32_t n) { return ota_wire_send_to(p, n, sx_net); }   /* (where the request came from) */
 static int ota_frame_get(const uint8_t **p, uint32_t *n)
 {
     if (!sx_ready)

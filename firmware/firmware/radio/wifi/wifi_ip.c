@@ -566,6 +566,16 @@ int wifi_ip_rx_frame(struct wifi_ip *wip, const uint8_t *frame, uint32_t len, in
         if (len < hlen + 8u + ihl || ip_tot_len < ihl)
             return -1;
 
+        /* (Guru-600 1.8) a station: the sender of a frame sent to us alone is where our replies go. No ARP request is
+         * ever sent here: without this, after a power-on a peer that knows us (its own ARP cache) got its replies
+         * sent to the access point (resolve_mac's fallback) until it happened to ARP or multicast: the Wi-Fi MIDI
+         * session's answers lost for minutes. The source address: addr3 from the AP (FromDS), else addr2 */
+        if (!wip->ap && src_ip && src_ip != wip->ip && !(frame[4] & 1u) && wip_read_u32_be(ip_hdr + 16) == wip->ip) {
+            const uint8_t *sa = (frame[1] & 0x02u) ? frame + 16 : frame + 10;
+            if (!(sa[0] & 1u))
+                arp_cache_insert(wip, src_ip, sa);
+        }
+
         /* MODE AP: a ping to our address is answered (the quickest check of the whole path from a laptop) */
         if (wip->ap && proto == 1u && wip_read_u32_be(ip_hdr + 16) == wip->ip && tx_buf && tx_len) {
             const uint8_t *icmp = ip_hdr + ihl;

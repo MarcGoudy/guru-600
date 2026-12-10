@@ -2,6 +2,7 @@
  * Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments */
 /* Firmware save flows against NOR flash: deferred settings, retries, and failed-save rollback. */
 #define main hostsim_main
+#define LISTS_REAL 1                               /* (Guru-600 1.8: the pool and the lists, lists_real.h) */
 #include "hostsim.c"
 #undef main
 
@@ -58,6 +59,16 @@ static void fl_plain_window_init(void) {}
 #include "../firmware/src/storage.c"
 #include "../firmware/src/upreset.c"
 #include "../firmware/src/project.c"
+#include "lists_real.h"                   /* (Guru-600 1.8) */
+
+/* (1.8) a project record of any format (zero padded to a store) into slot s of the projects' store */
+static int proj_plant(uint32_t s, const void *b, uint32_t n)
+{
+    static project_store_t t;
+    memset(&t, 0, sizeof t);
+    memcpy(&t, b, n < sizeof t ? n : sizeof t);
+    return proj_put(s, &t);
+}
 
 enum { ED_UI_STATE = 34, ED_UI_SET, ED_UI_PALETTES, ED_FAV_GET, ED_FAV_SET };
 static uint8_t ed_rep[64];                        /* the reply's bytes (MENU_SET) */
@@ -82,7 +93,7 @@ static void reset(void)
     memset(trk, 0, sizeof trk);
     memset(&chain, 0, sizeof chain);
     chain_defaults(&chain_config);
-    memset(proj_slot, 0, sizeof proj_slot);
+    proj_one_s = 0xFFu;   /* (1.8: the projects' store; no copy in RAM) */
     memset(up_bank, 0, sizeof up_bank);
     memset(&persist_saved, 0, sizeof persist_saved);
     memset(&settings, 0, sizeof settings);
@@ -99,6 +110,7 @@ static void reset(void)
     fail_after = -1;
     up_gen = erases = 0;
     irq_start_race = irq_races = 0;
+    proj_store_boot();                             /* (1.8: the projects' store on the erased flash) */
 }
 
 /* ---- 1.0.3: the retired FM6 bank's patches move into the user presets on the first boot (up_fm6.c) ---- */
@@ -168,7 +180,7 @@ static int mig_test(void)
     bad += check("FM6 bank -> user presets: B slots get the bank's newest patches", mig_ok());
     bad += check("  .. written into A (the bank's older copy); the bank's newest copy (B) still whole",
                  st_load(OBJ_UPFM6, &got, sizeof got) == (int)sizeof got && !memcmp(&got, &upf, sizeof got) &&
-                     ((st_hdr_t *)(nor + 0x9F000))->type == OBJ_UPFM6 && st_load(OBJ_FM6BANK, &mig_bank, sizeof mig_bank) > 0 &&
+                     ((st_hdr_t *)(nor + 0xF2000))->type == OBJ_UPFM6 && st_load(OBJ_FM6BANK, &mig_bank, sizeof mig_bank) > 0 &&
                      !memcmp(mig_bank.v[0] + 118, "NEW B1", 6));
     up_load(0);
     bad += check("  .. UP_LOAD 1 plays the bank's B3, SLOT OWN", !memcmp(fm6_patch[song.sel] + FP_NAME, "NEW B3    ", 10) &&
@@ -216,7 +228,7 @@ static int mig_test(void)
     mig_boot();
     bad += check("saved again: its patch, and the bank's sectors now both hold the patches object",
                  mig_ok() && !upf_get(20, pk) && !memcmp(pk + 118, FM6_FACTORY[3] + 118, 10) &&
-                     ((st_hdr_t *)(nor + 0x9F000))->type == OBJ_UPFM6 && ((st_hdr_t *)(nor + 0xFE000))->type == OBJ_UPFM6);
+                     ((st_hdr_t *)(nor + 0xF2000))->type == OBJ_UPFM6 && ((st_hdr_t *)(nor + 0xFE000))->type == OBJ_UPFM6);
     memset(nor, 0xFF, sizeof nor);                        /* a device that never had a bank: nothing written */
     before = erases;
     mig_boot();
@@ -547,17 +559,16 @@ int main(void)
     reset();
     trk[0].step[0] = (step_t){{60}, 1, ST_NOTE, 0, 96, 0, 0};
     project_save(0);
-    old = proj_slot[0];
+    old = *proj_get(0);
     trk[0].step[0].note[0] = 72;
     fail_after = 1;
     project_save(0);
     fail_after = -1;
     bad += check("failed project save keeps RAM and old flash", !strcmp(ui.msg, "SAVE ERROR") &&
-                  !memcmp(&proj_slot[0], &old, sizeof old) && st_load(OBJ_PROJECT0, &got, sizeof got) == (int)sizeof got &&
-                  !memcmp(&got, &old, sizeof got));
+                  ((proj_one_s = 0xFFu), !memcmp(proj_get(0), &old, sizeof old)));
     project_save(0);
     bad += check("successful project save publishes new RAM", !strcmp(ui.msg, "SAVED") &&
-                  proj_import(&proj_scratch, &proj_slot[0], sizeof proj_slot[0]) &&
+                  proj_import(&proj_scratch, proj_get(0), sizeof(project_store_t)) &&
                   proj_scratch.t[0].step[0].note[0] == 72u && proj_ok(&proj_scratch));
     before = erases;
     transport_req = 1;
@@ -574,15 +585,13 @@ int main(void)
         project_store_t keep;
         step_t st0 = trk[0].step[0];
         project_save_as(0, "LOFI JAM");
-        memset(proj_slot[0].raw, 0, 8);                       /* (the RAM copy lost: read it back from flash) */
-        proj_fetch(0);
+        proj_one_s = 0xFFu;                                   /* (read it back from flash) */
         bad += check("a project's name goes to flash and comes back", project_name(0, n) && !strcmp(n, "LOFI JAM") &&
                       !strcmp(proj_name, "LOFI JAM"));
-        keep = proj_slot[0];
+        keep = *proj_get(0);
         fail_after = 1;
         bad += check("failed project rename: SAVE ERROR, the slot and flash as they were",
-                      project_rename(0, "DUB") == 2 && !strcmp(ui.msg, "SAVE ERROR") && !memcmp(&proj_slot[0], &keep, sizeof keep) &&
-                      st_load(OBJ_PROJECT0, &got, sizeof got) == (int)sizeof got && !memcmp(&got, &keep, sizeof got));
+                      project_rename(0, "DUB") == 2 && !strcmp(ui.msg, "SAVE ERROR") && !memcmp(proj_get(0), &keep, sizeof keep));
         fail_after = -1;
         before = erases;
         transport_req = 1;
@@ -590,16 +599,15 @@ int main(void)
                       !strcmp(ui.msg, "STOP TO SAVE"));
         transport_req = 0;
         bad += check("project rename: flash has the new name, the music as it was", project_rename(0, "DUB") == 0 &&
-                      !strcmp(ui.msg, "RENAMED") && (memset(proj_slot[0].raw, 0, 8), proj_fetch(0), project_name(0, n)) &&
+                      !strcmp(ui.msg, "RENAMED") && ((proj_one_s = 0xFFu), project_name(0, n)) &&
                       !strcmp(n, "DUB") && proj_scratch.t[0].step[0].note[0] == st0.note[0]);
     }
     {   /* 1.5.5 (#199): SAVE > PROJECT ERASE: an empty record committed as a save is (A/B, the record last) */
-        project_store_t keep = proj_slot[0];
+        project_store_t keep = *proj_get(0);
         int ok2;
-        fail_after = 0;                                        /* (the commit record's write fails: a power cut) */
-        ok2 = project_erase(0) == 2 && !strcmp(ui.msg, "ERASE ERROR") && !memcmp(&proj_slot[0], &keep, sizeof keep) &&
-              st_load(OBJ_PROJECT0, &got, sizeof got) == (int)sizeof got && !memcmp(&got, &keep, sizeof got);
-        fail_after = -1;
+        fail_after = 0; erase_error = 1;                       /* (the write or the erase fails: a power cut) */
+        ok2 = project_erase(0) == 2 && !strcmp(ui.msg, "ERASE ERROR") && ((proj_one_s = 0xFFu), !memcmp(proj_get(0), &keep, sizeof keep));
+        fail_after = -1; erase_error = 0;
         bad += check("failed project erase (cut before its record): ERASE ERROR, the project in RAM and flash", ok2);
         before = erases;
         transport_req = 1;
@@ -611,27 +619,28 @@ int main(void)
         before = erases;
         proj_cur = 0;
         pat_from[0] = 1; pat_from[1] = 2;
-        ok2 = project_erase(0) == 0 && !strcmp(ui.msg, "PROJECT A ERASED") && !project_used(0) && erases == before + 1u &&
-              st_load(OBJ_PROJECT0, &got, sizeof got) == 0 && proj_cur == PROJ_NO_SLOT && !pat_from[0] && pat_from[1] == 2u;
-        proj_fetch(0);
+        ok2 = project_erase(0) == 0 && !strcmp(ui.msg, "PROJECT A ERASED") && !project_used(0) && erases > before &&
+              proj_cur == PROJ_NO_SLOT && !pat_from[0] && pat_from[1] == 2u;
+        (proj_one_s = 0xFFu);
         ok2 &= !project_used(0) && project_used(1);           /* (read back from flash: empty; the next slot kept) */
         bad += check("project erase: the slot empty in RAM and flash (no older copy comes back), the others kept", ok2);
         bad += check("an erased slot takes a new save", project_save(0) == 0 && project_used(0) &&
-                      (memset(proj_slot[0].raw, 0, 8), proj_fetch(0), project_used(0)));
+                      ((proj_one_s = 0xFFu), project_used(0)));
     }
     {   /* FUN7 itself refuses a step outside its fields: a damaged slot is empty, the tracks stay */
         step_t keep = trk[0].step[0];
-        old = proj_slot[0];
-        proj_slot[0].raw[68 + PROJ_NP_KEPT + 2 + 4] = 7;               /* track 1 step 1: n = 7 */
-        bad += check("damaged FUN7 slot (hash ok, n > 4) is refused", (memcpy(proj_slot[0].raw + PROJ_STORE_SIZE - 4,
-                      &(uint32_t){proj_hash(proj_slot[0].raw, PROJ_STORE_SIZE - 4)}, 4), !project_used(0)));
-        st_save(OBJ_PROJECT0, &proj_slot[0], sizeof proj_slot[0]);
+        project_store_t dmg;
+        old = *proj_get(0);
+        dmg = old;
+        dmg.raw[68 + PROJ_NP_KEPT + 2 + 4] = 7;                         /* track 1 step 1: n = 7 */
+        memcpy(dmg.raw + PROJ_STORE_SIZE - 4, &(uint32_t){proj_hash(dmg.raw, PROJ_STORE_SIZE - 4)}, 4);
+        bad += check("damaged FUN7 slot (hash ok, n > 4) is refused", !proj_import(&proj_scratch, &dmg, sizeof dmg));
+        proj_put(0, &dmg);
         ui.msg[0] = 0;
         project_load(0);
         bad += check("loading it says EMPTY SLOT and keeps the steps", !strcmp(ui.msg, "EMPTY SLOT") &&
                       !memcmp(&trk[0].step[0], &keep, sizeof keep));
-        proj_slot[0] = old;
-        st_save(OBJ_PROJECT0, &proj_slot[0], sizeof proj_slot[0]);
+        proj_put(0, &old);
     }
     {   /* an older format (FUN5) with values FUN7 cannot pack still loads, bounded */
         uint32_t i;
@@ -647,8 +656,7 @@ int main(void)
         v5.t[0].p[P_LEVEL] = 900;                                  /* out of range */
         v5.t[0].step[0] = (step10_t){{255, 128, 160, 200}, 255, 255, 0, 96, 255, 5};
         v5.sum = proj_hash(&v5, sizeof v5 - 4u);
-        st_save(OBJ_PROJECT0 + 3u, &v5, sizeof v5);
-        memset(proj_slot[3].raw, 0, 4);
+        proj_plant(3, &v5, sizeof v5);
         project_load(3);
         bad += check("FUN5 load bounds steps and masks lane accents", trk[0].step[0].n == 4u &&
                       trk[0].step[0].time == ST_REST && trk[0].step[0].note[0] == 127u &&
@@ -664,10 +672,7 @@ int main(void)
                 }
         }
     }
-    chain_config.count = 1;
-    chain_config.row[0] = chain_row_of(3, 1);
-    bad += check("SONG sources use the same step bounds", chain_prepare() == 0 &&
-                  !memcmp(&chain.source[3].step[0][0], &trk[0].step[0], sizeof(step_t)));
+    /* (Guru-600 1.8: the 1.2 song chain's sources are gone, the lists play the song: lists_test.c) */
     seq_stop();
     transport_req = 0;
     memset(&r, 0, sizeof r);

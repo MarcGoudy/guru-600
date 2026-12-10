@@ -28,6 +28,18 @@ static void audio_block(int32_t *out, uint32_t n)       /* mix (fx.c), then Q15 
 {
     uint32_t i;
     mix_block(out, n);
+#ifdef GURU_MIRROR
+    if (mir_mute) {                                     /* (1.8) the linked emulator sounds instead (screen_mirror.c): */
+        if (!scope_mix)                                 /* the HOME graph takes the music first, then nothing goes out, */
+            for (i = 1; i < n; i += 2u) {               /* DAC nor USB (it used to be MASTER at 0: the graph still) */
+                scope_buf_r[scope_w & (SCOPE_N - 1u)] = (int16_t)out[2u * i + 1u];
+                scope_buf[scope_w++ & (SCOPE_N - 1u)] = (int16_t)out[2u * i];
+            }
+        for (i = 0; i < 2u * n; i++)
+            out[i] = 0;
+        return;
+    }
+#endif
 #if FELUCCA_UAC
     uac_tap(out, n);                                    /* the USB audio input: the same master output */
 #endif

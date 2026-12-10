@@ -185,10 +185,10 @@ static const uint8_t LA_SITE[213] = {
 #define LA_VER_H 12u
 #define LA_VER_BPP 2u
 static const uint8_t LA_VER[126] = {
-    0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,192,11,0,253,127,0,248,111,0,
-    0,64,187,0,64,149,3,208,65,11,96,96,40,11,0,0,44,0,13,160,0,78,7,176,0,0,224,0,208,0,10,208,
-    52,0,11,0,64,11,0,13,160,0,156,2,176,0,0,56,0,208,0,10,128,30,0,11,16,208,1,16,29,180,0,244,
-    0,176,128,3,14,64,131,255,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+    0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,192,11,0,244,47,0,248,111,0,
+    0,64,187,0,192,130,3,208,65,11,96,96,40,11,0,44,52,0,13,160,0,78,7,176,0,64,255,2,208,0,10,208,
+    52,0,11,0,108,41,0,13,160,0,156,2,176,0,208,0,7,208,0,10,128,30,0,11,16,109,121,20,29,180,0,244,
+    0,176,128,131,255,130,131,255,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 };
 #define LA_LOST_W 84u
 #define LA_LOST_H 15u
@@ -303,7 +303,7 @@ static const uint8_t LA_D10[76] = {
 static const uint8_t *const LA_DIG[11] = {LA_D0, LA_D1, LA_D2, LA_D3, LA_D4, LA_D5, LA_D6, LA_D7, LA_D8, LA_D9, LA_D10};
 static const uint8_t LA_DIG_W[11] = {LA_D0_W, LA_D1_W, LA_D2_W, LA_D3_W, LA_D4_W, LA_D5_W, LA_D6_W, LA_D7_W, LA_D8_W, LA_D9_W, LA_D10_W};
 #define LA_DIG_H LA_D0_H
-#define LA_VERSION "1.7.0"   /* the version drawn (LA_VER): guru_version.h when it was made */
+#define LA_VERSION "1.8.0"   /* the version drawn (LA_VER): guru_version.h when it was made */
 #define LA_LOGO_INK_L 6u   /* the logo's ink starts here: the version under it, ranged left */
 #define LA_LOGO_INK_R 227u   /* the logo's ink ends here (its last column + 1) */
 #define LA_PCT_INK_R 19u    /* the % cell's ink ends here */

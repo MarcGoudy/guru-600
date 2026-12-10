@@ -90,10 +90,11 @@ static void ref_buses(const int32_t *cho_in, const int32_t *dly_in, const int32_
             y += (c0 + (((c1 - c0) * f) >> 8)) << 1;
         }
         rf.cho_w++;
-        x = ref_dly[(rf.dly_w - dl) & (DLY_LEN - 1u)];
+        x = ref_dly[rf.dly_w >= dl ? rf.dly_w - dl : rf.dly_w + DLY_LEN - dl];   /* (Guru-600 1.8: DLY_LEN 61740, the ring
+                                                                                  * wraps by compare, as fx.c) */
         rf.dly_lp += mulq15(x - rf.dly_lp, col);
-        ref_dly[rf.dly_w & (DLY_LEN - 1u)] = (int16_t)clamp((dly_in[i] >> 1) + mulq15(rf.dly_lp, fb), -32768, 32767);
-        rf.dly_w++;
+        ref_dly[rf.dly_w] = (int16_t)clamp((dly_in[i] >> 1) + mulq15(rf.dly_lp, fb), -32768, 32767);
+        if (++rf.dly_w >= DLY_LEN) rf.dly_w = 0;
         y += mulq15(x << 1, dmix);
         a = 0;
         {

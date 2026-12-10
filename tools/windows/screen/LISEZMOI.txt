@@ -1,0 +1,18 @@
+GURU-600 SCREEN  ·  l'écran du Guru-600 en grand, sur l'ordinateur
+
+1. Installez la version 1.6.0 (ou plus récente) du Guru-600 sur le FM-1 : guru-600.com.
+2. Branchez le FM-1 à l'ordinateur par USB (un câble de données).
+3. Double-cliquez sur « Guru-600 Screen.exe ».
+
+L'écran du FM-1 s'affiche dans la fenêtre, net et en couleurs exactes. Agrandissez la fenêtre
+ou passez en plein écran : l'image suit. Rien n'est à régler.
+
+Windows peut afficher « Windows a protégé votre ordinateur » : l'application est gratuite
+et n'est pas signée. Cliquez sur « Informations complémentaires », puis « Exécuter quand même ».
+
+Si l'écran ne s'affiche pas : sous Windows, un seul programme à la fois peut ouvrir le port
+MIDI du FM-1. Fermez les autres (l'éditeur Guru-600 dans le navigateur, un logiciel de musique),
+puis relancez Guru-600 Screen.
+
+Guru-600 Screen est libre : GPL-3.0 (Guru-600, Felucca) et MIT (fm1-emu) ; voir Licences.
+Sources : github.com/MarcGoudy/guru-600

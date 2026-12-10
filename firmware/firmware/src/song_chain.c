@@ -14,15 +14,8 @@
  * A silent track ("-", CHAIN_SILENT) plays nothing in that section: at its start the track's sequenced notes are
  * released (seq_release, as at every section) and its automation goes back to the sound's own values (motion_restore);
  * no step, automation or lock of any slot plays there. Live keys and the arp still play it (the sound stays). */
-typedef struct {
-    step_t step[NTRK][NSTEP];
-    int16_t timing[NTRK][4];
-    uint8_t qnt[NTRK];                       /* each track's QUANTIZE (P_SQNT) as saved */
-    motion_store_t motion;
-} chain_pattern_t;
 static chain_config_t chain_config;
 static struct {
-    chain_pattern_t source[4];
     chain_config_t config;
     int16_t timing[NTRK][4];                 /* the editable LEN DIV SWING GATE and QUANTIZE, back on STOP */
     uint8_t qnt[NTRK];
@@ -34,7 +27,6 @@ static struct {
 } chain;
 /* a silent lane: its steps (empty: nothing plays) and its timing (a 4/4 bar of 1/16: the section's length when every
  * track is silent) */
-static const step_t chain_silent[NSTEP] = {{{0}}};
 #define CHAIN_SIL_LEN 16
 #define CHAIN_SIL_DIV 2                      /* 1/16 */
 
@@ -96,93 +88,5 @@ static uint32_t chain_clock(const chain_row_t *r)
             return k;
     return 0;
 }
-/* a track parameter a playing song sets from its slots (the editor and the pages leave it alone meanwhile) */
-static int chain_owns(uint32_t id) { return (id >= P_SLEN && id <= P_SGATE) || id == P_SQNT; }
-static const step_t *seq_steps(const track_t *t)
-{
-    uint32_t k = (uint32_t)(t - trk), s;
-    if (!chain.running)
-        return t->step;
-    s = chain.lane[k];
-    return s < 4u ? chain.source[s].step[k] : chain_silent;
-}
-static void motion_restore(track_t *t);
-/* a section starts (chain_start, chain_tick: once a section, not per block; not inlined: off the audio ISR's loop) */
-static __attribute__((noinline)) void chain_apply(void)
-{
-    uint32_t i;
-    const chain_row_t *r = &chain.config.row[chain.row];
-    chain.clk = (uint8_t)chain_clock(r);
-    for (i = 0; i < NTRK; i++) {
-        track_t *t = &trk[i];
-        uint32_t s = r->slot[i];
-        chain.lane[i] = (uint8_t)(s < 4u ? s : CHAIN_SILENT);
-        seq_release(t);
-        motion_restore(t);
-        if (s < 4u) {
-            memcpy(&t->p[P_SLEN], chain.source[s].timing[i], sizeof chain.timing[i]);
-            t->p[P_SQNT] = chain.source[s].qnt[i];
-        } else {
-            t->p[P_SLEN] = CHAIN_SIL_LEN;
-            t->p[P_SDIV] = CHAIN_SIL_DIV;
-            t->p[P_SSWING] = 0;
-            t->p[P_SQNT] = 1;
-        }
-        t->seq_idx = (uint16_t)(t->p[P_SLEN] - 1);
-        t->seq_pos = 0x7FFFFFFFu;
-        t->rh_n = t->rskip_n = 0;
-    }
-}
-static void chain_start(void)
-{
-    uint32_t i;
-    if (!chain.armed)
-        return;
-    chain.rec = song.rec;
-    song.rec = 0;
-    for (i = 0; i < NTRK; i++) {
-        memcpy(chain.timing[i], &trk[i].p[P_SLEN], sizeof chain.timing[i]);
-        chain.qnt[i] = (uint8_t)trk[i].p[P_SQNT];
-    }
-    chain.row = 0;
-    chain.remaining = chain.config.row[0].repeat;
-    chain.carry = 0;
-    chain.running = 1;
-    chain.armed = 0;
-    chain_apply();
-}
-static void chain_stop(void)
-{
-    uint32_t i;
-    chain.armed = 0;
-    if (!chain.running)
-        return;
-    for (i = 0; i < NTRK; i++) {
-        memcpy(&trk[i].p[P_SLEN], chain.timing[i], sizeof chain.timing[i]);
-        trk[i].p[P_SQNT] = chain.qnt[i];
-    }
-    song.rec = chain.rec;
-    chain.running = 0;
-}
-static void chain_tick(uint32_t n)
-{
-    const track_t *t = &trk[chain.clk % NTRK];
-    uint32_t length;
-    if (!chain.running || t->seq_pos >= 0x7FFFFFFFu || t->seq_idx + 1u != (uint32_t)t->p[P_SLEN])
-        return;
-    length = step_samples(t, div_samples((uint32_t)t->p[P_SDIV]), t->seq_idx);
-    if (t->seq_pos + n < length)
-        return;
-    if (chain.remaining > 1u) {
-        chain.remaining--;
-        return;
-    }
-    if (chain.row + 1u >= chain.config.count) {
-        seq_stop();
-        return;
-    }
-    chain.carry = t->seq_pos + n - length;
-    chain.row++;
-    chain.remaining = chain.config.row[chain.row].repeat;
-    chain_apply();
-}
+/* (Guru-600 1.8: chain_owns and seq_steps are lists.c's; this file stays until the SONG page moves to the lists) */
+/* (Guru-600 1.8: chain_apply, chain_start, chain_stop and chain_tick are gone: lists.c plays the song) */

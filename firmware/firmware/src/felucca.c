@@ -91,6 +91,7 @@
 #include "midi_uart.c"
 #endif
 #include "song_chain.c"
+#include "lists_hooks.h"         /* Guru-600 1.8: lists.c's functions, for the sequencer and the UI */
 #include "seq.c"
 #include "audio.c"
 
@@ -110,12 +111,15 @@
 #include "fm1_flash.h"
 #include "storage_hw.c"
 #include "storage.c"
+#include "pool.c"               /* Guru-600 1.8: the pattern pool's flash store (USR3's place) */
 #if FELUCCA_P600
 #include "p600_store.c"          /* P600: the imported programs, kept in flash */
 #endif
 #endif
 #include "upreset.c"             /* user presets (RAM mirror; flash with FELUCCA_FLASH) */
 #include "project.c"
+#include "pattern.c"            /* Guru-600 1.8: a pattern (a track's steps, timing, records) and its record */
+#include "lists.c"              /* Guru-600 1.8: each track's list, the song, the switches while playing */
 #if GURU_RADIO
 #include "radio_guru.c"          /* Guru-600 1.7: Bluetooth MIDI (firmware/radio/: fm1-base, Optimist), after the storage */
 #endif

@@ -204,6 +204,15 @@ run() { echo "== $1"; n="$1"; shift; "$@" || { fail=1; echo "STEP FAILED: $n"; }
 $CC -o "$OUT/storage_test" tests/storage_test.c
 run "flash storage (A/B, torn writes)" "$OUT/storage_test"
 
+$CC -Wno-unused-function -fsanitize=address,undefined -o "$OUT/pool_test" tests/pool_test.c
+run "pattern pool (Guru-600 1.8): 64 patterns in 16 chunks, sectors round, power cuts, rotten copies, its area only" "$OUT/pool_test"
+$CC -O1 -w -Ibuild/gen -Ifirmware/src -fsanitize=address,undefined -o "$OUT/lists_test" tests/lists_test.c -lm
+run "lists (Guru-600 1.8): keep, entries stopped, SONG OFF / ON / ONCE, a launch while playing, waiting copies, a rest, a chain" "$OUT/lists_test"
+$CC -O1 -w -Ibuild/gen -Ifirmware/src -fsanitize=address,undefined -o "$OUT/follow_test" tests/follow_test.c -lm
+run "chord follow (Guru-600 1.8): KEY, SCALE, FIT, the chord's note, note-offs, kits, STOP" "$OUT/follow_test"
+$CC -w -Ibuild/gen -Ifirmware/src -fsanitize=address,undefined -o "$OUT/conv_test" tests/conv_test.c -lm
+run "projects of before 1.8 (Guru-600 1.8): to the pool and the lists at power-on, a song to entries, load, save, the autosave" "$OUT/conv_test"
+
 $CC -o "$OUT/upreset_test" tests/upreset_test.c
 run "user presets (UP_PUT parser, bank round trip, versions, PHYS DRUM and SAMPLE PERC -> DRUM, grid records, DIGITAL kept)" "$OUT/upreset_test"
 
@@ -500,6 +509,8 @@ fi
 run "regression: target cost of the render loops (pi32v2 disassembly)" python3 tests/target_budget.py \
     build/felucca.dis tests/target_budget.txt
 
+$CC -w -Ifirmware/radio/include -o "$OUT/wifi_arp_test" tests/wifi_arp_test.c firmware/radio/wifi/wifi_ip.c   # (Guru-600 1.8)
+run "Wi-Fi: a station's replies go to the peer that wrote to it, not to the access point (the MIDI session after a power-on)" "$OUT/wifi_arp_test"
 run "installer CLI (fm1_install.py) against a simulated FM-1" python3 tests/install_test.py
 
 if command -v node >/dev/null 2>&1; then
