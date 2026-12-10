@@ -1,4 +1,4 @@
-# 12 · SAMPLES: your own samples in USR1 and USR2 (1.8: USR3 retired)
+# 12 · SAMPLES: your own samples in USR1 and USR2
 CH("samples", "SAMPLES: your own samples", "SAMPLES : vos propres échantillons",
  P2("The FM-1 has two slots for your own samples: <b>USR1</b> and <b>USR2</b>. The SAMPLE, GRAIN and SLICE "
     "engines play them. The SAMPLES page fills them from sound files on the computer.",
@@ -9,8 +9,8 @@ CH("samples", "SAMPLES: your own samples", "SAMPLES : vos propres échantillons"
  LI([("Up to 16 files, each one a <b>zone</b>: it plays from its <b>root note</b>, on the keys around it.",
       "Jusqu'à 16 fichiers, chacun une <b>zone</b> : il joue depuis sa <b>note de base</b>, sur les touches autour d'elle."),
      ("A name of 8 characters at most.", "Un nom de 8 caractères au plus."),
-     ("USR1 and USR2: 79.5 KiB each, about 7 seconds of sound. Since 1.8 there is no USR3: its room holds the patterns of the song; a sample kept there in an earlier version is lost.",
-      "USR1 et USR2 : 79,5 Kio chacun, environ 7 secondes de son. Depuis la 1.8, il n'y a plus de USR3 : sa place accueille les patterns du morceau ; un échantillon qui y était rangé dans une version précédente est perdu.")]) +
+     ("USR1 and USR2: 79.5 KiB each, about 7 seconds of sound.",
+      "USR1 et USR2 : 79,5 Kio chacun, environ 7 secondes de son.")]) +
  P2("The top line of each column shows what the slot holds now on the FM-1: its name and number of zones (or EMPTY), and how full it is.",
     "La ligne du haut de chaque colonne montre ce que contient l'emplacement sur le FM-1 : son nom et son nombre de zones (ou EMPTY), et son remplissage.") +
  H3("Sending samples", "Envoyer des échantillons", EDC["samples"]) +
@@ -42,8 +42,8 @@ CH("samples", "SAMPLES: your own samples", "SAMPLES : vos propres échantillons"
  P2("Click <b>ERASE</b> and confirm. The slot becomes EMPTY; a sound that played it plays a plain sine wave, and the FM-1 shows NO SAMPLE.",
     "Cliquez sur <b>ERASE</b> et confirmez. L'emplacement devient EMPTY ; un son qui le jouait joue une simple sinusoïde, et le FM-1 affiche NO SAMPLE.") +
  H3("Playing your samples", "Jouer vos échantillons", EDC["samples"]) +
- P2("On the FM-1, choose the SAMPLE, GRAIN or SLICE engine for a track (on the TRACKS page, chapter {ch:tracks}, or on the device), then its sound USR1, USR2 or USR3.",
-    "Sur le FM-1, choisissez le moteur SAMPLE, GRAIN ou SLICE pour une piste (sur la page TRACKS, chapitre {ch:tracks}, ou sur l'appareil), puis son son USR1, USR2 ou USR3.") +
+ P2("On the FM-1, choose the SAMPLE, GRAIN or SLICE engine for a track (on the TRACKS page, chapter {ch:tracks}, or on the device), then its sound USR1 or USR2.",
+    "Sur le FM-1, choisissez le moteur SAMPLE, GRAIN ou SLICE pour une piste (sur la page TRACKS, chapitre {ch:tracks}, ou sur l'appareil), puis son son USR1 ou USR2.") +
  QA([("This file could not be read.", "Ce fichier n'a pas pu être lu.",
       "The browser cannot decode it. Save it as WAV on the computer and drop it again.",
       "Le navigateur ne sait pas le décoder. Enregistrez-le en WAV sur l'ordinateur et déposez-le de nouveau."),

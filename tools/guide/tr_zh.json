@@ -449,7 +449,6 @@
  "Erasing a slot": "清除槽位",
  "Click <b>ERASE</b> and confirm. The slot becomes EMPTY; a sound that played it plays a plain sine wave, and the FM-1 shows NO SAMPLE.": "点击 <b>ERASE</b> 并确认。槽位变为 EMPTY；原本使用它的音色改为演奏简单的正弦波，FM-1 显示 NO SAMPLE。",
  "Playing your samples": "演奏您的采样",
- "On the FM-1, choose the SAMPLE, GRAIN or SLICE engine for a track (on the TRACKS page, chapter {ch:tracks}, or on the device), then its sound USR1, USR2 or USR3.": "在 FM-1 上，为某个音轨选择 SAMPLE、GRAIN 或 SLICE 引擎（在 TRACKS 页面上，第{ch:tracks}章，或在设备上），然后选择其音色 USR1、USR2 或 USR3。",
  "This file could not be read.": "无法读取此文件",
  "The browser cannot decode it. Save it as WAV on the computer and drop it again.": "浏览器无法解码该文件。请在电脑上将其另存为 WAV，然后重新拖放。",
  "16 files at most: the others were left out.": "最多 16 个文件：其余文件已被忽略。",
@@ -690,7 +689,6 @@
  "Yes: the patterns stay in the pool, the lists with the music of the moment, in a project when you save one (PROJECTS) and in a backup (BACKUP).": "会：样式保留在样式池中，列表随当前音乐一起保留，保存工程时（PROJECTS）也保存在工程中，并包含在备份中（BACKUP）。",
  "A project holds the whole music: the four tracks with their sounds, steps and automation, the mix and the lists of the song. Each slot shows SAVED or EMPTY. The patterns themselves are kept in the pool, shared by the four projects (chapter {ch:song}).": "一个工程包含全部音乐：四个音轨及其音色、步和自动化、混音以及歌曲的列表。每个槽位显示 SAVED 或 EMPTY。样式本身保存在样式池中，由四个工程共用（第{ch:song}章）。",
  "The FM-1 has two slots for your own samples: <b>USR1</b> and <b>USR2</b>. The SAMPLE, GRAIN and SLICE engines play them. The SAMPLES page fills them from sound files on the computer.": "FM-1 有两个槽位用于存放您自己的采样：<b>USR1</b> 和 <b>USR2</b>。SAMPLE、GRAIN 和 SLICE 引擎演奏这些采样。SAMPLES 页面用电脑上的声音文件填充它们。",
- "USR1 and USR2: 79.5 KiB each, about 7 seconds of sound. Since 1.8 there is no USR3: its room holds the patterns of the song; a sample kept there in an earlier version is lost.": "USR1 和 USR2：各 79.5 KiB，约 7 秒声音。从 1.8 起不再有 USR3：它的空间用于存放歌曲的样式；在早期版本中存放在那里的采样会丢失。",
  "They are: SAMPLE USR1 and USR2 in the BACKUP list (chapter {ch:backup}). Keep your original files too.": "其实有：BACKUP 列表中的 SAMPLE USR1 和 USR2（第{ch:backup}章）。也请保留您的原始文件。",
  "The music as it is now: the four tracks, their sounds, steps and automation, the mix, the lists of the song.": "当前状态的音乐：四个音轨及其音色、步和自动化、混音、歌曲的列表。",
  "The pool of 64 patterns the lists of the song play (chapter {ch:song}).": "歌曲的列表所演奏的 64 个样式组成的样式池（第{ch:song}章）。",
@@ -719,5 +717,7 @@
  "The projects A to H": "工程 A 至 H",
  "A project holds the whole music: the four tracks with their sounds, steps and automation, the mix and the lists of the song. Each slot shows SAVED or EMPTY. The patterns themselves are kept in the pool, shared by the eight projects (chapter {ch:song}). A project is a song kept whole: save the song of the moment in a slot, and loading it brings that song back.": "一个工程包含全部音乐：四个音轨及其音色、步和自动化、混音以及歌曲的列表。每个槽位显示 SAVED 或 EMPTY。样式本身保存在样式池中，由八个工程共用（第{ch:song}章）。工程是完整保存的一首歌曲：把当前的歌曲保存到一个槽位中，载入该槽位就会调回这首歌曲。",
  "The pool of 126 patterns the lists of the song play (chapter {ch:song}).": "歌曲的列表所演奏的 126 个样式组成的样式池（第{ch:song}章）。",
- "SEQUENCER: the track's pattern": "SEQUENCER：音轨的样式"
+ "SEQUENCER: the track's pattern": "SEQUENCER：音轨的样式",
+ "USR1 and USR2: 79.5 KiB each, about 7 seconds of sound.": "USR1 和 USR2：各 79.5 KiB，约 7 秒声音。",
+ "On the FM-1, choose the SAMPLE, GRAIN or SLICE engine for a track (on the TRACKS page, chapter {ch:tracks}, or on the device), then its sound USR1 or USR2.": "在 FM-1 上，为某个音轨选择 SAMPLE、GRAIN 或 SLICE 引擎（在 TRACKS 页面上，第{ch:tracks}章，或在设备上），然后选择其音色 USR1 或 USR2。"
 }

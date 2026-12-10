@@ -449,7 +449,6 @@
  "Erasing a slot": "スロットを消去する",
  "Click <b>ERASE</b> and confirm. The slot becomes EMPTY; a sound that played it plays a plain sine wave, and the FM-1 shows NO SAMPLE.": "<b>ERASE</b> をクリックして確定します。スロットは EMPTY になります。そのスロットを使っていたサウンドは単純なサイン波で鳴り、FM-1 には NO SAMPLE と表示されます。",
  "Playing your samples": "サンプルを演奏する",
- "On the FM-1, choose the SAMPLE, GRAIN or SLICE engine for a track (on the TRACKS page, chapter {ch:tracks}, or on the device), then its sound USR1, USR2 or USR3.": "FM-1 で、トラックのエンジンに SAMPLE、GRAIN、SLICE のいずれかを選び（TRACKS ページ（第{ch:tracks}章）または本体で）、続いてサウンドに USR1、USR2、USR3 のいずれかを選びます。",
  "This file could not be read.": "このファイルを読み込めませんでした",
  "The browser cannot decode it. Save it as WAV on the computer and drop it again.": "ブラウザーがデコードできません。コンピューターで WAV として保存し、もう一度ドロップしてください。",
  "16 files at most: the others were left out.": "ファイルは 16 個までです。残りは除外しました。",
@@ -690,7 +689,6 @@
  "Yes: the patterns stay in the pool, the lists with the music of the moment, in a project when you save one (PROJECTS) and in a backup (BACKUP).": "はい。パターンはプールに残り、リストは現在の音楽とともに保持されます。また、プロジェクトを保存すればプロジェクトに（PROJECTS）、バックアップにも（BACKUP）保存されます。",
  "A project holds the whole music: the four tracks with their sounds, steps and automation, the mix and the lists of the song. Each slot shows SAVED or EMPTY. The patterns themselves are kept in the pool, shared by the four projects (chapter {ch:song}).": "プロジェクトには音楽全体が入ります：4つのトラックとそのサウンド、ステップ、オートメーション、ミックス、ソングのリスト。各スロットには SAVED または EMPTY と表示されます。パターン自体は、4つのプロジェクトで共有するプールに保管されます（第{ch:song}章）。",
  "The FM-1 has two slots for your own samples: <b>USR1</b> and <b>USR2</b>. The SAMPLE, GRAIN and SLICE engines play them. The SAMPLES page fills them from sound files on the computer.": "FM-1 には、自分のサンプル用のスロットが2つあります：<b>USR1</b>、<b>USR2</b>。SAMPLE、GRAIN、SLICE のエンジンでこれらを演奏します。SAMPLES ページでは、コンピューター上のサウンド・ファイルからスロットにサンプルを入れます。",
- "USR1 and USR2: 79.5 KiB each, about 7 seconds of sound. Since 1.8 there is no USR3: its room holds the patterns of the song; a sample kept there in an earlier version is lost.": "USR1 と USR2：各 79.5 KiB、約7秒のサウンド。1.8 から USR3 はなくなりました。その領域にはソングのパターンが入ります。以前のバージョンで USR3 に入れていたサンプルは失われます。",
  "They are: SAMPLE USR1 and USR2 in the BACKUP list (chapter {ch:backup}). Keep your original files too.": "入っています：BACKUP のリストの SAMPLE USR1 と USR2 です（第{ch:backup}章）。元のファイルも保管しておいてください。",
  "The music as it is now: the four tracks, their sounds, steps and automation, the mix, the lists of the song.": "現在の音楽：4つのトラックとそのサウンド、ステップ、オートメーション、ミックス、ソングのリスト。",
  "The pool of 64 patterns the lists of the song play (chapter {ch:song}).": "ソングのリストが演奏する64パターンのプール（第{ch:song}章）。",
@@ -719,5 +717,7 @@
  "The projects A to H": "プロジェクト A〜H",
  "A project holds the whole music: the four tracks with their sounds, steps and automation, the mix and the lists of the song. Each slot shows SAVED or EMPTY. The patterns themselves are kept in the pool, shared by the eight projects (chapter {ch:song}). A project is a song kept whole: save the song of the moment in a slot, and loading it brings that song back.": "プロジェクトには音楽全体が入ります：4つのトラックとそのサウンド、ステップ、オートメーション、ミックス、ソングのリスト。各スロットには SAVED または EMPTY と表示されます。パターン自体は、8つのプロジェクトで共有するプールに保管されます（第{ch:song}章）。プロジェクトはソングを丸ごと保存したものです：現在のソングをスロットに保存し、それを読み込むとそのソングが戻ります。",
  "The pool of 126 patterns the lists of the song play (chapter {ch:song}).": "ソングのリストが演奏する126パターンのプール（第{ch:song}章）。",
- "SEQUENCER: the track's pattern": "SEQUENCER：トラックのパターン"
+ "SEQUENCER: the track's pattern": "SEQUENCER：トラックのパターン",
+ "USR1 and USR2: 79.5 KiB each, about 7 seconds of sound.": "USR1 と USR2：各 79.5 KiB、約7秒のサウンド。",
+ "On the FM-1, choose the SAMPLE, GRAIN or SLICE engine for a track (on the TRACKS page, chapter {ch:tracks}, or on the device), then its sound USR1 or USR2.": "FM-1 で、トラックのエンジンに SAMPLE、GRAIN、SLICE のいずれかを選び（TRACKS ページ（第{ch:tracks}章）または本体で）、続いてサウンドに USR1 か USR2 を選びます。"
 }

@@ -26,8 +26,8 @@ CH("engines", "Felucca's other sound engines", "Les autres moteurs sonores de Fe
       "SAMPLE, GRAIN et SLICE peuvent jouer vos propres échantillons depuis les emplacements USR1 et USR2. Envoyez-les depuis la page SAMPLES de l'éditeur Guru-600 (chapitre {ch:editor}). Le FM-1 ne sait pas enregistrer un échantillon."),
      ("An empty slot plays a plain sine wave at the note's pitch, and the band says NO SAMPLE, once per track and slot.",
       "Un emplacement vide joue une simple sinusoïde à la hauteur de la note, et le bandeau indique NO SAMPLE, une fois par piste et par emplacement."),
-     ("Each slot holds 80 KB. Since 1.8 the Guru-600 has two slots instead of three, and no built-in flute and saxophone: their room went to the patterns and to MIDI over Wi-Fi. A sound that played the flute or the saxophone now plays the piano; the GRAIN sounds CLOUD PAD and GLITCH take their grains from the piano.",
-      "Chaque emplacement contient 80 Ko. Depuis la 1.8, le Guru-600 a deux emplacements au lieu de trois, et plus de flûte ni de saxophone intégrés : leur place est allée aux patterns et au MIDI par le Wi-Fi. Un son qui jouait la flûte ou le saxophone joue maintenant le piano ; les sons GRAIN CLOUD PAD et GLITCH prennent leurs grains dans le piano.")]) +
+     ("Each slot holds 80 KB.",
+      "Chaque emplacement contient 80 Ko.")]) +
  H3("Good to know", "Bon à savoir") +
  LI([("A DRUM track plays its kit on the keys and shows a grid instead of the piano roll on SEQ › STEP (chapter {ch:seq}). Its sounds ignore the envelope, glide and chord keys.",
       "Une piste DRUM joue son kit sur les touches et affiche une grille au lieu du piano roll sur SEQ › STEP (chapitre {ch:seq}). Ses sons ignorent l'enveloppe, le glide et les accords."),

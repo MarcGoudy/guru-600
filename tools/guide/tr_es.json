@@ -449,7 +449,6 @@
  "Erasing a slot": "Borrar una ranura",
  "Click <b>ERASE</b> and confirm. The slot becomes EMPTY; a sound that played it plays a plain sine wave, and the FM-1 shows NO SAMPLE.": "Haga clic en <b>ERASE</b> y confirme. La ranura pasa a EMPTY; un sonido que la tocaba toca una simple onda senoidal, y el FM-1 muestra NO SAMPLE.",
  "Playing your samples": "Tocar sus muestras",
- "On the FM-1, choose the SAMPLE, GRAIN or SLICE engine for a track (on the TRACKS page, chapter {ch:tracks}, or on the device), then its sound USR1, USR2 or USR3.": "En el FM-1, elija el motor SAMPLE, GRAIN o SLICE para una pista (en la página TRACKS, capítulo {ch:tracks}, o en el aparato) y después su sonido USR1, USR2 o USR3.",
  "This file could not be read.": "No se pudo leer este archivo.",
  "The browser cannot decode it. Save it as WAV on the computer and drop it again.": "El navegador no puede descodificarlo. Guárdelo como WAV en el ordenador y suéltelo de nuevo.",
  "16 files at most: the others were left out.": "16 archivos como máximo: los demás se han descartado.",
@@ -690,7 +689,6 @@
  "Yes: the patterns stay in the pool, the lists with the music of the moment, in a project when you save one (PROJECTS) and in a backup (BACKUP).": "Sí: los patrones permanecen en la reserva; las listas, con la música del momento, en un proyecto cuando guarda uno (PROJECTS) y en una copia de seguridad (BACKUP).",
  "A project holds the whole music: the four tracks with their sounds, steps and automation, the mix and the lists of the song. Each slot shows SAVED or EMPTY. The patterns themselves are kept in the pool, shared by the four projects (chapter {ch:song}).": "Un proyecto contiene toda la música: las cuatro pistas con sus sonidos, pasos y automatización, la mezcla y las listas de la canción. Cada ranura indica SAVED o EMPTY. Los patrones en sí se conservan en la reserva, compartida por los cuatro proyectos (capítulo {ch:song}).",
  "The FM-1 has two slots for your own samples: <b>USR1</b> and <b>USR2</b>. The SAMPLE, GRAIN and SLICE engines play them. The SAMPLES page fills them from sound files on the computer.": "El FM-1 tiene dos ranuras para sus propias muestras: <b>USR1</b> y <b>USR2</b>. Los motores SAMPLE, GRAIN y SLICE las tocan. La página SAMPLES las llena a partir de archivos de sonido del ordenador.",
- "USR1 and USR2: 79.5 KiB each, about 7 seconds of sound. Since 1.8 there is no USR3: its room holds the patterns of the song; a sample kept there in an earlier version is lost.": "USR1 y USR2: 79,5 KiB cada una, unos 7 segundos de sonido. Desde la 1.8 ya no existe USR3: su espacio alberga los patrones de la canción; una muestra guardada allí en una versión anterior se pierde.",
  "They are: SAMPLE USR1 and USR2 in the BACKUP list (chapter {ch:backup}). Keep your original files too.": "Sí están: SAMPLE USR1 y USR2 en la lista de BACKUP (capítulo {ch:backup}). Conserve también sus archivos originales.",
  "The music as it is now: the four tracks, their sounds, steps and automation, the mix, the lists of the song.": "La música tal como está en ese momento: las cuatro pistas, sus sonidos, pasos y automatización, la mezcla, las listas de la canción.",
  "The pool of 64 patterns the lists of the song play (chapter {ch:song}).": "La reserva de 64 patrones que tocan las listas de la canción (capítulo {ch:song}).",
@@ -719,5 +717,7 @@
  "The projects A to H": "Los proyectos A a H",
  "A project holds the whole music: the four tracks with their sounds, steps and automation, the mix and the lists of the song. Each slot shows SAVED or EMPTY. The patterns themselves are kept in the pool, shared by the eight projects (chapter {ch:song}). A project is a song kept whole: save the song of the moment in a slot, and loading it brings that song back.": "Un proyecto contiene toda la música: las cuatro pistas con sus sonidos, pasos y automatización, la mezcla y las listas de la canción. Cada ranura indica SAVED o EMPTY. Los patrones en sí se conservan en la reserva, compartida por los ocho proyectos (capítulo {ch:song}). Un proyecto es una canción guardada entera: guarde la canción del momento en una ranura, y al cargarla vuelve esa canción.",
  "The pool of 126 patterns the lists of the song play (chapter {ch:song}).": "La reserva de 126 patrones que tocan las listas de la canción (capítulo {ch:song}).",
- "SEQUENCER: the track's pattern": "SEQUENCER: el patrón de la pista"
+ "SEQUENCER: the track's pattern": "SEQUENCER: el patrón de la pista",
+ "USR1 and USR2: 79.5 KiB each, about 7 seconds of sound.": "USR1 y USR2: 79,5 KiB cada una, unos 7 segundos de sonido.",
+ "On the FM-1, choose the SAMPLE, GRAIN or SLICE engine for a track (on the TRACKS page, chapter {ch:tracks}, or on the device), then its sound USR1 or USR2.": "En el FM-1, elija el motor SAMPLE, GRAIN o SLICE para una pista (en la página TRACKS, capítulo {ch:tracks}, o en el aparato) y después su sonido USR1 o USR2."
 }

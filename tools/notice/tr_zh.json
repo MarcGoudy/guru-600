@@ -2256,7 +2256,6 @@
  "Close any other editor open on the computer (another tab, the application), then click CONNECT FM-1 again. A weak Wi-Fi signal can do it too: bring the FM-1 closer to the router.": "关闭电脑上打开的其他编辑器（另一个标签页、应用程序），然后再次点击“连接 FM-1”。Wi-Fi 信号弱也可能导致此问题：请把 FM-1 移近路由器。",
  "A multisampled PIANO and two user slots, USR1 and USR2, that you fill from the Guru-600 editor.": "一个多重采样的 PIANO，以及两个用户槽位 USR1 和 USR2，可通过 Guru-600 编辑器填入。",
  "SAMPLE, GRAIN and SLICE can play your own samples from the user slots USR1 and USR2. Send them from the SAMPLES page of the Guru-600 editor (chapter {ch:editor}). The FM-1 cannot record a sample.": "SAMPLE、GRAIN 和 SLICE 可以播放用户槽位 USR1 和 USR2 中您自己的采样。请通过 Guru-600 编辑器的 SAMPLES 页面发送（第{ch:editor}章）。FM-1 无法录制采样。",
- "Each slot holds 80 KB. Since 1.8 the Guru-600 has two slots instead of three, and no built-in flute and saxophone: their room went to the patterns and to MIDI over Wi-Fi. A sound that played the flute or the saxophone now plays the piano; the GRAIN sounds CLOUD PAD and GLITCH take their grains from the piano.": "每个槽位可容纳 80 KB。从 1.8 起，Guru-600 的槽位由三个减为两个，并去掉了内置的长笛和萨克斯：腾出的空间留给了样式和 Wi-Fi MIDI。原本演奏长笛或萨克斯的音色现在改为演奏钢琴；GRAIN 音色 CLOUD PAD 和 GLITCH 的颗粒取自钢琴。",
  "63 records at most per track, the room of a pattern (AUTOMATION FULL).": "每个音轨最多 63 条记录，即一个样式的容量（AUTOMATION FULL）。",
  "The steps can be edited while playing, a song too: what you change is the pattern of the entry the track is on (chapter {ch:song}).": "可以在播放时编辑步，歌曲播放时也可以：您修改的是音轨当前所在条目的样式（第{ch:song}章）。",
  "Four project slots, A to D. A project holds the four tracks: their sounds, sequences, automation, mix, effects, scales, arpeggiators, their lists and their chord follow. The patterns themselves are kept in the pool, shared by the four projects (below).": "四个工程槽位，A 至 D。一个工程包含四个音轨：它们的音色、音序、自动化、混音、效果、音阶、琶音器、列表以及和弦跟随。样式本身保存在样式池中，由四个工程共用（见下文）。",
@@ -2381,5 +2380,6 @@
  "At the first start of 1.8, the Guru-600 turns your projects into patterns and lists by itself: each track's steps become a pattern on its entry A, and the sections of a song made with an earlier version become entries. If you go back to 1.7, it no longer sees the projects saved with 1.8: make a backup with the editor (BACKUP page) before going back; restored once you are on 1.8 again, it brings them back.": "首次启动 1.8 时，Guru-600 会自动将您的工程转换为样式和列表：每个音轨的步成为其条目 A 上的一个样式，用旧版本制作的歌曲的各段落则成为条目。如果您退回 1.7，它将无法再读取用 1.8 保存的工程：退回之前，请先用编辑器制作备份（BACKUP 页面）；回到 1.8 后恢复该备份，即可找回这些工程。",
  "The pool is full: its 126 patterns are in use, or they are so full of notes that fewer fit (64 at least). Empty the entries you no longer need with PATTERN › CLEAR (GLO › SONG).": "样式池已满：其 126 个样式已全部占用，或者样式中的音符太多，能容纳的样式变少（至少 64 个）。用 PATTERN › CLEAR（GLO › SONG）清空不再需要的条目。",
  "The projects' memory is full: this happens only with very full projects, and seven always fit. Erase a project you no longer need (SAVE › PROJECT › ERASE).": "工程的存储空间已满：只有工程内容非常多时才会出现这种情况，而且始终至少能容纳七个工程。请清除一个不再需要的工程（SAVE › PROJECT › ERASE）。",
- "ENV on an FM6 track.": "FM6 音轨上的 ENV。"
+ "ENV on an FM6 track.": "FM6 音轨上的 ENV。",
+ "Each slot holds 80 KB.": "每个槽位可容纳 80 KB。"
 }
