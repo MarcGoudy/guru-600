@@ -44,7 +44,7 @@
 <td width="33%" valign="top" align="center"><img src="media/n-midi-wifi.webp" width="240" alt="MENU › NETWORK › MIDI"><br><br><b>Wireless, end to end</b><br><sub>MIDI also travels over Wi-Fi: the editor and the emulator connect to the FM-1 without a cable, and a keyboard on its MIDI socket goes wireless too.</sub></td>
 </tr>
 <tr>
-<td width="33%" valign="top" align="center"><img src="media/n-projects.webp" width="240" alt="SAVE › PROJECT"><br><br><b>Eight projects</b><br><sub>Eight slots, A to H: each project keeps a whole song, with its sounds, tempo and mix. The pattern pool is compressed to make room.</sub></td>
+<td width="33%" valign="top" align="center"><img src="media/n-projects.webp" width="240" alt="SAVE › PROJECT"><br><br><b>Eight projects</b><br><sub>Eight slots, A to H: each project keeps a whole song, with its sounds, tempo and mix.</sub></td>
 <td width="33%" valign="top" align="center"><img src="media/n-editor.webp" width="240" alt="SEQUENCER"><br><br><b>A clearer editor</b><br><sub>The tabs in three color families, and on SEQUENCER the pattern you write, PATTERN ▶ 12: one click to choose another.</sub></td>
 <td width="33%" valign="top" align="center"><img src="media/n-env-fm6.webp" width="240" alt="ENV"><br><br><b>FM6 and the ENV page</b><br><sub>On an FM6 track, the ENV page says it does nothing: each FM6 sound has its own envelope.</sub></td>
 </tr>

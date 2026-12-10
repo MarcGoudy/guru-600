@@ -44,7 +44,7 @@
 <td width="33%" valign="top" align="center"><img src="media/n-midi-wifi.webp" width="240" alt="MENU › NETWORK › MIDI"><br><br><b>全程无线</b><br><sub>MIDI 也可经由 Wi-Fi 传输：编辑器和模拟器无需连线即可连接 FM-1，接在其 MIDI 接口上的键盘也能无线使用。</sub></td>
 </tr>
 <tr>
-<td width="33%" valign="top" align="center"><img src="media/n-projects.webp" width="240" alt="SAVE › PROJECT"><br><br><b>八个工程</b><br><sub>A 至 H 共八个槽位：每个工程保存一首完整的歌曲，包括音色、速度和混音。样式库经过压缩，腾出了空间。</sub></td>
+<td width="33%" valign="top" align="center"><img src="media/n-projects.webp" width="240" alt="SAVE › PROJECT"><br><br><b>八个工程</b><br><sub>A 至 H 共八个槽位：每个工程保存一首完整的歌曲，包括音色、速度和混音。</sub></td>
 <td width="33%" valign="top" align="center"><img src="media/n-editor.webp" width="240" alt="SEQUENCER"><br><br><b>更清晰的编辑器</b><br><sub>标签页按三种颜色分组；SEQUENCER 页显示正在编写的样式（PATTERN ▶ 12），点击即可换成另一个。</sub></td>
 <td width="33%" valign="top" align="center"><img src="media/n-env-fm6.webp" width="240" alt="ENV"><br><br><b>FM6 与 ENV 页面</b><br><sub>在 FM6 音轨上，ENV 页面会提示它不起作用：每个 FM6 音色都有自己的包络。</sub></td>
 </tr>

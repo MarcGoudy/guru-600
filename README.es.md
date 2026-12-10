@@ -44,7 +44,7 @@
 <td width="33%" valign="top" align="center"><img src="media/n-midi-wifi.webp" width="240" alt="MENU › NETWORK › MIDI"><br><br><b>Sin cables, de principio a fin</b><br><sub>El MIDI también pasa por Wi-Fi: el editor y el emulador se conectan al FM-1 sin cable, y un teclado en su toma MIDI también pasa sin cables.</sub></td>
 </tr>
 <tr>
-<td width="33%" valign="top" align="center"><img src="media/n-projects.webp" width="240" alt="SAVE › PROJECT"><br><br><b>Ocho proyectos</b><br><sub>Ocho ranuras, de la A a la H: cada proyecto guarda una canción entera, con sus sonidos, su tempo y su mezcla. La reserva de patrones va comprimida para dejar sitio.</sub></td>
+<td width="33%" valign="top" align="center"><img src="media/n-projects.webp" width="240" alt="SAVE › PROJECT"><br><br><b>Ocho proyectos</b><br><sub>Ocho ranuras, de la A a la H: cada proyecto guarda una canción entera, con sus sonidos, su tempo y su mezcla.</sub></td>
 <td width="33%" valign="top" align="center"><img src="media/n-editor.webp" width="240" alt="SEQUENCER"><br><br><b>Un editor más claro</b><br><sub>Las pestañas en tres familias de color y, en SEQUENCER, el patrón que escribe, PATTERN ▶ 12: un clic para elegir otro.</sub></td>
 <td width="33%" valign="top" align="center"><img src="media/n-env-fm6.webp" width="240" alt="ENV"><br><br><b>FM6 y la página ENV</b><br><sub>En una pista FM6, la página ENV indica que no actúa: cada sonido FM6 tiene su propia envolvente.</sub></td>
 </tr>

@@ -44,7 +44,7 @@
 <td width="33%" valign="top" align="center"><img src="media/n-midi-wifi.webp" width="240" alt="MENU › NETWORK › MIDI"><br><br><b>すべてワイヤレスで</b><br><sub>MIDI は Wi-Fi でも送れます。エディターとエミュレーターがケーブルなしで FM-1 につながり、MIDI 端子につないだキーボードもワイヤレスになります。</sub></td>
 </tr>
 <tr>
-<td width="33%" valign="top" align="center"><img src="media/n-projects.webp" width="240" alt="SAVE › PROJECT"><br><br><b>8 つのプロジェクト</b><br><sub>A〜H の 8 スロット。各プロジェクトに、音色、テンポ、ミックスを含むソング全体を保存します。パターンのプールは圧縮して場所を空けています。</sub></td>
+<td width="33%" valign="top" align="center"><img src="media/n-projects.webp" width="240" alt="SAVE › PROJECT"><br><br><b>8 つのプロジェクト</b><br><sub>A〜H の 8 スロット。各プロジェクトに、音色、テンポ、ミックスを含むソング全体を保存します。</sub></td>
 <td width="33%" valign="top" align="center"><img src="media/n-editor.webp" width="240" alt="SEQUENCER"><br><br><b>より見やすいエディター</b><br><sub>タブを3色のファミリーに分け、SEQUENCER には書いているパターン（PATTERN ▶ 12）を表示。クリックで別のパターンを選べます。</sub></td>
 <td width="33%" valign="top" align="center"><img src="media/n-env-fm6.webp" width="240" alt="ENV"><br><br><b>FM6 と ENV ページ</b><br><sub>FM6 トラックでは、ENV ページが効かないことを表示します。FM6 の音色はそれぞれ独自のエンベロープを持っています。</sub></td>
 </tr>
