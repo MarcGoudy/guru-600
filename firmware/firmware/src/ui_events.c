@@ -59,8 +59,13 @@ static int ev_id_ok(const track_t *t, uint32_t id)
         return 1;
     if (id >= P_COUNT || !motion_param(id) || id == P_ED_FX || (id >= P_FM1_ATK && id <= P_FM4_LEVEL))
         return 0;
-    if (id >= P_LN0 && id <= P_LN7)
+    if ((id >= P_LN0 && id <= P_LN7) || (id >= P_LT0 && id <= P_LT7)) {
+#if FELUCCA_P600
+        if (id <= P_LN1 && t->eng_req % NENGINES == ENGI_P600)
+            return 1;                                 /* (1.9: P600's A SHP, B SHP) */
+#endif
         return drum_track(t);
+    }
     d = track_desc(t, id);
     return d && d->label && d->label[0] && d->label[0] != '-' && d->max > d->min;
 }
@@ -68,7 +73,8 @@ static int ev_id_ok(const track_t *t, uint32_t id)
  * would say two things (ENV ATK, ENV FLT: ENV DEST's, LFO FLT: LFO DEST's) */
 static void ev_name(const track_t *t, uint32_t id, char *b)
 {
-    const char *pre = id >= P_ATK && id <= P_ED_SHP ? "ENV " : id >= P_LRATE && id <= P_LD_AMP ? "LFO " : "";
+    const char *pre = id >= P_ATK && id <= P_ED_SHP ? "ENV " : id >= P_LRATE && id <= P_LD_AMP ? "LFO " :
+                      id >= P_LT0 && id <= P_LT7 ? "T." : "";   /* (1.9: a lane's tune, not its level; T.SNARE fits a card) */
     if (ev_sid(id)) {
         str_cpy(b, id == EV_CHANCE ? "CHANCE" : id == EV_RATCH ? "RATCH" : id == EV_VEL ? "VEL" : "NUDGE", 12);
         return;

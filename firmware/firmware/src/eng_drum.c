@@ -20,6 +20,8 @@
  * is the accent at full velocity (velocity scales it), DRV a soft clip on every hit (x1..x4, level kept).
  * Each lane has its LEVEL (P_LN0..P_LN7, EDIT > LANES / LANES 2, #97: square law, 100 % the kit as designed, the
  * default, so every older sound plays as it did), on the voice amplitude after the knee (a quieter lane is cleaner).
+ * Guru-600 1.9: each lane has its TUNE too (P_LT0..P_LT7, EDIT > TUNES / TUNES 2, -12..+12 semitones on top of TUNE,
+ * 0 the default: every older sound plays as it did), lockable on a step as the levels are.
  * A hit keeps the drum and the variant it was struck with; the knobs move it while it rings.
  *
  * Polyphony: a lane per drum and part, mono: a hit reuses its lane's voice even at another pitch, the 8 lanes ring
@@ -283,7 +285,8 @@ static void drum_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const 
     k.tone = (uint8_t)clamp(k.tone + p[P_E2] - 64, 0, 127);
     k.extra = (uint8_t)clamp(k.extra + p[P_E4] - 64, 0, 127);
     k.accent = (uint8_t)clamp(acc >> 9, 0, 127);         /* (Q16 -> 0..127) */
-    k.tune = (int16_t)(L->st * 16 + (p[P_E1] - 64) * 3);   /* +-12 semitones */
+    k.tune = (int16_t)(L->st * 16 + (p[P_E1] - 64) * 3 +   /* +-12 semitones */
+                       clamp(p[P_LT0 + ((uint32_t)v->s[0] & (DV_NLANE - 1u))], -12, 12) * 16);   /* (1.9: the lane's own) */
     if (((const uint32_t *)&k)[0] != ((const uint32_t *)&L->key)[0] ||
         ((const uint32_t *)&k)[1] != ((const uint32_t *)&L->key)[1]) {
         dv_setup(&L->c, &k);                             /* (a parameter moved) */

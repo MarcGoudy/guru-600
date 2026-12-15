@@ -42,6 +42,7 @@ static const uint8_t ED_MENU[][2] = {
 #endif
     {MI_MKNOBS, 33},                                   /* Guru-600 1.1: MIDI KNOBS ON / OFF (ON the default), MIDI */
     {MI_FXOFF, 34},                                    /* Guru-600 1.4.0: EFFECTS ON / OFF (ON the default), AUDIO */
+    {MI_SFX, 35},                                      /* Guru-600 1.9: SOUND FX ON / OFF (ON the default), AUDIO */
 };
 #define ED_MENU_N NELEM(ED_MENU)
 

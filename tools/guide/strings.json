@@ -464,8 +464,16 @@
   "fr": "A redémarre à chaque cycle de B : un son dur et mordant, qui change quand FREQ A bouge."
  },
  {
-  "en": "The waveforms of the oscillator: light one, two or three to combine them; all unlit: the oscillator is silent.",
-  "fr": "Les formes d'onde de l'oscillateur : allumez-en une, deux ou trois pour les combiner ; toutes éteintes : l'oscillateur se tait."
+  "en": "The waveforms of the oscillator, drawn above the switches: light one, two or three to combine them; all unlit: the oscillator is silent. The drawings light up as much as each wave is heard.",
+  "fr": "Les formes d'onde de l'oscillateur, dessinées au-dessus des interrupteurs : allumez-en une, deux ou trois pour les combiner ; toutes éteintes : l'oscillateur se tait. Les dessins s'allument autant que chaque onde s'entend."
+ },
+ {
+  "en": "Under the waves, the slider and the drawing above it: at the left end, <b>OFF</b>, the switches choose the wave; pulled past the notch, the wave glides from the sawtooth (0 %) through the triangle (33 %) and the sawtooth with the pulse (67 %) to the pulse (100 %). The drawing lights up under the thumb, the switches dim. A double click: OFF. The FM-1's EDIT › SHAPE page (A SHP, B SHP).",
+  "fr": "Sous les ondes, la glissière et le dessin au-dessus d'elle : tout à gauche, <b>OFF</b>, les interrupteurs choisissent l'onde ; tirée au-delà du cran, l'onde passe en douceur de la dent de scie (0 %) au triangle (33 %), puis à la dent de scie avec l'impulsion (67 %) et à l'impulsion (100 %). Le dessin s'allume sous le curseur, les interrupteurs s'atténuent. Un double-clic : OFF. La page EDIT › SHAPE du FM-1 (A SHP, B SHP)."
+ },
+ {
+  "en": "OFF, 0–100 %",
+  "fr": "OFF, 0–100 %"
  },
  {
   "en": "PW A: pulse width of A (heard when its shape includes PLS). 50 %: square, hollow; narrow: thin, nasal.",
@@ -520,8 +528,8 @@
   "fr": "RESONANCE : renforce les fréquences à la coupure ; au-delà d'environ 70 %, le filtre siffle tout seul."
  },
  {
-  "en": "ENV AMT: how much the filter envelope (page 6) opens the filter.",
-  "fr": "ENV AMT : à quel point l'enveloppe du filtre (page 6) ouvre celui-ci."
+  "en": "ENV AMT: how much the filter envelope (page 7) opens the filter.",
+  "fr": "ENV AMT : à quel point l'enveloppe du filtre (page 7) ouvre celui-ci."
  },
  {
   "en": "HIGH-PASS: a 12 dB high-pass filter after the 24 dB filter, from about 30 Hz to 3.5 kHz: it thins the sound from below. 0 %: off.",
@@ -1180,8 +1188,8 @@
   "fr": "Un nom de 8 caractères au plus."
  },
  {
-  "en": "USR1 and USR2: 79.5 KiB each, about 7 seconds of sound. Since 1.8 there is no USR3: its room holds the patterns of the song; a sample kept there in an earlier version is lost.",
-  "fr": "USR1 et USR2 : 79,5 Kio chacun, environ 7 secondes de son. Depuis la 1.8, il n'y a plus de USR3 : sa place accueille les patterns du morceau ; un échantillon qui y était rangé dans une version précédente est perdu."
+  "en": "USR1 and USR2: 79.5 KiB each, about 7 seconds of sound.",
+  "fr": "USR1 et USR2 : 79,5 Kio chacun, environ 7 secondes de son."
  },
  {
   "en": "The top line of each column shows what the slot holds now on the FM-1: its name and number of zones (or EMPTY), and how full it is.",
@@ -1252,8 +1260,8 @@
   "fr": "Jouer vos échantillons"
  },
  {
-  "en": "On the FM-1, choose the SAMPLE, GRAIN or SLICE engine for a track (on the TRACKS page, chapter {ch:tracks}, or on the device), then its sound USR1, USR2 or USR3.",
-  "fr": "Sur le FM-1, choisissez le moteur SAMPLE, GRAIN ou SLICE pour une piste (sur la page TRACKS, chapitre {ch:tracks}, ou sur l'appareil), puis son son USR1, USR2 ou USR3."
+  "en": "On the FM-1, choose the SAMPLE, GRAIN or SLICE engine for a track (on the TRACKS page, chapter {ch:tracks}, or on the device), then its sound USR1 or USR2.",
+  "fr": "Sur le FM-1, choisissez le moteur SAMPLE, GRAIN ou SLICE pour une piste (sur la page TRACKS, chapitre {ch:tracks}, ou sur l'appareil), puis son son USR1 ou USR2."
  },
  {
   "en": "This file could not be read.",
@@ -2266,6 +2274,10 @@
  {
   "en": "OFF: every track plays dry, to hear the sounds without their effects: the distortion, the INSERTs, the chorus, delay and reverb sends are left out. A sound's EQ stays on, and nothing is changed in the sounds: ON brings everything back.",
   "fr": "OFF : toutes les pistes jouent à sec, pour entendre les sons sans leurs effets : la distorsion, les INSERT, les envois de chorus, de delay et de réverbération sont laissés de côté. L'égaliseur d'un son reste actif, et rien n'est modifié dans les sons : ON remet tout."
+ },
+ {
+  "en": "OFF: Felucca's factory sounds load dry: their distortion and their chorus, delay and reverb sends come in at 0, ready for your own effects. Unlike EFFECTS, it changes nothing in the sounds already loaded, your USER sounds or your projects: it only acts when a factory sound is loaded. The P600 sounds are dry anyway.",
+  "fr": "OFF : les sons d'usine de Felucca se chargent à sec : leur distorsion et leurs envois de chorus, de delay et de réverbération arrivent à 0, prêts pour vos propres effets. Contrairement à EFFECTS, rien ne change dans les sons déjà chargés, vos sons USER ou vos projets : le réglage agit seulement quand un son d'usine est chargé. Les sons P600 sont secs de toute façon."
  },
  {
   "en": "MIDI",

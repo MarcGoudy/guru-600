@@ -15,7 +15,7 @@
  * nothing of theirs is in the settings record (MI_PROJECT: menu_get / menu_put read and write song.g) */
 enum { MI_COLOR, MI_STYLE, MI_LARGE, MI_ANIM, MI_LEDS, MI_SCROFF, MI_SCRWAKE, MI_SCOPE, MI_HOLD, MI_ACCEL, MI_LATCH, MI_BPMLOCK, MI_SCLLED,
        MI_PREVIEW, MI_CHADD, MI_SELECT, MI_LOWCUT, MI_USB,
-       MI_CLICK, MI_CLKLVL, MI_COUNTIN, MI_TUNE, MI_FXOFF, MI_MIDIIN, MI_TCH1, MI_TCH2, MI_TCH3, MI_TCH4, MI_MFOLLOW, MI_MKNOBS, MI_LCLEAR, MI_RESTORE, MI_HELP,
+       MI_CLICK, MI_CLKLVL, MI_COUNTIN, MI_TUNE, MI_FXOFF, MI_SFX, MI_MIDIIN, MI_TCH1, MI_TCH2, MI_TCH3, MI_TCH4, MI_MFOLLOW, MI_MKNOBS, MI_LCLEAR, MI_RESTORE, MI_HELP,
 #if FELUCCA_CPU2
        MI_CPU2,                                        /* (not in a FELUCCA_CPU2=0 build: core.h) */
 #endif
@@ -25,7 +25,7 @@ enum { MI_COLOR, MI_STYLE, MI_LARGE, MI_ANIM, MI_LEDS, MI_SCROFF, MI_SCRWAKE, MI
 #endif
        MI_FACTORY,                                     /* Guru-600: RESET GURU-600, the factory reset (project.c) */
        MI_INFO, MI_ABOUT,
-       MI_BT, MI_WIFI, MI_NETNAME, MI_NETADDR, MI_NETPASS, MI_NETLINK, MI_NETMIDI,   /* Guru-600 1.7: NETWORK, the last tab (valued
+       MI_BT, MI_BTKB, MI_WIFI, MI_NETNAME, MI_NETADDR, MI_NETPASS, MI_NETLINK, MI_NETMIDI,   /* Guru-600 1.7: NETWORK, the last tab (valued
                                                        * rows after MI_VALUES: menu_valued; radio_guru.c) */
        MI_COUNT };
                                                        /* (1.1: the metronome's rows in AUDIO; 1.2: RESTORE LAST in
@@ -47,7 +47,7 @@ static int menu_valued(uint32_t row) { return (row < MI_VALUES && row != MI_LCLE
 static const char *const MI_NAME[MI_COUNT] = {"COLOR", "STYLE", "LARGE", "ANIM", "LEDS", "SCREEN OFF", "SCREEN WAKE", "SCOPE", "HOLD", "KNOB ACCEL",
                                               "FX LATCH", "BPM LOCK", "SCALE LEDS", "STEP PREVIEW", "CHORD ENTRY", "SELECT",
                                               "SPEAKER EQ", "USB LEVEL", "CLICK", "CLICK LEVEL", "COUNT-IN", "TUNE",
-                                              "EFFECTS",
+                                              "EFFECTS", "SOUND FX",
                                               "MIDI IN", "T1 CHANNEL", "T2 CHANNEL", "T3 CHANNEL", "T4 CHANNEL",
                                               "AUTO SELECT", "MIDI KNOBS", "LEARN CLEAR", "RESTORE LAST", "HELP",
 #if FELUCCA_CPU2
@@ -60,7 +60,7 @@ static const char *const MI_NAME[MI_COUNT] = {"COLOR", "STYLE", "LARGE", "ANIM",
                                               "RESET GURU-600",
                                               "INFO",
                                               "ABOUT",
-                                              "BLUETOOTH", "WIFI", "NETWORK", "ADDRESS", "PASSWORD", "LINK", "MIDI"};
+                                              "BLUETOOTH", "KEYBOARD", "WIFI", "NETWORK", "ADDRESS", "PASSWORD", "LINK", "MIDI"};
 /* 1.0.5: the MENU's tabs (ui_menu.c: ALGORITHM steps between them, PRESETS among one tab's rows; the editor gets a
  * row's tab after its MENU_DESC reply). A tab's rows follow each other in MI order (tests/ui_test.c checks it); at
  * most MTAB_ROWS each (the page does not scroll: ui_menu.c fits them; 1.2: 7, the rows of such a tab 21 px; 1.3: 8,
@@ -86,6 +86,7 @@ static const uint8_t MI_TAB[MI_COUNT] = {
                                                                              * COUNT-IN */
     MTAB_AUDIO,                                                             /* TUNE (1.2) */
     MTAB_AUDIO,                                                             /* EFFECTS (Guru-600 1.4.0) */
+    MTAB_AUDIO,                                                             /* SOUND FX (Guru-600 1.9) */
     MTAB_MIDI,                                                              /* MIDI IN (1.2) */
     MTAB_MIDI, MTAB_MIDI, MTAB_MIDI, MTAB_MIDI,                             /* T1..T4 CHANNEL (1.5.5) */
     MTAB_MIDI,                                                              /* AUTO SELECT (1.5.5) */
@@ -102,8 +103,9 @@ static const uint8_t MI_TAB[MI_COUNT] = {
 #endif
     MTAB_SYSTEM,                                                            /* RESET GURU-600 */
     MTAB_SYSTEM, MTAB_SYSTEM,                                               /* INFO (1.2), ABOUT */
-    MTAB_NET, MTAB_NET, MTAB_NET, MTAB_NET, MTAB_NET, MTAB_NET,             /* 1.7: BLUETOOTH WIFI NETWORK ADDRESS
-                                                                             * PASSWORD LINK */
+    MTAB_NET,                                                               /* 1.7: BLUETOOTH */
+    MTAB_NET,                                                               /* 1.9: KEYBOARD (radio_guru.c kb_*) */
+    MTAB_NET, MTAB_NET, MTAB_NET, MTAB_NET, MTAB_NET,                       /* 1.7: WIFI NETWORK ADDRESS PASSWORD LINK */
     MTAB_NET,                                                               /* 1.8: MIDI (the Wi-Fi MIDI session) */
 };
 /* TUNE: the project's tuning in cents (G_TUNE, -50..+50); as a row its values 0..TUNE_N - 1 (value - TUNE_MIN). The
@@ -149,6 +151,7 @@ static const menu_flag_t MENU_FLAGS[] = {
     {MI_SCRWAKE, PREF_WAKE_PANEL, {"+MIDI", "PANEL"}}, /* 1.5.5: PANEL, only the panel wakes SCREEN OFF (ui.c scr_input) */
     {MI_MKNOBS, PREF_MIDI_KNOBS_OFF, {"ON", "OFF"}},   /* Guru-600: ON (the default), CC16..19 turn KNOB1..4 (midi_control.c) */
     {MI_FXOFF, PREF_FX_OFF, {"ON", "OFF"}},
+    {MI_SFX, PREF_SFX_OFF, {"ON", "OFF"}},            /* Guru-600 1.9: OFF, factory sounds load dry (ui.c preset_params) */
     {MI_BT, PREF_BT_OFF, {"ON", "OFF"}},               /* Guru-600 1.7: OFF, no Bluetooth MIDI (radio_guru.c) */            /* Guru-600 1.4.0: OFF, every part dry (fx.c fx_all_off) */
 #if FELUCCA_CPU2
     {MI_CPU2, PREF_CPU2_ON, {"OFF", "ON"}},     /* 1.6.1: ON, the second core (main.c, from the next power-on) */
@@ -213,7 +216,8 @@ static uint32_t menu_n(uint32_t row)
     return row == MI_COLOR ? palette_n() : row == MI_LOWCUT || (row >= MI_CLICK && row <= MI_COUNTIN) ? 3u :
            row == MI_HOLD ? 4u : row == MI_LEDS ? LEDS_ROWS : row == MI_SCROFF ? NELEM(SCROFF_N) :
            row == MI_TUNE ? TUNE_N : row == MI_MIDIIN ? NELEM(N_ROUTE) : MI_TCH(row) ? MCH_N : row == MI_ANIM ? 3u : 
-           row == MI_SELECT ? SEL_N : row == MI_WIFI ? 3u : row > MI_WIFI ? 1u : 2u;   /* (1.7: NETWORK's info rows) */
+           row == MI_SELECT ? SEL_N : row == MI_WIFI ? 3u : row == MI_BTKB ? kb_n() : row > MI_WIFI ? 1u : 2u;   /* (1.7:
+                                                                                         * NETWORK's info rows; 1.9: KEYBOARD's list) */
 }
 static uint32_t menu_get(uint32_t row)
 {
@@ -230,6 +234,7 @@ static uint32_t menu_get(uint32_t row)
     case MI_ANIM: return ui_prefs & PREF_ANIM_OFF ? 1u : (ui_idle & 1u) ? 2u : 0u;
     case MI_SELECT: return sel_mode();
     case MI_WIFI: return nw_wifi_get();
+    case MI_BTKB: return kb_get();
     case MI_CLICK: case MI_CLKLVL: case MI_COUNTIN: return rp_get(row - MI_CLICK);
     case MI_TUNE: return (uint32_t)(clamp(song.g[G_TUNE], TUNE_MIN, TUNE_MIN + (int32_t)TUNE_N - 1) - TUNE_MIN);
     case MI_MIDIIN: return (uint32_t)clamp(song.g[G_ROUTE], 0, (int32_t)NELEM(N_ROUTE) - 1);
@@ -258,6 +263,7 @@ static const char *menu_vname(uint32_t row, uint32_t v)
     case MI_ANIM: return ANIM_N[v % 3u];
     case MI_SELECT: return SELECT_N[v % SEL_N];
     case MI_WIFI: return v == 1u ? "JOIN" : v == 2u ? "HOTSPOT" : "OFF";
+    case MI_BTKB: return kb_row(v);
     case MI_NETNAME: case MI_NETADDR: case MI_NETPASS: case MI_NETLINK: case MI_NETMIDI: return nw_row(row - MI_NETNAME);
     case MI_LEDS: return LEDS_ROW_N[v % LEDS_ROWS];
     case MI_MIDIIN: return N_ROUTE[v % NELEM(N_ROUTE)];
@@ -327,6 +333,7 @@ static void menu_put(uint32_t row, uint32_t v)
     case MI_TUNE: song.g[G_TUNE] = (int16_t)((int32_t)v + TUNE_MIN); break;
     case MI_MIDIIN: song.g[G_ROUTE] = (int16_t)v; break;
     case MI_WIFI: nw_wifi_set(v); break;               /* (1.7: kept by the radio, its own record) */
+    case MI_BTKB: kb_put(v); break;                    /* (1.9: kept by its name, with the settings) */
     case MI_TCH1: case MI_TCH2: case MI_TCH3: case MI_TCH4:   /* (MIDI IN TRACK: what the channel no longer hears let */
         mch_set(row - MI_TCH1, v);                     /* go, seq.c events_block) */
         midi_route = MIDI_ROUTE_AGAIN;

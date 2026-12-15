@@ -500,6 +500,29 @@ static int formats(void)
     ok &= !(st.raw[68u + PROJ_NP_KEPT + 2u] & 0x80u) && (st.raw[68u + PROJ_NP_KEPT + 2u + 3u] & 0x80u) &&   /* -8: bit 3 only */
           (st.raw[68u + PROJ_NP_KEPT + 2u + 9u] & 0x80u) && !(st.raw[68u + PROJ_NP_KEPT + 2u + 12u] & 0x80u);   /* +7: bits 0..2 */
     bad += check("FUN10 round trip: 3840 bytes, nudges (bit 7 of the note bytes), 128 records, LFO 2, QUANTIZE", ok);
+    {   /* Guru-600 1.9: the DRUM lane tunes, 5 bits each in bit 7 of the FM6 patch bytes (PROJ_LT_BIT), and a lock on one:
+         * a round trip; none set: those bits 0 (as every project before has them: no tune), the record's ids for a lock */
+        project_t c = a, d;
+        uint32_t k, l, z = 0, m;
+        for (k = 0; k < NTRK * PROJ_LT_N * 5u; k++)
+            z += st.raw[PROJ_FM6_OFF + PROJ_LT_BIT + k] >> 7;
+        ok = !z;
+        for (k = 0; k < NTRK; k++)
+            for (l = 0; l < PROJ_LT_N; l++)
+                c.t[k].p[P_LT0 + l] = (int16_t)((int32_t)((k * 8u + l) * 7u % 25u) - 12);
+        c.t[1].p[P_LT0] = -12; c.t[1].p[P_LT7] = 12;
+        m = c.motion.count < MOTION_DISK ? c.motion.count : MOTION_DISK - 1u;
+        c.motion.event[m].place = 5; c.motion.event[m].param = (uint8_t)(MOTION_LOCK | (P_LT0 + 2u)); c.motion.event[m].value = -5;
+        if (m == c.motion.count) c.motion.count++;
+        c.sum = proj_sum(&c);
+        ok &= proj_pack(&st, &c) && proj_import(&d, &st, sizeof st) && !memcmp(&c, &d, sizeof c) && d.t[1].p[P_LT0] == -12 &&
+              d.t[1].p[P_LT7] == 12 && st.raw[66] == PROJ_NP_KEPT;
+        {
+            uint32_t m0 = 68u + NTRK * (PROJ_NP_KEPT + 2u + NSTEP * 9u) + sizeof(chain_config_t);
+            ok &= (st.raw[m0 + 4u + 3u * m + 1u] & 0x7Fu) == PROJ_NP_KEPT + PROJ_J_N + 2u;   /* (the record names it 118) */
+        }
+        bad += check("1.9: DRUM lane tunes round trip (-12..+12, 4 tracks), a lock on one; none set: their bits 0", ok);
+    }
     /* a FUN10 of a 1.2 build before SPREAD (#148): 103 parameters (no P_SPRD, nor 1.5's); one of 1.2 .. 1.4: 104 (no
      * INSERT, filter TYPE, ENV SYNC: 1.5). Their engine values and their motion (the lock on E3) as many ids lower. They
      * load by count: SPREAD 0, the INSERT OFF (its defaults), TYPE LP, ENV SYNC OFF, the rest as written */

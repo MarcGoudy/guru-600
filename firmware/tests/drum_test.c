@@ -730,6 +730,44 @@ static void lane_levels(void)
     fails += bad != 0;
 }
 
+/* Guru-600 1.9: each lane's TUNE (P_LT0..P_LT7, -12..+12 semitones on top of TUNE, u/DeadlyDolphins): 0 plays as before
+ * (bit for bit), +3 on a lane is that lane with TUNE at 80 (3 semitones: 16 steps of 3/16), -12 with TUNE at 0, another
+ * lane's tune leaves it bit for bit */
+static uint64_t lane_tuned(uint32_t note, uint32_t lane, int16_t tune, int16_t e1, uint32_t nb)
+{
+    int32_t o[CTL];
+    uint32_t i, k;
+    uint64_t h = 1469598103934665603ull;
+    kit_fresh();
+    trk[0].p[P_LT0 + lane] = tune;
+    trk[0].p[P_E1] = e1;
+    trk_note_on(&trk[0], note, 110);
+    for (i = 0; i < nb; i++) {
+        track_render(&trk[0], o, CTL);
+        for (k = 0; k < CTL; k++)
+            h = (h ^ (uint32_t)o[k]) * 1099511628211ull;
+    }
+    return h;
+}
+static void lane_tunes(void)
+{
+    static const uint8_t NOTE[NLANE] = {36, 38, 39, 42, 46, 45, 37, 56};
+    uint32_t l, bad = 0;
+    kit_fresh();
+    for (l = 0; l < NLANE; l++)
+        bad += trk[0].p[P_LT0 + l] != 0 || TP[P_LT0 + l].def != 0 || TP[P_LT0 + l].min != -12 || TP[P_LT0 + l].max != 12;
+    for (l = 0; l < NLANE; l++) {
+        uint64_t h0 = lane_tuned(NOTE[l], l, 0, 64, 64);
+        bad += lane_tuned(NOTE[l], (l + 1u) % NLANE, 7, 64, 64) != h0;     /* another lane's tune: this one as it was */
+        bad += lane_tuned(NOTE[l], l, 3, 64, 64) == h0;                   /* its own: another sound */
+        bad += lane_tuned(NOTE[l], l, 3, 64, 64) != lane_tuned(NOTE[l], l, 0, 80, 64);    /* +3 = TUNE 80 */
+        bad += lane_tuned(NOTE[l], l, -12, 64, 64) != lane_tuned(NOTE[l], l, 0, 0, 64);   /* -12 = TUNE 0 */
+    }
+    printf("drum_test: lane TUNE (1.9): 0 as before, another lane's leaves a lane bit for bit, +3 = TUNE 80, -12 = TUNE 0: %s\n",
+           bad ? "FAIL" : "ok");
+    fails += bad != 0;
+}
+
 static void engine(void)
 {
     /* the 8 lanes: KICK SNARE CLAP HAT CL HAT OP TOM RIM BELL (the closed hat first: it would choke the open one) */
@@ -1387,6 +1425,7 @@ int main(int argc, char **argv)
     retired();
     lane_budget();
     lane_levels();
+    lane_tunes();
     engine();
     if (argc > 1)
         demos(argv[1]);

@@ -18,7 +18,7 @@
 <img src="https://img.shields.io/badge/languages-7-8b5cf6?style=flat-square" alt="7 languages">
 </p>
 
-<p align="center"><b>Nuevo en 1.8: ocho proyectos y 126 patrones, canciones, chord follow y sin cables de principio a fin.</b> El editor y el emulador se conectan ahora al FM-1 por Wi-Fi, sin cable.</p>
+<p align="center"><b>Nuevo en 1.9: una afinación para cada elemento de batería, una forma de onda continua en el P600 y un teclado MIDI Bluetooth en el FM-1.</b> Los sonidos de Felucca se cargan con o sin sus efectos.</p>
 
 <br>
 
@@ -35,7 +35,21 @@
 
 <br>
 
-## Nuevo en 1.8
+## Nuevo en 1.9
+
+<table>
+<tr>
+<td width="33%" valign="top" align="center"><img src="media/n-tunes.webp" width="240" alt="DRUM › EDIT › TUNES"><br><br><b>Afinación de la batería</b><br><sub>Cada uno de los ocho elementos de una pista DRUM tiene su propia altura, de −12 a +12 semitonos, y otra altura en un solo paso: un bombo un poco más alto en el último tiempo.</sub></td>
+<td width="33%" valign="top" align="center"><img src="media/n-shape.webp" width="240" alt="P600 › EDIT › SHAPE"><br><br><b>Forma de onda continua</b><br><sub>SHAPE lleva cada oscilador del P600 de diente de sierra a triángulo y luego a pulso, de 0 a 100 %: en el FM-1 y como deslizador en el editor.</sub></td>
+<td width="33%" valign="top" align="center"><img src="media/n-keyboard.webp" width="240" alt="MENU › NETWORK › KEYBOARD"><br><br><b>Teclado MIDI Bluetooth</b><br><sub>El FM-1 se conecta por sí mismo a un teclado MIDI Bluetooth o a un segundo FM-1: tócalo sin cables ni ordenador.</sub></td>
+</tr>
+</table>
+
+<p align="center"><sub>MENU › AUDIO › SOUND FX: los sonidos de fábrica de Felucca se cargan con sus efectos, o secos para los tuyos.<br>La afinación de la batería nace de una idea de u/DeadlyDolphins.</sub></p>
+
+<br>
+
+## Desde la 1.8
 
 <table>
 <tr>

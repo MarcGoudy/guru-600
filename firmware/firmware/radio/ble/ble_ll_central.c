@@ -26,10 +26,11 @@ static struct {
     uint8_t pdu[BLE_SCAN_RING][LL_REP_MAX], len[BLE_SCAN_RING];
     uint16_t rssi[BLE_SCAN_RING];
     volatile uint32_t w, r;                        /* free-running: w the RX interrupt's, r the main loop's */
-} bscan;
+} bscan __attribute__((section(".noinit.ble")));   /* (Guru-600 1.9 essai: the DBG area, not static RAM; emptied at each scan start) */
 
 static void ll_scan_start(void)
 {
+    bscan.r = bscan.w;                             /* (.noinit.ble: not zeroed at boot) */
     struct ble_hw_scan s;
     s.interval = BLE_SCAN_INTERVAL;
     s.window = BLE_SCAN_WINDOW;

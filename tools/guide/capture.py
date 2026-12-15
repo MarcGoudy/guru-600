@@ -27,8 +27,8 @@ for name, tab, crop in SHOTS:
     prof = tempfile.mkdtemp()
     os.makedirs(os.path.join(H, "shots", lg), exist_ok=True)
     out = os.path.join(H, "shots", lg, name + ".png")
-    cm = subprocess.Popen([C, "--headless=new", f"--user-data-dir={prof}", "--remote-debugging-port=9334", "--no-first-run",
-                           "--no-default-browser-check", "--mute-audio", "--window-position=-4000,-4000", "about:blank"],
+    cm = subprocess.Popen([C, f"--user-data-dir={prof}", "--remote-debugging-port=9334", "--no-first-run",
+                           "--no-default-browser-check", "--mute-audio", "about:blank"]   # (15/12/2026, Marc : Comet visible, jamais invisible),
                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     for _ in range(60):
         try: urllib.request.urlopen("http://127.0.0.1:9334/json/version", timeout=1); break

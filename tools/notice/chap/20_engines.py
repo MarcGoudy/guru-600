@@ -21,6 +21,21 @@ CH("engines", "Felucca's other sound engines", "Les autres moteurs sonores de Fe
  shot("shots/eng_fm6.png", "FM6: EDIT › OPERATOR.", "FM6 : EDIT › OPERATOR.", 180) +
  shot("shots/eng_slce.png", "SLICE: EDIT › SLICES.", "SLICE : EDIT › SLICES.", 180) +
  shot("shots/eng_drum.png", "DRUM: the drum grid (SEQ › STEP).", "DRUM : la grille de batterie (SEQ › STEP).", 180) + '</div>' +
+ H3("DRUM: a tuning for each drum", "DRUM : un accord pour chaque élément") +
+ '<div class="split">' + shot("shots/eng_drum_tunes.png", "DRUM › EDIT › TUNES: the first four drums.", "DRUM › EDIT › TUNES : les quatre premiers éléments.", 240) + '<div>' +
+ P2("On a DRUM track, TUNE (EDIT 1) moves all eight drums together. Each drum can also have its own pitch: the kick a little lower, the snare a little higher, a tom tuned to the song.",
+    "Sur une piste DRUM, TUNE (EDIT 1) déplace les huit éléments ensemble. Chaque élément peut aussi avoir sa propre hauteur : la grosse caisse un peu plus grave, la caisse claire un peu plus aiguë, un tom accordé sur le morceau.") +
+ LI([("Choose the DRUM track (ALGORITHM; track 4 at power-on) and press <b>EDIT</b> until <b>TUNES</b> (page 5) and <b>TUNES 2</b> (page 6).",
+      "Choisissez la piste DRUM (ALGORITHM ; la piste 4 à l'allumage) et appuyez sur <b>EDIT</b> jusqu'à <b>TUNES</b> (page 5) puis <b>TUNES 2</b> (page 6)."),
+     ("TUNES: KNOB 1 to 4 tune KICK, SNARE, CLAP and HATCL; TUNES 2: HATOP, TOM, RIM and BELL. From −12 to +12 semitones (st), an octave down or up; 0, the default, plays the drum as designed.",
+      "TUNES : KNOB 1 à 4 accordent KICK, SNARE, CLAP et HATCL ; TUNES 2 : HATOP, TOM, RIM et BELL. De −12 à +12 demi-tons (st), une octave plus bas ou plus haut ; 0, la valeur par défaut, joue l'élément tel qu'il a été conçu."),
+     ("Each drum's tuning adds to TUNE: with TUNE moved, every drum follows, and each keeps its own offset.",
+      "L'accord de chaque élément s'ajoute à TUNE : si TUNE bouge, tous les éléments suivent, et chacun garde son propre écart."),
+     ("<b>A different pitch on one step</b>: in the drum grid (SEQ › STEP), hold the step, open TUNES and turn the drum's knob. That step plays the drum at that pitch, the others as set; the list of locks shows it as T.KICK, T.SNARE… (chapter {ch:seq}).",
+      "<b>Une autre hauteur sur un seul pas</b> : dans la grille de batterie (SEQ › STEP), maintenez le pas, ouvrez TUNES et tournez le bouton de l'élément. Ce pas joue l'élément à cette hauteur, les autres comme réglé ; la liste des verrous l'affiche sous la forme T.KICK, T.SNARE… (chapitre {ch:seq})."),
+     ("The tunings are kept with the sound in a USER place and with the project. A kit you load, and every project of before, plays with every drum at 0.",
+      "Les accords sont gardés avec le son dans un emplacement USER et avec le projet. Un kit que vous chargez, comme tout projet d'avant, joue avec tous les éléments à 0.")]) +
+ '</div></div>' +
  H3("Samples: NO SAMPLE", "Échantillons : NO SAMPLE") +
  LI([("SAMPLE, GRAIN and SLICE can play your own samples from the user slots USR1 and USR2. Send them from the SAMPLES page of the Guru-600 editor (chapter {ch:editor}). The FM-1 cannot record a sample.",
       "SAMPLE, GRAIN et SLICE peuvent jouer vos propres échantillons depuis les emplacements USR1 et USR2. Envoyez-les depuis la page SAMPLES de l'éditeur Guru-600 (chapitre {ch:editor}). Le FM-1 ne sait pas enregistrer un échantillon."),

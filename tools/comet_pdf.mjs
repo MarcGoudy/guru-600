@@ -12,6 +12,14 @@ for (let i = 0; i < 200; i++) {                         // la page chargée, ses
   const r = await send("Runtime.evaluate", { expression: "document.readyState==='complete' && document.fonts.status==='loaded'", returnByValue: true });
   if (r.result?.result?.value) break; await new Promise((s) => setTimeout(s, 100));
 }
+// (15/12/2026) puis les polices réellement chargées, chaque image décodée et la hauteur de la page stable : sans cela
+// la notice ne sortait pas deux fois avec le même nombre de pages (son sommaire ne se stabilisait pas)
+await send("Runtime.evaluate", { expression: "document.fonts.ready.then(()=>Promise.all([...document.images].map(i=>i.decode().catch(()=>0)))).then(()=>1)", awaitPromise: true });
+for (let i = 0, last = -1, same = 0; i < 100 && same < 3; i++) {
+  await new Promise((s) => setTimeout(s, 300));
+  const h = (await send("Runtime.evaluate", { expression: "document.documentElement.scrollHeight", returnByValue: true })).result?.result?.value;
+  same = h === last ? same + 1 : 0; last = h;
+}
 await new Promise((s) => setTimeout(s, 500));
 // (un gros document : le PDF lu par morceaux, IO.read, et non d'un bloc)
 ws.onclose = () => { if (!fini) { console.error("connexion fermée"); process.exit(1); } };

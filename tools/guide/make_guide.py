@@ -1,5 +1,5 @@
 import os as _os, re as _re
-GURU_V = max((_re.search(r'GURU_VERSION "([^"]+)"', open(_f).read()).group(1) for _f in (_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../Felucca/firmware/src/guru_version.h'), _os.path.expanduser('~/.local/share/guru600-dev/Felucca-1.7/firmware/src/guru_version.h'), _os.path.expanduser('~/.local/share/guru600-dev/Felucca-1.8/firmware/src/guru_version.h')) if _os.path.exists(_f)), key=lambda v: tuple(int(x) for x in v.split('.')))   # (la version : guru_version.h ; 8/12 : la plus récente des deux arbres, 1.6 et 1.7)
+GURU_V = max((_re.search(r'GURU_VERSION "([^"]+)"', open(_f).read()).group(1) for _f in (_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../Felucca/firmware/src/guru_version.h'), _os.path.expanduser('~/.local/share/guru600-dev/Felucca-1.7/firmware/src/guru_version.h'), _os.path.expanduser('~/.local/share/guru600-dev/Felucca-1.8/firmware/src/guru_version.h'), _os.path.expanduser('~/.local/share/guru600-dev/Felucca-1.9/firmware/src/guru_version.h')) if _os.path.exists(_f)), key=lambda v: tuple(int(x) for x in v.split('.')))   # (la version : guru_version.h ; 8/12 : la plus récente des deux arbres, 1.6 et 1.7)
 """Guru-600 Editor – Guide : le guide de l'éditeur web (p600/editeur), séparé de la notice et complet à lui seul, en sept
 langues : guide/index.html (?lang=xx, imprimable en PDF : make_pdf.sh). Même mise en page et mêmes règles
 typographiques que la notice : ses fonctions (make_notice.py, jusqu'aux sections) sont reprises telles quelles, avec les
@@ -97,7 +97,7 @@ LANG_FULL = [("en", "English", "Editor guide"), ("fr", "Français", "Guide de l'
              ("de", "Deutsch", "Editor-Handbuch"), ("es", "Español", "Guía del editor"),
              ("it", "Italiano", "Guida all'editor"), ("zh", "中文", "编辑器指南"), ("ja", "日本語", "エディター ガイド")]
 S.insert(0, '<section class="cover all">' + LOGO + '<p class="sub">Editor · M-VAVE FM-1 · v' + GURU_V + ' · Marc Massé</p>'
-            '<img class="fm1" src="shots/cover.jpg" alt="Guru-600 editor">'
+            '<img class="fm1" src="shots/en/cover.jpg" alt="Guru-600 editor">'
             '<nav class="golang">' + ''.join(f'<a href="https://guru-600.lang/{l}" data-l="{l}"><b>{n}</b><span>{typo(t, "fr" if l == "fr" else "en")}</span></a>'
                                             for l, n, t in LANG_FULL) + '</nav></section>')
 

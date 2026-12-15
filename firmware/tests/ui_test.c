@@ -432,6 +432,7 @@ static int gm_hits_play(track_t *t)
     return (int)ok;
 }
 
+#ifndef UI_PRELUDE_ONLY                          /* (Guru-600 1.9: tests/p600_shape_test.c uses the part above) */
 /* sounds never touch the steps; the arp, the scale, the SLICER and the pattern parameters are the track's */
 static int test_sound_loads(void)
 {
@@ -3621,9 +3622,9 @@ static int test_edit_cycle(void)
     (void)CYC_D;
 #endif
     {   /* #97: a DRUM track's lane levels on EDIT > LANES (KICK SNARE CLAP HATCL) and LANES 2 (HATOP TOM RIM BELL) */
-        static const char *const CYC_K[] = {"EDIT 1", "EDIT 2", "LANES", "LANES 2", "VOICE", "VOICE 2", "VOICE 3", "EDIT 1"};
+        static const char *const CYC_K[] = {"EDIT 1", "EDIT 2", "LANES", "LANES 2", "TUNES", "TUNES 2", "VOICE", "VOICE 2", "VOICE 3", "EDIT 1"};
         set_engine_of(TSEL, ENGI_DRUM);
-        bad += check("EDIT cycle (DRUM): EDIT 1 EDIT 2 LANES LANES 2 VOICE VOICE 2 VOICE 3 EDIT 1", engine_cycle(CYC_K, NELEM(CYC_K)));
+        bad += check("EDIT cycle (DRUM): EDIT 1 EDIT 2 LANES LANES 2 TUNES TUNES 2 VOICE VOICE 2 VOICE 3 EDIT 1", engine_cycle(CYC_K, NELEM(CYC_K)));
         go_title("LANES 2"); frame();
         ok = TSEL->p[P_LN5] == 127;
         turn(EN_K2, -3);
@@ -8003,11 +8004,49 @@ static int test_click_menu(void)
     turn(EN_K4, 1); ok &= cin_bars == 1u;
     turn(EN_K4, 1); ok &= cin_bars == 2u;
     turn(EN_PRESET, 1); ok &= ui.menu_sel == MI_TUNE;     /* (1.2: TUNE) */
-    turn(EN_PRESET, 1); ok &= ui.menu_sel == MI_FXOFF;    /* (Guru-600 1.4.0: EFFECTS, AUDIO's last) */
+    turn(EN_PRESET, 1); ok &= ui.menu_sel == MI_FXOFF;    /* (Guru-600 1.4.0: EFFECTS) */
+    turn(EN_PRESET, 1); ok &= ui.menu_sel == MI_SFX;      /* (Guru-600 1.9: SOUND FX, AUDIO's last) */
     turn(EN_PRESET, 1); ok &= ui.menu_sel == MI_LOWCUT;   /* (wraps within AUDIO) */
     press(B_HOME);
     ok &= !ui.menu;
-    bad += check("MENU > AUDIO: PRESETS to CLICK, CLICK LEVEL, COUNT-IN, TUNE, EFFECTS; knobs / OCT step them, applied at once", ok);
+    bad += check("MENU > AUDIO: PRESETS to CLICK, CLICK LEVEL, COUNT-IN, TUNE, EFFECTS, SOUND FX; knobs / OCT step them, applied at once", ok);
+    {   /* Guru-600 1.9 (participhant, Gearspace): SOUND FX OFF, a factory sound loads dry (DIST and its sends 0); ON (the
+         * default) as before; a sound loaded keeps what it got when the setting changes after */
+        track_t *t = TSEL;
+        int16_t on[4];
+        uint32_t k;
+        ok = menu_get(MI_SFX) == 0u && str_eq(MI_NAME[MI_SFX], "SOUND FX") && MI_TAB[MI_SFX] == MTAB_AUDIO;
+        set_engine_of(t, 0);
+        apply_preset_to(t, 3);
+        for (k = 0; k < 4u; k++) on[k] = t->p[P_DIST + k];
+        ok &= (on[1] | on[2] | on[3]) != 0;
+        menu_put(MI_SFX, 1u);
+        ok &= (ui_prefs3 & (PREF_SFX_OFF >> 24)) != 0u;
+        apply_preset_to(t, 3);
+        for (k = 0; k < 4u; k++) ok &= t->p[P_DIST + k] == 0;
+        menu_put(MI_SFX, 0u);
+        ok &= t->p[P_REV] == 0;                       /* (the sound as loaded) */
+        apply_preset_to(t, 3);
+        for (k = 0; k < 4u; k++) ok &= t->p[P_DIST + k] == on[k];
+        bad += check("1.9 MENU > AUDIO > SOUND FX: OFF, a factory sound loads dry; ON (the default) with its effects", ok);
+    }
+    {   /* 1.9: a pool record as 1.8 writes it (116, the engine values' ids 8 lower) unless it locks a lane tune (124);
+         * either reads back as it went */
+        static pt_t a, b;
+        static uint8_t r[PL_REC];
+        memset(&a, 0, sizeof a);
+        a.nev = 2; a.on = 1;
+        a.ev[0].place = 3; a.ev[0].param = (uint8_t)(MOTION_LOCK | (P_E0 + 3u)); a.ev[0].value = 40;
+        a.ev[1].place = 9; a.ev[1].param = (uint8_t)P_REV; a.ev[1].value = 20;
+        pt_encode(&a, r);
+        ok = r[1] == 116u && r[PT_MOT + 1u] == (MOTION_LOCK | (P_E0 + 3u - 8u)) && pt_decode(&b, r) && b.nev == 2u &&
+             b.ev[0].param == a.ev[0].param && b.ev[1].param == P_REV && b.ev[0].value == 40;
+        a.nev = 3; a.ev[2].place = 5; a.ev[2].param = (uint8_t)(MOTION_LOCK | (P_LT0 + 2u)); a.ev[2].value = -5;
+        pt_encode(&a, r);
+        ok &= r[1] == P_COUNT && pt_decode(&b, r) && b.nev == 3u && b.ev[0].param == a.ev[0].param &&
+              b.ev[2].param == a.ev[2].param && b.ev[2].value == -5;
+        bad += check("1.9 pool: a pattern a 1.8 reads (116) unless it locks a lane tune (124); both read back", ok);
+    }
     {
         persist_t p;
         settings_export(&p);
@@ -9757,3 +9796,4 @@ int main(void)
     return bad ? 1 : 0;
 }
 #endif
+#endif   /* UI_PRELUDE_ONLY */

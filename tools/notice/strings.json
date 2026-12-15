@@ -24,6 +24,10 @@
   "fr": "<b>Un moteur sonore P600</b> construit comme l'original : deux oscillateurs par voix avec synchronisation, un filtre 24 dB avec son enveloppe, la Poly-Mod, un LFO, l'unisson et six voix (chapitre {ch:p600}). Il fait aussi ce que 1982 ne permettait pas : un filtre passe-haut, un sous-oscillateur, du bruit, un second LFO, la Poly-Mod sur la largeur d'impulsion de A, et huit voix au lieu de six."
  },
  {
+  "en": "<b>A continuous waveform</b>: each oscillator can glide from the sawtooth through the triangle to the pulse, every shape between (SHAPE, chapter {ch:p600}).",
+  "fr": "<b>Une forme d'onde continue</b> : chaque oscillateur peut passer en douceur de la dent de scie au triangle, puis à l'impulsion, avec toutes les formes entre elles (SHAPE, chapitre {ch:p600})."
+ },
+ {
   "en": "<b>255 sounds</b>: the Prophet-600's 100 factory programs under their real names, 100 free sounds from the Prophet-600 community, and 55 sounds made for the Guru-600. With the 67 sounds of Felucca's other engines, the list holds 322 sounds, plus 32 USER slots for yours (chapter {ch:sounds}).",
   "fr": "<b>255 sons</b> : les 100 programmes d'usine du Prophet-600 sous leurs vrais noms, 100 sons libres de la communauté du Prophet-600 et 55 sons créés pour le Guru-600. Avec les 67 sons des autres moteurs de Felucca, la liste compte 322 sons, plus 32 emplacements USER pour les vôtres (chapitre {ch:sounds})."
  },
@@ -52,6 +56,10 @@
   "fr": "<b>Le chord follow</b> : une basse ou un arpège écrit une seule fois suit les accords d'une autre piste (chapitre {ch:chords})."
  },
  {
+  "en": "<b>A tuning for each drum</b>: on a DRUM track, each of the eight drums has its own pitch, up to an octave up or down, which can change from step to step (chapter {ch:engines}).",
+  "fr": "<b>Un accord pour chaque élément de batterie</b> : sur une piste DRUM, chacun des huit éléments a sa propre hauteur, jusqu'à une octave au-dessus ou au-dessous, qui peut changer d'un pas à l'autre (chapitre {ch:engines})."
+ },
+ {
   "en": "<b>A MIDI map that follows the GliGli firmware's</b>: a setup made for a real Prophet-600 controls the Guru-600 as is (chapter {ch:midi}).",
   "fr": "<b>Une table MIDI qui suit celle du firmware GliGli</b> : un réglage prévu pour un vrai Prophet-600 pilote le Guru-600 tel quel (chapitre {ch:midi})."
  },
@@ -70,6 +78,14 @@
  {
   "en": "<b>Bluetooth MIDI, Wi-Fi and Ableton Link</b>: play the FM-1 without a cable from a phone, a tablet or a computer, use the editor over Wi-Fi, and play in time with Ableton Live and the applications that use Link (chapter {ch:net}).",
   "fr": "<b>Bluetooth MIDI, Wi-Fi et Ableton Link</b> : jouer le FM-1 sans câble depuis un téléphone, une tablette ou un ordinateur, utiliser l'éditeur par le Wi-Fi, et jouer en rythme avec Ableton Live et les applications qui utilisent Link (chapitre {ch:net})."
+ },
+ {
+  "en": "<b>A Bluetooth MIDI keyboard on the FM-1</b>: connect a Bluetooth keyboard or controller directly to the FM-1, which finds it again at every power-on (chapter {ch:net}).",
+  "fr": "<b>Un clavier MIDI Bluetooth sur le FM-1</b> : branchez sans fil un clavier ou un contrôleur Bluetooth directement sur le FM-1, qui le retrouve à chaque allumage (chapitre {ch:net})."
+ },
+ {
+  "en": "<b>Felucca's sounds without their effects</b>, if you like: MENU › AUDIO › SOUND FX loads them dry, ready for your own effects (chapter {ch:menu}).",
+  "fr": "<b>Les sons de Felucca sans leurs effets</b>, si vous le souhaitez : MENU › AUDIO › SOUND FX les charge à sec, prêts pour vos propres effets (chapitre {ch:menu})."
  },
  {
   "en": "<b>Two resets</b>, clearly separated: one for the sounds only, one for the whole instrument (chapter {ch:reset}).",
@@ -1828,12 +1844,12 @@
   "fr": "Atteindre les pages"
  },
  {
-  "en": "Choose a P600 track (ALGORITHM; track 1 at power-on) and press <b>EDIT</b>: page 1/12, POLY MOD. Press EDIT again for the next page, double tap for the previous one.",
-  "fr": "Choisissez une piste P600 (ALGORITHM ; la piste 1 à l'allumage) et appuyez sur <b>EDIT</b> : la page 1/12, POLY MOD. Appuyez de nouveau sur EDIT pour la page suivante, double appui pour la page précédente."
+  "en": "Choose a P600 track (ALGORITHM; track 1 at power-on) and press <b>EDIT</b>: page 1/13, POLY MOD. Press EDIT again for the next page, double tap for the previous one.",
+  "fr": "Choisissez une piste P600 (ALGORITHM ; la piste 1 à l'allumage) et appuyez sur <b>EDIT</b> : la page 1/13, POLY MOD. Appuyez de nouveau sur EDIT pour la page suivante, double appui pour la page précédente."
  },
  {
-  "en": "EDIT reopens the page you left. The page name and number are at the bottom right of the screen: POLY MOD 1/12, OSC 2/12…",
-  "fr": "EDIT rouvre la page que vous avez quittée. Le nom et le numéro de la page sont en bas à droite de l'écran : POLY MOD 1/12, OSC 2/12…"
+  "en": "EDIT reopens the page you left. The page name and number are at the bottom right of the screen: POLY MOD 1/13, OSC 2/13…",
+  "fr": "EDIT rouvre la page que vous avez quittée. Le nom et le numéro de la page sont en bas à droite de l'écran : POLY MOD 1/13, OSC 2/13…"
  },
  {
   "en": "KNOB 1 to 4 (top right) change the four settings, left to right. The amplifier envelope is on <b>ENV</b> and the LFO on <b>LFO</b> (chapter {ch:envlfo}).",
@@ -1844,12 +1860,12 @@
   "fr": "Un changement modifie le son de la piste, pas le son rangé : pour le conserver, voyez le chapitre {ch:keep}."
  },
  {
-  "en": "1/12 · POLY MOD",
-  "fr": "1/12 · POLY MOD"
+  "en": "1/13 · POLY MOD",
+  "fr": "1/13 · POLY MOD"
  },
  {
-  "en": "EDIT, page 1 of 12.",
-  "fr": "EDIT, page 1 sur 12."
+  "en": "EDIT, page 1 of 13.",
+  "fr": "EDIT, page 1 sur 13."
  },
  {
   "en": "In each voice, two sources modulate oscillator A's pitch, its pulse width, the filter and, beyond the Prophet-600, the resonance, oscillator B's pitch and the noise.",
@@ -1896,12 +1912,12 @@
   "fr": "DEST 2 : FILTER ENV vers RES fait chanter le filtre au début de chaque note ; avec OSC B vers FRQ B, l'oscillateur B module sa propre hauteur : un son de plus en plus rugueux et bruité à mesure que la quantité monte ; FILTER ENV vers NOISE ajoute un souffle à chaque attaque, même avec NOISE à 0 %."
  },
  {
-  "en": "2/12 · OSC",
-  "fr": "2/12 · OSC"
+  "en": "2/13 · OSC",
+  "fr": "2/13 · OSC"
  },
  {
-  "en": "EDIT, page 2 of 12.",
-  "fr": "EDIT, page 2 sur 12."
+  "en": "EDIT, page 2 of 13.",
+  "fr": "EDIT, page 2 sur 13."
  },
  {
   "en": "The waveforms and pitches of oscillators A and B.",
@@ -1928,8 +1944,8 @@
   "fr": "FREQ B : hauteur de l'oscillateur B, de la même façon."
  },
  {
-  "en": "<b>No sound?</b> The oscillator you are listening to is set to OFF, or the MIXER (page 4) sends everything to an oscillator set to OFF.",
-  "fr": "<b>Pas de son ?</b> L'oscillateur entendu est sur OFF, ou le MIXER (page 4) donne tout à un oscillateur sur OFF."
+  "en": "<b>No sound?</b> The oscillator you are listening to is set to OFF, or the MIXER (page 5) sends everything to an oscillator set to OFF.",
+  "fr": "<b>Pas de son ?</b> L'oscillateur entendu est sur OFF, ou le MIXER (page 5) donne tout à un oscillateur sur OFF."
  },
  {
   "en": "A fifth apart (A 24, B 31) or an octave apart (A 24, B 36): a fuller sound. Detune B slightly with B FINE (page 3) for the classic beating.",
@@ -1940,12 +1956,12 @@
   "fr": "PLS (impulsion) varie selon la largeur d'impulsion réglée en page 3."
  },
  {
-  "en": "3/12 · OSC 2",
-  "fr": "3/12 · OSC 2"
+  "en": "3/13 · OSC 2",
+  "fr": "3/13 · OSC 2"
  },
  {
-  "en": "EDIT, page 3 of 12.",
-  "fr": "EDIT, page 3 sur 12."
+  "en": "EDIT, page 3 of 13.",
+  "fr": "EDIT, page 3 sur 13."
  },
  {
   "en": "Pulse widths, fine tuning and sync.",
@@ -1980,12 +1996,56 @@
   "fr": "Le LFO peut faire bouger les largeurs d'impulsion (LFO DEST › SHP) : le scintillement des ensembles de cordes."
  },
  {
-  "en": "4/12 · MIXER",
-  "fr": "4/12 · MIXER"
+  "en": "4/13 · SHAPE",
+  "fr": "4/13 · SHAPE"
  },
  {
-  "en": "EDIT, page 4 of 12.",
-  "fr": "EDIT, page 4 sur 12."
+  "en": "EDIT, page 4 of 13.",
+  "fr": "EDIT, page 4 sur 13."
+ },
+ {
+  "en": "A continuous waveform for each oscillator, which the Prophet-600 did not have: instead of the fixed waves of page 2, one wave glides from the sawtooth through the triangle to the pulse.",
+  "fr": "Une forme d'onde continue pour chaque oscillateur, que le Prophet-600 n'avait pas : au lieu des formes fixes de la page 2, une seule onde passe en douceur de la dent de scie au triangle, puis à l'impulsion."
+ },
+ {
+  "en": "SHAPE A: <b>OFF</b> (the default): oscillator A plays the waves chosen on page 2 (A WAV). Turned right: from 0 % (sawtooth) through 33 % (triangle) and 67 % (sawtooth with pulse) to 100 % (pulse), every shape between; A WAV is then set aside, not lost.",
+  "fr": "SHAPE A : <b>OFF</b> (par défaut) : l'oscillateur A joue les ondes choisies en page 2 (A WAV). Tournée vers la droite : de 0 % (dent de scie) à 100 % (impulsion), en passant par 33 % (triangle) et 67 % (dent de scie avec impulsion), avec toutes les formes entre elles ; A WAV est alors mis de côté, pas perdu."
+ },
+ {
+  "en": "OFF, 0–100 %",
+  "fr": "OFF, 0–100 %"
+ },
+ {
+  "en": "SHAPE B: the same for oscillator B (B WAV set aside).",
+  "fr": "SHAPE B : la même chose pour l'oscillateur B (B WAV mis de côté)."
+ },
+ {
+  "en": "<b>OFF and 0 % are not the same.</b> OFF hands the wave back to A WAV and B WAV (page 2), whatever they combine; 0 % is a pure sawtooth, whatever page 2 says. One click of the knob goes from OFF to 0 %.",
+  "fr": "<b>OFF et 0 % ne sont pas la même chose.</b> OFF rend la main à A WAV et B WAV (page 2), quelle que soit leur combinaison ; 0 % donne une dent de scie pure, quoi que dise la page 2. Un cran de bouton fait passer de OFF à 0 %."
+ },
+ {
+  "en": "Turn SHAPE slowly while holding a chord: the sound goes from the bright sawtooth to the soft triangle, then to the hollow pulse. Between 33 and 67 %, the triangle fades into the sawtooth with the pulse, so all three waves are heard for a while.",
+  "fr": "Tournez SHAPE lentement en tenant un accord : le son passe de la dent de scie brillante au triangle doux, puis à l'impulsion creuse. Entre 33 et 67 %, le triangle se fond dans la dent de scie avec l'impulsion : on entend alors les trois ondes à la fois."
+ },
+ {
+  "en": "At 67 % and beyond, the pulse's width is set by A PW and B PW (page 3).",
+  "fr": "À partir de 67 %, la largeur de l'impulsion se règle avec A PW et B PW (page 3)."
+ },
+ {
+  "en": "SHAPE can be locked on a step (chapter {ch:seq}) and moves smoothly with MORPH (chapter {ch:morph}). Your places keep it (chapter {ch:keep}); the factory sounds load with SHAPE OFF, as they were made.",
+  "fr": "SHAPE peut être verrouillée sur un pas (chapitre {ch:seq}) et glisse en douceur avec MORPH (chapitre {ch:morph}). Vos places la gardent (chapitre {ch:keep}) ; les sons d'usine se chargent avec SHAPE sur OFF, tels qu'ils ont été créés."
+ },
+ {
+  "en": "In the Guru-600 editor, SHAPE is the slider under the SAW, TRI and PULSE drawings of each oscillator (chapter {ch:editor}).",
+  "fr": "Dans l'éditeur Guru-600, SHAPE est la glissière sous les dessins SAW, TRI et PULSE de chaque oscillateur (chapitre {ch:editor})."
+ },
+ {
+  "en": "5/13 · MIXER",
+  "fr": "5/13 · MIXER"
+ },
+ {
+  "en": "EDIT, page 5 of 13.",
+  "fr": "EDIT, page 5 sur 13."
  },
  {
   "en": "The balance of the two oscillators, the glide, the voice mode and the number of voices.",
@@ -2016,8 +2076,8 @@
   "fr": "Le nombre de voix : 6, comme sur le Prophet-600 (par défaut), ou 8. Tournez vers la droite pour 8."
  },
  {
-  "en": "In UNI, DETUNE (page 7) spreads the stacked voices; the track then plays one note at a time.",
-  "fr": "En UNI, DETUNE (page 7) écarte les voix empilées ; la piste ne joue alors qu'une note à la fois."
+  "en": "In UNI, DETUNE (page 8) spreads the stacked voices; the track then plays one note at a time.",
+  "fr": "En UNI, DETUNE (page 8) écarte les voix empilées ; la piste ne joue alors qu'une note à la fois."
  },
  {
   "en": "The four tracks share the FM-1's eight voices: a P600 track takes six at most, or eight with POLY at 8, fewer if the other tracks are playing many notes.",
@@ -2032,12 +2092,12 @@
   "fr": "Les sons d'usine se chargent en 6 voix, tels qu'ils ont été créés ; POLY à 8 est gardé dans vos places (chapitre {ch:keep})."
  },
  {
-  "en": "5/12 · FILTER",
-  "fr": "5/12 · FILTER"
+  "en": "6/13 · FILTER",
+  "fr": "6/13 · FILTER"
  },
  {
-  "en": "EDIT, page 5 of 12.",
-  "fr": "EDIT, page 5 sur 12."
+  "en": "EDIT, page 6 of 13.",
+  "fr": "EDIT, page 6 sur 13."
  },
  {
   "en": "The 24 dB low-pass filter.",
@@ -2056,8 +2116,8 @@
   "fr": "RESONANCE : renforce les fréquences à la coupure ; au-delà d'environ 70 %, le filtre siffle tout seul."
  },
  {
-  "en": "ENV AMT: how much the filter envelope (page 6) opens the filter.",
-  "fr": "ENV AMT : à quel point l'enveloppe du filtre (page 6) ouvre celui-ci."
+  "en": "ENV AMT: how much the filter envelope (page 7) opens the filter.",
+  "fr": "ENV AMT : à quel point l'enveloppe du filtre (page 7) ouvre celui-ci."
  },
  {
   "en": "KEYBOARD: higher notes open the filter: OFF, HALF, FULL (the filter follows the keyboard note for note).",
@@ -2076,16 +2136,16 @@
   "fr": "Avec RES très élevée et KBD sur FULL, le filtre siffle juste et se joue comme un troisième oscillateur, même avec les deux oscillateurs sur OFF."
  },
  {
-  "en": "Playing harder can open the filter: VEL>FLT on page 7, with a MIDI keyboard or SELECT = VEL.",
-  "fr": "Jouer plus fort peut ouvrir le filtre : VEL>FLT en page 7, avec un clavier MIDI ou SELECT = VEL."
+  "en": "Playing harder can open the filter: VEL>FLT on page 8, with a MIDI keyboard or SELECT = VEL.",
+  "fr": "Jouer plus fort peut ouvrir le filtre : VEL>FLT en page 8, avec un clavier MIDI ou SELECT = VEL."
  },
  {
-  "en": "6/12 · FLT ENV",
-  "fr": "6/12 · FLT ENV"
+  "en": "7/13 · FLT ENV",
+  "fr": "7/13 · FLT ENV"
  },
  {
-  "en": "EDIT, page 6 of 12.",
-  "fr": "EDIT, page 6 sur 12."
+  "en": "EDIT, page 7 of 13.",
+  "fr": "EDIT, page 7 sur 13."
  },
  {
   "en": "The filter's own envelope.",
@@ -2108,20 +2168,20 @@
   "fr": "RELEASE : temps de fermeture après le relâchement."
  },
  {
-  "en": "With ENV AMT (page 5) at 0 %, the envelope does nothing to the filter. It still drives the Poly-Mod (page 1).",
-  "fr": "Avec ENV AMT (page 5) à 0 %, l'enveloppe ne fait rien au filtre. Elle pilote toujours la Poly-Mod (page 1)."
+  "en": "With ENV AMT (page 6) at 0 %, the envelope does nothing to the filter. It still drives the Poly-Mod (page 1).",
+  "fr": "Avec ENV AMT (page 6) à 0 %, l'enveloppe ne fait rien au filtre. Elle pilote toujours la Poly-Mod (page 1)."
  },
  {
   "en": "Short ATTACK and DECAY, low SUSTAIN: the pluck of a clavinet or a bass. Slow ATTACK: brass that swells.",
   "fr": "ATTACK et DECAY courts, SUSTAIN bas : le pincé d'un clavinet ou d'une basse. ATTACK lente : des cuivres qui enflent."
  },
  {
-  "en": "7/12 · EXTRAS",
-  "fr": "7/12 · EXTRAS"
+  "en": "8/13 · EXTRAS",
+  "fr": "8/13 · EXTRAS"
  },
  {
-  "en": "EDIT, page 7 of 12.",
-  "fr": "EDIT, page 7 sur 12."
+  "en": "EDIT, page 8 of 13.",
+  "fr": "EDIT, page 8 sur 13."
  },
  {
   "en": "Features the Prophet-600 did not have, set per sound.",
@@ -2152,12 +2212,12 @@
   "fr": "VINTAGE n'est pas enregistré avec un son dans une place P600 (chapitre {ch:keep}) : chaque son P600 se charge avec VINTAGE à 24 (environ 19 %). Il l'est dans les emplacements USER et les projets."
  },
  {
-  "en": "8/12 · EXTRAS 2",
-  "fr": "8/12 · EXTRAS 2"
+  "en": "9/13 · EXTRAS 2",
+  "fr": "9/13 · EXTRAS 2"
  },
  {
-  "en": "EDIT, page 8 of 12.",
-  "fr": "EDIT, page 8 sur 12."
+  "en": "EDIT, page 9 of 13.",
+  "fr": "EDIT, page 9 sur 13."
  },
  {
   "en": "More of what 1982 could not do: a high-pass filter, a sub-oscillator, noise and a second filter slope, set per sound.",
@@ -2196,12 +2256,12 @@
   "fr": "HPF avec une RESONANCE élevée dans le filtre 24 dB : un son en passe-bande, fin et nasal."
  },
  {
-  "en": "9/12 · MORPH",
-  "fr": "9/12 · MORPH"
+  "en": "10/13 · MORPH",
+  "fr": "10/13 · MORPH"
  },
  {
-  "en": "EDIT, page 9 of 12.",
-  "fr": "EDIT, page 9 sur 12."
+  "en": "EDIT, page 10 of 13.",
+  "fr": "EDIT, page 10 sur 13."
  },
  {
   "en": "Gradually turn one sound into another, or create a variation (chapter {ch:morph}).",
@@ -2224,24 +2284,24 @@
   "fr": "Jusqu'où OCT+ (MUTATE) modifie le son."
  },
  {
-  "en": "10/12 · VOICE",
-  "fr": "10/12 · VOICE"
+  "en": "11/13 · VOICE",
+  "fr": "11/13 · VOICE"
  },
  {
-  "en": "EDIT, page 10 of 12.",
-  "fr": "EDIT, page 10 sur 12."
+  "en": "EDIT, page 11 of 13.",
+  "fr": "EDIT, page 11 sur 13."
  },
  {
   "en": "Felucca's voice page, common to every engine.",
   "fr": "La page de voix de Felucca, commune à tous les moteurs."
  },
  {
-  "en": "The voice mode, the same setting as on page 4.",
-  "fr": "Le mode de voix, le même réglage qu'en page 4."
+  "en": "The voice mode, the same setting as on page 5.",
+  "fr": "Le mode de voix, le même réglage qu'en page 5."
  },
  {
-  "en": "The glide time, the same as on page 4.",
-  "fr": "Le temps de glide, le même qu'en page 4."
+  "en": "The glide time, the same as on page 5.",
+  "fr": "Le temps de glide, le même qu'en page 5."
  },
  {
   "en": "How the glide is timed: RATE (a constant speed: a wide interval takes longer) or TIME (always the same time).",
@@ -2256,12 +2316,12 @@
   "fr": "En MONO et LEG, la note qui sonne quand vous en tenez plusieurs : LAST (la dernière), LOW (la plus grave) ou HIGH (la plus aiguë)."
  },
  {
-  "en": "11/12 · VOICE 2",
-  "fr": "11/12 · VOICE 2"
+  "en": "12/13 · VOICE 2",
+  "fr": "12/13 · VOICE 2"
  },
  {
-  "en": "EDIT, page 11 of 12.",
-  "fr": "EDIT, page 11 sur 12."
+  "en": "EDIT, page 12 of 13.",
+  "fr": "EDIT, page 12 sur 13."
  },
  {
   "en": "Voice allocation, unison detune, panning and mute.",
@@ -2272,8 +2332,8 @@
   "fr": "Attribution des voix : ROT (à tour de rôle : la fin d'une note continue ainsi de sonner) ou REUSE (une note répétée reprend sa propre voix)."
  },
  {
-  "en": "The unison detune, the same as on page 7.",
-  "fr": "Le désaccord d'unisson, le même qu'en page 7."
+  "en": "The unison detune, the same as on page 8.",
+  "fr": "Le désaccord d'unisson, le même qu'en page 8."
  },
  {
   "en": "The track's position, left / right.",
@@ -2284,12 +2344,12 @@
   "fr": "Coupe le son de la piste (comme MIXER › MUTE)."
  },
  {
-  "en": "12/12 · VOICE 3",
-  "fr": "12/12 · VOICE 3"
+  "en": "13/13 · VOICE 3",
+  "fr": "13/13 · VOICE 3"
  },
  {
-  "en": "EDIT, page 12 of 12.",
-  "fr": "EDIT, page 12 sur 12."
+  "en": "EDIT, page 13 of 13.",
+  "fr": "EDIT, page 13 sur 13."
  },
  {
   "en": "The stereo spread of the voices.",
@@ -2304,8 +2364,8 @@
   "fr": "Ce que contient un son P600"
  },
  {
-  "en": "Each of the 255 P600 sounds sets the pages above, plus the amplifier envelope (ENV), the LFO (rate, shape, destinations and amount) and the track's effect sends (FX). Loading a sound resets all of these, and also the INSERT, the MOD slots, ENV DEST, LFO 2 and the VOICE settings; VINTAGE goes back to 24. What the Guru-600 adds (EXTRAS 2, POLY, LFO B, DEST 2) comes back off, with six voices, unless the sound is one of your places, which keeps them. What stays unchanged: the track's level, pan and mute, the scale and the chord keys (SEL), the arpeggiator (ARP), the SLICER, and the sequence with its length and swing. Chapter {ch:panel} shows where each knob of the real Prophet-600 is on the Guru-600.",
-  "fr": "Chacun des 255 sons P600 règle les pages ci-dessus, plus l'enveloppe d'amplitude (ENV), le LFO (vitesse, forme, destinations et quantité) et les envois d'effets de la piste (FX). Charger un son redéfinit tout cela, ainsi que l'INSERT, les emplacements de MOD, ENV DEST, LFO 2 et les réglages VOICE ; VINTAGE revient à 24. Ce qu'ajoute le Guru-600 (EXTRAS 2, POLY, LFO B, DEST 2) revient coupé, en six voix, sauf si le son est l'une de vos places, qui les garde. Ce qui reste tel quel : le niveau, le panoramique et la sourdine de la piste, la gamme et les accords (SEL), l'arpégiateur (ARP), le SLICER, et la séquence avec sa longueur et son swing. Le chapitre {ch:panel} montre où se trouve chaque bouton du vrai Prophet-600 sur le Guru-600."
+  "en": "Each of the 255 P600 sounds sets the pages above, plus the amplifier envelope (ENV), the LFO (rate, shape, destinations and amount) and the track's effect sends (FX). Loading a sound resets all of these, and also the INSERT, the MOD slots, ENV DEST, LFO 2 and the VOICE settings; VINTAGE goes back to 24. What the Guru-600 adds (EXTRAS 2, POLY, LFO B, DEST 2, SHAPE) comes back off, with six voices, unless the sound is one of your places, which keeps them. What stays unchanged: the track's level, pan and mute, the scale and the chord keys (SEL), the arpeggiator (ARP), the SLICER, and the sequence with its length and swing. Chapter {ch:panel} shows where each knob of the real Prophet-600 is on the Guru-600.",
+  "fr": "Chacun des 255 sons P600 règle les pages ci-dessus, plus l'enveloppe d'amplitude (ENV), le LFO (vitesse, forme, destinations et quantité) et les envois d'effets de la piste (FX). Charger un son redéfinit tout cela, ainsi que l'INSERT, les emplacements de MOD, ENV DEST, LFO 2 et les réglages VOICE ; VINTAGE revient à 24. Ce qu'ajoute le Guru-600 (EXTRAS 2, POLY, LFO B, DEST 2, SHAPE) revient coupé, en six voix, sauf si le son est l'une de vos places, qui les garde. Ce qui reste tel quel : le niveau, le panoramique et la sourdine de la piste, la gamme et les accords (SEL), l'arpégiateur (ARP), le SLICER, et la séquence avec sa longueur et son swing. Le chapitre {ch:panel} montre où se trouve chaque bouton du vrai Prophet-600 sur le Guru-600."
  },
  {
   "en": "To start from scratch: hold EDIT and press the CLEAN key (G5), then OCT+ to confirm CLEAN INIT SOUND?. You get the plain P600 voice: two sawtooths, no effects and no modulation (chapter {ch:layers}). The INIT key (F5) loads the engine's first sound instead.",
@@ -2608,8 +2668,8 @@
   "fr": "<b>Felucca</b> · La page des fonctions de Felucca décrit l'enveloppe, le LFO et la matrice de modulation du firmware d'origine. Détails : <a href=\"https://github.com/hugelton/Felucca/wiki/Features\">github.com/hugelton/Felucca/wiki/Features</a> (en anglais)."
  },
  {
-  "en": "EDIT › MORPH, page 8 of 11, on a P600 track.",
-  "fr": "EDIT › MORPH, page 8 sur 11, sur une piste P600."
+  "en": "EDIT › MORPH, page 10 of 13, on a P600 track.",
+  "fr": "EDIT › MORPH, page 10 sur 13, sur une piste P600."
  },
  {
   "en": "<b>MORPH</b> gradually turns one P600 sound into another with a single knob. <b>MUTATE</b> creates a variation of the current sound in one press, close to the original or far from it. Both are on the same page, on P600 tracks only.",
@@ -3864,6 +3924,10 @@
   "fr": "OFF : toutes les pistes jouent à sec, pour entendre les sons sans leurs effets : la distorsion, les INSERT, les envois de chorus, de delay et de réverbération sont laissés de côté. L'égaliseur d'un son reste actif, et rien n'est modifié dans les sons : ON remet tout."
  },
  {
+  "en": "OFF: Felucca's factory sounds load dry: their distortion and their chorus, delay and reverb sends come in at 0, ready for your own effects. Unlike EFFECTS, it changes nothing in the sounds already loaded, your USER sounds or your projects: it only acts when a factory sound is loaded. The P600 sounds are dry anyway.",
+  "fr": "OFF : les sons d'usine de Felucca se chargent à sec : leur distorsion et leurs envois de chorus, de delay et de réverbération arrivent à 0, prêts pour vos propres effets. Contrairement à EFFECTS, rien ne change dans les sons déjà chargés, vos sons USER ou vos projets : le réglage agit seulement quand un son d'usine est chargé. Les sons P600 sont secs de toute façon."
+ },
+ {
   "en": "Which MIDI channels play which track: CH1-4 = channels 1 to 4 on tracks 1 to 4 (same for the other blocks); SEL = every channel on the selected track; TRACK = the channels set below. Kept with the project.",
   "fr": "Quels canaux MIDI jouent quelle piste : CH1-4 = canaux 1 à 4 sur les pistes 1 à 4 (de même pour les autres blocs) ; SEL = tous les canaux sur la piste choisie ; TRACK = les canaux réglés ci-dessous. Enregistré avec le projet."
  },
@@ -3926,6 +3990,10 @@
  {
   "en": "Bluetooth MIDI: the FM-1 can be seen, played and heard by a phone, a tablet or a computer. Set at the first power-on by the TURN ON BLUETOOTH? question.",
   "fr": "Le Bluetooth MIDI : le FM-1 est visible, jouable et audible depuis un téléphone, une tablette ou un ordinateur. Réglé au premier démarrage par la question TURN ON BLUETOOTH?."
+ },
+ {
+  "en": "A Bluetooth MIDI keyboard or controller connected to the FM-1: turn a knob on this row to see the devices nearby that offer Bluetooth MIDI, and stop on yours. The FM-1 connects to it, says KEYBOARD ON in the band and keeps its name, to find it again at every power-on. OFF lets it go and forgets it. BT OFF: Bluetooth is off (the row above). See chapter {ch:net}.",
+  "fr": "Un clavier ou un contrôleur MIDI Bluetooth branché sur le FM-1 : tournez un bouton sur cette ligne pour voir les appareils proches qui proposent le Bluetooth MIDI, et arrêtez-vous sur le vôtre. Le FM-1 s'y connecte, affiche KEYBOARD ON dans le bandeau et garde son nom pour le retrouver à chaque allumage. OFF le libère et l'oublie. BT OFF : le Bluetooth est coupé (la ligne au-dessus). Voir le chapitre {ch:net}."
  },
  {
   "en": "JOIN: the FM-1 joins a network given in the Guru-600 editor. HOTSPOT: the FM-1 creates its own network. RESET GURU-600 sets it back to OFF and forgets the networks given.",
@@ -4338,6 +4406,70 @@
  {
   "en": "Set MENU › NETWORK › BLUETOOTH to OFF: the FM-1 disappears from the lists and nothing goes out over Bluetooth any more.",
   "fr": "Réglez MENU › NETWORK › BLUETOOTH sur OFF : le FM-1 disparaît des listes et plus rien ne passe en Bluetooth."
+ },
+ {
+  "en": "A Bluetooth MIDI keyboard on the FM-1",
+  "fr": "Un clavier MIDI Bluetooth sur le FM-1"
+ },
+ {
+  "en": "MENU › NETWORK › KEYBOARD.",
+  "fr": "MENU › NETWORK › KEYBOARD."
+ },
+ {
+  "en": "The FM-1 can also connect, by itself, to a Bluetooth MIDI keyboard or controller, or to a second FM-1 running the Guru-600: you play it from there, with no cable and no computer.",
+  "fr": "Le FM-1 peut aussi se connecter lui-même à un clavier ou un contrôleur MIDI Bluetooth, ou à un second FM-1 sous Guru-600 : vous le jouez de là, sans câble ni ordinateur."
+ },
+ {
+  "en": "Switch the keyboard on and make it available in Bluetooth MIDI (see its manual). It must not be connected to a phone or a computer.",
+  "fr": "Allumez le clavier et rendez-le disponible en Bluetooth MIDI (voir son mode d'emploi). Il ne doit pas être connecté à un téléphone ou à un ordinateur."
+ },
+ {
+  "en": "On the FM-1: MENU (HOME held) › NETWORK tab (ALGORITHM) › <b>KEYBOARD</b> row (PRESETS). BLUETOOTH, the row above, must be on ON.",
+  "fr": "Sur le FM-1 : MENU (HOME maintenu) › onglet NETWORK (ALGORITHM) › ligne <b>KEYBOARD</b> (PRESETS). BLUETOOTH, la ligne au-dessus, doit être sur ON."
+ },
+ {
+  "en": "Turn a knob: after OFF come the names of the Bluetooth MIDI devices nearby, as they are heard. Stop on your keyboard.",
+  "fr": "Tournez un bouton : après OFF viennent les noms des appareils Bluetooth MIDI proches, au fur et à mesure qu'ils sont entendus. Arrêtez-vous sur votre clavier."
+ },
+ {
+  "en": "After a moment the band says <b>KEYBOARD ON</b> and the Bluetooth sign lights up in the header: play.",
+  "fr": "Au bout d'un instant, le bandeau affiche <b>KEYBOARD ON</b> et le signe Bluetooth s'allume dans l'en-tête : jouez."
+ },
+ {
+  "en": "<b>Which track plays</b>: the keyboard plays the tracks as MENU › MIDI › MIDI IN sets (chapter {ch:midi}). With CH1-4, a keyboard on channel 1 plays track 1; with SEL, it plays the track selected.",
+  "fr": "<b>Quelle piste joue</b> : le clavier joue les pistes selon MENU › MIDI › MIDI IN (chapitre {ch:midi}). Avec CH1-4, un clavier sur le canal 1 joue la piste 1 ; avec SEL, il joue la piste choisie."
+ },
+ {
+  "en": "<b>At every power-on</b> the FM-1 looks for the keyboard it kept and connects to it within a few seconds once it is on. If the keyboard goes out of reach or switches off, the band says <b>KEYBOARD LOST</b>, and the FM-1 finds it again when it comes back, within about twenty seconds.",
+  "fr": "<b>À chaque allumage</b>, le FM-1 cherche le clavier qu'il a gardé et s'y connecte en quelques secondes une fois celui-ci allumé. Si le clavier s'éloigne ou s'éteint, le bandeau affiche <b>KEYBOARD LOST</b>, et le FM-1 le retrouve quand il revient, en une vingtaine de secondes au plus."
+ },
+ {
+  "en": "If the band shows <b>CODE</b> followed by six digits, the keyboard asks for a code: type it on the keyboard if it has a way to. Most keyboards connect without a code.",
+  "fr": "Si le bandeau affiche <b>CODE</b> suivi de six chiffres, le clavier demande un code : tapez-le sur le clavier s'il le permet. La plupart des claviers se connectent sans code."
+ },
+ {
+  "en": "<b>One Bluetooth link at a time</b>: while a keyboard is connected, a phone or a computer cannot connect to the FM-1 over Bluetooth (USB and Wi-Fi still work). To connect a computer over Bluetooth, set KEYBOARD to OFF.",
+  "fr": "<b>Un seul lien Bluetooth à la fois</b> : tant qu'un clavier est connecté, un téléphone ou un ordinateur ne peut pas se connecter au FM-1 en Bluetooth (l'USB et le Wi-Fi fonctionnent toujours). Pour connecter un ordinateur en Bluetooth, réglez KEYBOARD sur OFF."
+ },
+ {
+  "en": "<b>A second FM-1</b> with the Guru-600 appears in the list as Guru-600 followed by its four characters: its keys then play the first one.",
+  "fr": "<b>Un second FM-1</b> sous Guru-600 apparaît dans la liste sous le nom Guru-600 suivi de ses quatre caractères : ses touches jouent alors le premier."
+ },
+ {
+  "en": "My keyboard does not appear.",
+  "fr": "Mon clavier n'apparaît pas."
+ },
+ {
+  "en": "It must offer Bluetooth MIDI (BLE MIDI): keyboards with USB only, and Bluetooth keyboards made for typing, do not appear. Check that it is not connected to another device and that BLUETOOTH is on ON, then stay on the KEYBOARD row a few seconds: the list fills as the devices are heard.",
+  "fr": "Il doit proposer le Bluetooth MIDI (BLE MIDI) : les claviers seulement USB, et les claviers Bluetooth faits pour taper du texte, n'apparaissent pas. Vérifiez qu'il n'est pas connecté à un autre appareil et que BLUETOOTH est sur ON, puis restez quelques secondes sur la ligne KEYBOARD : la liste se remplit au fur et à mesure que les appareils sont entendus."
+ },
+ {
+  "en": "KEYBOARD ON, but nothing plays.",
+  "fr": "KEYBOARD ON, mais rien ne joue."
+ },
+ {
+  "en": "The keyboard sends on a channel that MIDI IN does not use, or the track it plays is muted or very quiet: set MENU › MIDI › MIDI IN to SEL to check (chapter {ch:midi}).",
+  "fr": "Le clavier envoie sur un canal que MIDI IN n'utilise pas, ou la piste qu'il joue est coupée ou très faible : réglez MENU › MIDI › MIDI IN sur SEL pour vérifier (chapitre {ch:midi})."
  },
  {
   "en": "Wi-Fi: the road for Link and MIDI",
@@ -4920,6 +5052,38 @@
   "fr": "DRUM : la grille de batterie (SEQ › STEP)."
  },
  {
+  "en": "DRUM: a tuning for each drum",
+  "fr": "DRUM : un accord pour chaque élément"
+ },
+ {
+  "en": "DRUM › EDIT › TUNES: the first four drums.",
+  "fr": "DRUM › EDIT › TUNES : les quatre premiers éléments."
+ },
+ {
+  "en": "On a DRUM track, TUNE (EDIT 1) moves all eight drums together. Each drum can also have its own pitch: the kick a little lower, the snare a little higher, a tom tuned to the song.",
+  "fr": "Sur une piste DRUM, TUNE (EDIT 1) déplace les huit éléments ensemble. Chaque élément peut aussi avoir sa propre hauteur : la grosse caisse un peu plus grave, la caisse claire un peu plus aiguë, un tom accordé sur le morceau."
+ },
+ {
+  "en": "Choose the DRUM track (ALGORITHM; track 4 at power-on) and press <b>EDIT</b> until <b>TUNES</b> (page 5) and <b>TUNES 2</b> (page 6).",
+  "fr": "Choisissez la piste DRUM (ALGORITHM ; la piste 4 à l'allumage) et appuyez sur <b>EDIT</b> jusqu'à <b>TUNES</b> (page 5) puis <b>TUNES 2</b> (page 6)."
+ },
+ {
+  "en": "TUNES: KNOB 1 to 4 tune KICK, SNARE, CLAP and HATCL; TUNES 2: HATOP, TOM, RIM and BELL. From −12 to +12 semitones (st), an octave down or up; 0, the default, plays the drum as designed.",
+  "fr": "TUNES : KNOB 1 à 4 accordent KICK, SNARE, CLAP et HATCL ; TUNES 2 : HATOP, TOM, RIM et BELL. De −12 à +12 demi-tons (st), une octave plus bas ou plus haut ; 0, la valeur par défaut, joue l'élément tel qu'il a été conçu."
+ },
+ {
+  "en": "Each drum's tuning adds to TUNE: with TUNE moved, every drum follows, and each keeps its own offset.",
+  "fr": "L'accord de chaque élément s'ajoute à TUNE : si TUNE bouge, tous les éléments suivent, et chacun garde son propre écart."
+ },
+ {
+  "en": "<b>A different pitch on one step</b>: in the drum grid (SEQ › STEP), hold the step, open TUNES and turn the drum's knob. That step plays the drum at that pitch, the others as set; the list of locks shows it as T.KICK, T.SNARE… (chapter {ch:seq}).",
+  "fr": "<b>Une autre hauteur sur un seul pas</b> : dans la grille de batterie (SEQ › STEP), maintenez le pas, ouvrez TUNES et tournez le bouton de l'élément. Ce pas joue l'élément à cette hauteur, les autres comme réglé ; la liste des verrous l'affiche sous la forme T.KICK, T.SNARE… (chapitre {ch:seq})."
+ },
+ {
+  "en": "The tunings are kept with the sound in a USER place and with the project. A kit you load, and every project of before, plays with every drum at 0.",
+  "fr": "Les accords sont gardés avec le son dans un emplacement USER et avec le projet. Un kit que vous chargez, comme tout projet d'avant, joue avec tous les éléments à 0."
+ },
+ {
   "en": "Samples: NO SAMPLE",
   "fr": "Échantillons : NO SAMPLE"
  },
@@ -4932,8 +5096,8 @@
   "fr": "Un emplacement vide joue une simple sinusoïde à la hauteur de la note, et le bandeau indique NO SAMPLE, une fois par piste et par emplacement."
  },
  {
-  "en": "Each slot holds 80 KB. Since 1.8 the Guru-600 has two slots instead of three, and no built-in flute and saxophone: their room went to the patterns and to MIDI over Wi-Fi. A sound that played the flute or the saxophone now plays the piano; the GRAIN sounds CLOUD PAD and GLITCH take their grains from the piano.",
-  "fr": "Chaque emplacement contient 80 Ko. Depuis la 1.8, le Guru-600 a deux emplacements au lieu de trois, et plus de flûte ni de saxophone intégrés : leur place est allée aux patterns et au MIDI par le Wi-Fi. Un son qui jouait la flûte ou le saxophone joue maintenant le piano ; les sons GRAIN CLOUD PAD et GLITCH prennent leurs grains dans le piano."
+  "en": "Each slot holds 80 KB.",
+  "fr": "Chaque emplacement contient 80 Ko."
  },
  {
   "en": "A DRUM track plays its kit on the keys and shows a grid instead of the piano roll on SEQ › STEP (chapter {ch:seq}). Its sounds ignore the envelope, glide and chord keys.",

@@ -223,7 +223,15 @@
    "it": "PERC.",
    "zh": "打击",
    "ja": "DRUM"
-  }
+  },
+  "PULSE WIDTH": [
+   "LARGEUR IMP.",
+   "PULSBREITE",
+   "ANCHO PULSO",
+   "LARGH. IMPULSO",
+   "脉宽",
+   "パルス幅"
+  ]
  },
  "seq": {
   "LEN": {

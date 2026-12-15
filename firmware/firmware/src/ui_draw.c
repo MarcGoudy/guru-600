@@ -1336,6 +1336,7 @@ static void draw_columns(void)
         draw_column(0, "FOLLOW", val, "", f->src ? VAL(0u) : T_DIM, -1, trk_icon(f->src ? f->src - 1u : song.sel % NTRK, 1));
         draw_column(1, "MODE", MODES[f->mode % 3u], "", f->src ? VAL(1u) : T_DIM, -1, ICON_AUTO);
         draw_column(2, "NOTE", NOTES[f->note % 4u], "", f->src && f->mode != FOL_FIT ? VAL(2u) : T_DIM, -1, ICON_AUTO);
+        draw_column(3, "", "", "", T_THEME, -1, ICON_NONE);   /* (1.9: empty, not the page before's card, nor its roll) */
         return;
     }
     if (cur_page()->graph == GR_SONG) {             /* (Guru-600 1.8) ENTRY, PATTERN (the pick, or the entry's), REPS, SONG */

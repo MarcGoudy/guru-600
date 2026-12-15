@@ -51,6 +51,11 @@ enum { P6L2_PITCH, P6L2_PWA, P6L2_PWB, P6L2_FILT, P6L2_AMP, P6L2_OFF };
  * no P600 sound used (a preset load sets both to 0, ui.c preset_params: the sound exactly as before) */
 #define P6_PMD2 P_ED_FX          /* POLY MOD > PM D2: bit 0 RES, 1 FRQ B, 2 NOISE (as PM DS's bits) */
 #define P6_SLOPE P_FTYPE         /* EXTRAS 2 > SLOPE: 0 24 dB (the original's), 1 12 dB (the ladder's second stage) */
+/* Guru-600 1.9 (Marc, 15/12/2026): OSC A's and OSC B's continuous SHAPE, from the saw through the triangle and the saw with
+ * the pulse to the pulse (as the later Prophets' wave shape), instead of A WAV / B WAV's fixed sums; in two track values no
+ * P600 sound used (DRUM's lane levels 1 and 2), stored as 127 - shape: 127, every stored sound, OFF: the sound as before */
+#define P6_ASHP P_LN0
+#define P6_BSHP P_LN1
 
 /* the waves an oscillator sums: bit 0 saw, 1 triangle, 2 pulse */
 static const char *const N_P6_WAVE[] = {"OFF", "SAW", "TRI", "SAW+T", "PLS", "SAW+P", "TRI+P", "ALL"};
@@ -141,6 +146,17 @@ static int32_t p6_osc_m(uint32_t w0, uint32_t w1, int32_t k, uint32_t ph, uint32
 {
     int32_t s = p6_osc(w0, ph, inc, pw);
     return w0 == w1 || !k ? s : s + (((p6_osc(w1, ph, inc, pw) - s) * k) >> 8);
+}
+/* Guru-600 1.9: a SHAPE 1..127 as the two waves it is between and how far (0..256): SAW 1, TRI 43, SAW+P 85, PLS 127 */
+static int32_t p6_shape(int32_t s, uint32_t *w0, uint32_t *w1)
+{
+    static const uint8_t ORD[4] = {1, 2, 5, 4};
+    int32_t t = (s - 1) * 256 / 42, g = t >> 8;
+    if (g >= 3)
+        g = 2, t = 3 << 8;
+    *w0 = ORD[g];
+    *w1 = ORD[g + 1];
+    return t - (g << 8);
 }
 
 /* a pulse width 0..127 (the original's knob: 64 square) as a phase offset, 2 % .. 98 %, plus the shape modulation */
@@ -237,6 +253,15 @@ static void p600_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const 
         sync = ks != 0;
         dst = (wf ? 1u : 0u) | (wt ? 2u : 0u) | (wp ? 4u : 0u);
     }
+    int32_t ka = mk, kb = mk;                          /* (1.9: each oscillator's own fade: MORPH's, or its SHAPE's,
+                                                        * which MORPH moves as any value: a SHAPE on wins) */
+    {
+        int32_t sa = 127 - clamp(p[P6_ASHP], 0, 127), sb = 127 - clamp(p[P6_BSHP], 0, 127);
+        if (sa)
+            ka = p6_shape(sa, &wa, &wa1);
+        if (sb)
+            kb = p6_shape(sb, &wb, &wb1);
+    }
     int32_t vint = p[P6_VINT];                         /* VINTAGE 0..127: each voice off by up to +-20 cents, its */
     int32_t drift = (((int32_t)((uint32_t)v->s[2] >> 24) - 128) * vint * 3) >> 10;   /* cutoff by up to +-6 steps */
     int32_t cdrift = (((int32_t)(((uint32_t)v->s[2] >> 16) & 255u) - 128) * vint * 6) >> 6;
@@ -309,7 +334,7 @@ static void p600_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const 
     uint32_t was = ((uint32_t)x->sub >> 1) & 1u, xf = was != two;   /* (1.5.0: SLOPE's fade, Q15 a sample) */
     int32_t xs = n ? 32768 / (int32_t)n : 0, xg = 0;
     for (i = 0; i < n; i++) {
-        int32_t b = p6_osc_m(wb, wb1, mk, ph1, incb, pwb), a, s;
+        int32_t b = p6_osc_m(wb, wb1, kb, ph1, incb, pwb), a, s;
         uint32_t ia = inca, ib = incb;
         if (pmb) {                                    /* POLY-MOD from OSC B at audio rate */
             int32_t src = wb ? b : osc_tri(ph1);
@@ -331,7 +356,7 @@ static void p600_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const 
             if (d2 & 4u)                              /* (1.5.0: NOISE from OSC B: its level follows B, up to full) */
                 nzl = clamp(nzb + (d >> 1), 0, 16383);
         }
-        a = p6_osc_m(wa, wa1, mk, ph0, ia, pwa);
+        a = p6_osc_m(wa, wa1, ka, ph0, ia, pwa);
         ph0 += ia;
         if (ph0 < ia)                                 /* (OSC A wrapped: the sub-oscillator's half period ends) */
             x->sub ^= 1;                              /* (bit 0; bit 1: the slope the last block ended on) */
@@ -411,6 +436,19 @@ typedef struct {
  * keeps them in the track (SUB, LFO B's DEPTH inverted; POLY 0 = eight) */
 typedef struct { uint8_t hpf, sub, nois, poly, l2rate, l2amt, l2dst, rsv; } p6x2_t;
 static const p6x2_t P6X2_NEUTRAL = {0, 127, 0, 1, 60, 127, 5, 0};
+/* Guru-600 1.9: a place's SHAPEs (0..127, 0 = OFF) in bits every firmware before wrote 0 (and masks off here): A in POLY's
+ * bits 1..7 (POLY is 0 / 1), B's low 4 bits in rsv's 4..7 (after PM D2 and SLOPE), its upper 3 in bit 7 of LFO B's RATE,
+ * SUB and LFO B's DEPTH (0..127 each), values a firmware before bounds where it reads them (LFO_INC[& 127], clamp): it
+ * plays such a place without its SHAPEs, as six voices, and with a B SHAPE past 15 without SUB or LFO B (never louder) */
+static void p6_x2_shapes(p6x2_t *y, int32_t a, int32_t b)
+{
+    uint32_t ua = (uint32_t)clamp(a, 0, 127), ub = (uint32_t)clamp(b, 0, 127);
+    y->poly = (uint8_t)((y->poly & 1u) | ua << 1);
+    y->rsv = (uint8_t)((y->rsv & 15u) | (ub & 15u) << 4);
+    y->l2rate = (uint8_t)((y->l2rate & 127u) | ((ub >> 4) & 1u) << 7);
+    y->sub = (uint8_t)((y->sub & 127u) | ((ub >> 5) & 1u) << 7);
+    y->l2amt = (uint8_t)((y->l2amt & 127u) | ((ub >> 6) & 1u) << 7);
+}
 typedef struct {                                       /* the imports as kept in flash (p600_store.c, OBJ_P600) */
     uint32_t magic;
     uint16_t ver, n;                                   /* 2 (1: no x2, 1.0 .. 1.3.1), P6_NIMP */
@@ -805,6 +843,7 @@ static uint32_t p600_store_track(const track_t *t, uint32_t dest)
         p6_put_x2.poly = (uint8_t)(p[P6_POLY] != 0); p6_put_x2.l2rate = (uint8_t)p[P6_L2RATE];
         p6_put_x2.l2amt = (uint8_t)p[P6_L2AMT]; p6_put_x2.l2dst = (uint8_t)p[P6_L2DST];
         p6_put_x2.rsv = (uint8_t)(((uint32_t)p[P6_PMD2] & 7u) | ((uint32_t)(p[P6_SLOPE] == 1) << 3));   /* (1.5.0) */
+        p6_x2_shapes(&p6_put_x2, 127 - clamp(p[P6_ASHP], 0, 127), 127 - clamp(p[P6_BSHP], 0, 127));   /* (1.9) */
     }
     p6_bare_name(src < 255u ? src : dest, m.name);
     if (!m.name[0] || str_eq(m.name, "EMPTY"))
@@ -964,10 +1003,14 @@ static void p600_preset(int16_t *p, uint32_t pi)      /* (Guru-600: an array, a 
     p[P6_POLY] = 1;                                   /* six voices, as the original (Marc: eight only when chosen) */
     p[P6_PMD2] = 0;                                   /* 1.5.0: no further POLY-MOD destination, the 24 dB slope */
     p[P6_SLOPE] = 0;
+    p[P6_ASHP] = 127;                                 /* 1.9: no SHAPE (A WAV, B WAV as they are) */
+    p[P6_BSHP] = 127;
     if (at >= 0) {                                    /* a kept place: its own new values (1.4.0; version 1: neutral) */
         const p6x2_t *y = &p6st.x2[at];
-        p[P6_HPF] = y->hpf; p[P6_SUB] = y->sub; p[P6_NOIS] = y->nois; p[P6_POLY] = y->poly;
-        p[P6_L2RATE] = y->l2rate; p[P6_L2AMT] = y->l2amt; p[P6_L2DST] = y->l2dst;
+        p[P6_HPF] = y->hpf; p[P6_SUB] = y->sub & 127u; p[P6_NOIS] = y->nois; p[P6_POLY] = y->poly & 1u;
+        p[P6_L2RATE] = y->l2rate & 127u; p[P6_L2AMT] = y->l2amt & 127u; p[P6_L2DST] = y->l2dst;
+        p[P6_ASHP] = (int16_t)(127 - (y->poly >> 1));   /* (1.9: SHAPE, 0 bits in every place before: OFF) */
+        p[P6_BSHP] = (int16_t)(127 - ((y->rsv >> 4) | (y->l2rate >> 7) << 4 | (y->sub >> 7) << 5 | (y->l2amt >> 7) << 6));
         p[P6_PMD2] = y->rsv & 7u;                     /* (1.5.0: rsv bits 0..2 PM D2, bit 3 SLOPE; 0 before 1.5.0) */
         p[P6_SLOPE] = (y->rsv >> 3) & 1u;
     }

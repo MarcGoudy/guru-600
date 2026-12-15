@@ -79,6 +79,9 @@ enum {                          /* per-track parameters */
     P_ESYNC,                                   /* 1.5 (#175): ENV SYNC: ATK DEC REL as note values of the tempo (voice.c) */
     P_JTYPE, P_JA, P_JB, P_JC, P_JMIX,         /* Guru-600 (10/11): INSERT 2, after the first, as it (fx.c track_insert);
                                                 * in a project: bit 7 of steps 0..31's meta byte (project.c proj_ins2) */
+    P_LT0, P_LT1, P_LT2, P_LT3, P_LT4, P_LT5, P_LT6, P_LT7,   /* Guru-600 1.9: DRUM lane tunes, KICK .. BELL, -12..+12
+                                                * semitones (eng_drum.c, u/DeadlyDolphins' idea); in a project: 5 bits each
+                                                * in bit 7 of the FM6 patch bytes (project.c PROJ_LT_BIT) */
     P_E0, P_E1, P_E2, P_E3, P_E4, P_E5, P_E6, P_E7,
     P_COUNT
 };

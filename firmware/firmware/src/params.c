@@ -153,6 +153,9 @@ static const param_desc_t TP[P_COUNT] = {
 #define LANE(k, l) [P_LN0 + (k)] = PD(l, F_PCT, 0, 127, 127)
     LANE(0, "KICK"), LANE(1, "SNARE"), LANE(2, "CLAP"), LANE(3, "HATCL"),
     LANE(4, "HATOP"), LANE(5, "TOM"), LANE(6, "RIM"), LANE(7, "BELL"),
+#define LTUNE(k, l) [P_LT0 + (k)] = PD(l, F_SEMI, -12, 12, 0)   /* Guru-600 1.9: each lane's tune (eng_drum.c) */
+    LTUNE(0, "KICK"), LTUNE(1, "SNARE"), LTUNE(2, "CLAP"), LTUNE(3, "HATCL"),
+    LTUNE(4, "HATOP"), LTUNE(5, "TOM"), LTUNE(6, "RIM"), LTUNE(7, "BELL"),
 #undef LANE
     [P_LSYNC] = PE("SYNC", N_LSYNC, 0),
     [P_LTRIG] = PE("TRIG", N_LTRIG, 0),
@@ -275,6 +278,10 @@ static const param_desc_t P6_SLOPE_DESC = PE("SLOPE", N_P6_SLOPE, 0);
  * with the wheel at rest: 0 % none (the wheel opens it all), 100 % all (the wheel does nothing). The value kept is
  * the wheel's share as before (0..63), so every sound sounds the same; the screen shows and turns it the other way */
 static const param_desc_t P6_WHEEL_DESC = PD("AMT4", F_INVPCT, 0, 63, 63);
+/* Guru-600 1.9: OSC A's and OSC B's continuous SHAPE (eng_p600.c P6_ASHP, P6_BSHP), kept in DRUM's lane levels 1 and 2
+ * as 127 - shape: 127 (every stored sound) = OFF, the wave as A WAV / B WAV say; shown OFF, then 1..127 as 0..100 % (SAW 0 %,
+ * TRI 33 %, SAW+P 67 %, PLS 100 %), turned the other way (F_INVPCT) */
+static const param_desc_t P6_SHP_DESC[2] = {PD("A SHP", F_INVPCT, 0, 127, 127), PD("B SHP", F_INVPCT, 0, 127, 127)};
 #endif
 static const param_desc_t *track_desc(const track_t *t, uint32_t id)
 {
@@ -285,6 +292,8 @@ static const param_desc_t *track_desc(const track_t *t, uint32_t id)
         return &P6_PMD2_DESC;
     if (id == P_FTYPE && t->eng_req % NENGINES == ENGI_P600)
         return &P6_SLOPE_DESC;
+    if ((id == P_LN0 || id == P_LN1) && t->eng_req % NENGINES == ENGI_P600)
+        return &P6_SHP_DESC[id - P_LN0];              /* (1.9: SHAPE) */
     if (id >= P_FM1_ATK && id <= P_FM4_LEVEL && t->eng_req % NENGINES == ENGI_P600 && P600_XDESC[id - P_FM1_ATK].label)
         return &P600_XDESC[id - P_FM1_ATK];
 #endif
@@ -409,6 +418,19 @@ static void param_format(const param_desc_t *d, int32_t v, char *val, const char
 {
     *unit = "";
     fmt_named = d->fmt == F_ENUM;
+#if FELUCCA_P600
+    if (d == &P6_SHP_DESC[0] || d == &P6_SHP_DESC[1]) {   /* (1.9: SHAPE: OFF, then 0 % (the saw) .. 100 % (the pulse); Marc 15/12) */
+        int32_t s = d->max - clamp(v, d->min, d->max);
+        if (!s) {
+            str_cpy(val, "OFF", 6);
+            fmt_named = 1;
+        } else {
+            fmt_int(val, ((s - 1) * 100 + 63) / 126);
+            *unit = "%";
+        }
+        return;
+    }
+#endif
     switch (d->fmt) {
     case F_PCT:                                     /* a 0..100 range (SWG) is its value, others a share of 127 */
         fmt_int(val, d->max == 100 ? v : (v * 100 + 63) / 127);
@@ -573,6 +595,7 @@ static const page_t PAGES[] = {
     {"EDIT 1", FAM_EDIT, SC_ENGINE, GR_NONE, {P_E0, P_E1, P_E2, P_E3}},
 #if FELUCCA_P600
     {"OSC 2", FAM_EDIT, SC_TRACK, GR_NONE, {P_FM2_ATK, P_FM2_DEC, P_FM2_SUS, P_FM2_REL}, ENGI_P600 + 1u},
+    {"SHAPE", FAM_EDIT, SC_TRACK, GR_NONE, {P_LN0, P_LN1, 0xFF, 0xFF}, ENGI_P600 + 1u},   /* (Guru-600 1.9: continuous waves) */
     /* the panel's middle: MIXER, GLIDE, UNISON (VOICE: UNISON or POLY), then its FILTER as the panel has it: CUTOFF,
      * RESONANCE, ENVELOPE AMOUNT, KEYBOARD (P600 hides EDIT 2, ui.c page_visible) */
     {"MIXER", FAM_EDIT, SC_TRACK, GR_NONE, {P_E6, P_GLIDE, P_VOICE, P_FM4_LEVEL}, ENGI_P600 + 1u},   /* (1.4.0: POLY) */
@@ -593,6 +616,8 @@ static const page_t PAGES[] = {
     {"FILTER", FAM_EDIT, SC_TRACK, GR_NONE, {P_FTYPE, P_E4, P_E5, P_E7}},   /* ANALOG only (1.5, #104): TYPE CUT RES KTR */
     {"LANES", FAM_EDIT, SC_TRACK, GR_NONE, {P_LN0, P_LN1, P_LN2, P_LN3}},   /* DRUM only: the lane levels */
     {"LANES 2", FAM_EDIT, SC_TRACK, GR_NONE, {P_LN4, P_LN5, P_LN6, P_LN7}},
+    {"TUNES", FAM_EDIT, SC_TRACK, GR_NONE, {P_LT0, P_LT1, P_LT2, P_LT3}},   /* Guru-600 1.9: DRUM only, the lane tunes */
+    {"TUNES 2", FAM_EDIT, SC_TRACK, GR_NONE, {P_LT4, P_LT5, P_LT6, P_LT7}},
     {"SLICES", FAM_EDIT, SC_TRACK, GR_SLICES, {0xFF, 0xFF, 0xFF, 0xFF}},   /* SLICE only: the slices by hand (ui_slice.c) */
     {"OPERATOR", FAM_EDIT, SC_TRACK, GR_FMOP, {0xFF, 0xFF, 0xFF, 0xFF}},    /* FM6 only: KNOB 1 the operator, then its */
     {"OP ENV", FAM_EDIT, SC_TRACK, GR_FMENV, {0xFF, 0xFF, 0xFF, 0xFF}},     /* bytes of the track's patch (ui_fm6op.c): */

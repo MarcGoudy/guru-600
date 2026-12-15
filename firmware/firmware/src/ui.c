@@ -112,6 +112,8 @@ static uint32_t sel_mode(void) { return ((ui_prefs2 >> 4) & 1u) | ((ui_prefs2 >>
 #define PREF_BT_ASKED (0x10u << 24)        /* Guru-600 1.7: the power-on question asked once (radio_guru.c nw_ask) */
 #define PREF_FX_OFF (0x04u << 24)          /* Guru-600 1.4.0: MENU > AUDIO > EFFECTS OFF (set; 0 = ON, the default): fx.c
                                             * fx_all_off, every part dry */
+#define PREF_SFX_OFF (0x20u << 24)         /* Guru-600 1.9 (participhant, Gearspace): MENU > AUDIO > SOUND FX OFF (set; 0 = ON,
+                                            * the default): a factory sound loads dry, its DIST and sends at 0 (preset_params) */
 static uint8_t *const mknob_pref = &favorites.factory[15][13];   /* (midi_control.c midi_knob_cc: ui_prefs3) */
 static int16_t *const mknob_clk = panel_mknob;
 /* 1.5.6 (#212): MENU > DISPLAY > LEDS INV LO / INV HI: INV with the idle LEDs at the steady mid level (ui_input.c
@@ -484,7 +486,8 @@ static int page_visible(uint32_t i)
     if (PAGES[i].id[0] == P_E4 && PAGES[i].scope == SC_ENGINE && TSEL->eng_req % NENGINES == ENGI_P600)
         return 0;                                     /* EDIT 2: P600 has its MIXER and FILTER pages instead */
 #endif
-    if (PAGES[i].scope == SC_TRACK && PAGES[i].id[0] >= P_LN0 && PAGES[i].id[0] <= P_LN7)
+    if (PAGES[i].scope == SC_TRACK && ((PAGES[i].id[0] >= P_LN0 && PAGES[i].id[0] <= P_LN7) ||
+                                          (PAGES[i].id[0] >= P_LT0 && PAGES[i].id[0] <= P_LT7)))
         return TSEL->eng_req % NENGINES == ENGI_DRUM;
     if (PAGES[i].id[0] == P_FTYPE)                    /* FILTER (1.5, #104): ANALOG's */
         return ENGINES[TSEL->eng_req % NENGINES] == &ENG_ANALOG;
@@ -1599,6 +1602,9 @@ static void preset_params(uint32_t eng, uint32_t pi, int16_t *p)
         const preset_t *pr = &e->presets[pi];
         for (i = 0; i < 4u; i++)
             p[P_DIST + i] = (int16_t)(pr->fx[i] ? pr->fx[i] - 1 : FX_DEF[i]);
+        if (ui_prefs3 & (PREF_SFX_OFF >> 24))         /* (1.9: SOUND FX OFF: dry, the user's own effects to add) */
+            for (i = 0; i < 4u; i++)
+                p[P_DIST + i] = 0;
     }
 #if FELUCCA_P600
     if (eng % NENGINES == ENGI_P600) {                /* the rest of a Prophet-600 program (eng_p600.c) */

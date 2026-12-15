@@ -18,7 +18,7 @@
 <img src="https://img.shields.io/badge/languages-7-8b5cf6?style=flat-square" alt="7 languages">
 </p>
 
-<p align="center"><b>1.8 の新機能：8 つのプロジェクトと 126 のパターン、ソング、コード・フォロー、そしてすべてワイヤレスで。</b>エディターとエミュレーターが、ケーブルなしで Wi-Fi 経由で FM-1 につながるようになりました。</p>
+<p align="center"><b>1.9 の新機能：ドラムのパートごとのチューニング、P600 の連続波形、そして FM-1 に直接つながる Bluetooth MIDI キーボード。</b>Felucca のサウンドはエフェクト付きでも、エフェクトなしでも読み込めます。</p>
 
 <br>
 
@@ -35,7 +35,21 @@
 
 <br>
 
-## 1.8 の新機能
+## 1.9 の新機能
+
+<table>
+<tr>
+<td width="33%" valign="top" align="center"><img src="media/n-tunes.webp" width="240" alt="DRUM › EDIT › TUNES"><br><br><b>ドラムのチューニング</b><br><sub>DRUM トラックの 8 つのパートそれぞれに −12〜+12 半音の音程を設定でき、1 つのステップだけ別の音程にもできます：最後の拍のキックを少し高く。</sub></td>
+<td width="33%" valign="top" align="center"><img src="media/n-shape.webp" width="240" alt="P600 › EDIT › SHAPE"><br><br><b>連続波形</b><br><sub>SHAPE は P600 の各オシレーターをノコギリ波から三角波、さらにパルス波へなめらかに変化させます（0〜100 %）：FM-1 でも、エディターのスライダーでも。</sub></td>
+<td width="33%" valign="top" align="center"><img src="media/n-keyboard.webp" width="240" alt="MENU › NETWORK › KEYBOARD"><br><br><b>Bluetooth MIDI キーボード</b><br><sub>FM-1 が自分で Bluetooth MIDI キーボードや 2 台目の FM-1 に接続：ケーブルもコンピューターもなしで演奏できます。</sub></td>
+</tr>
+</table>
+
+<p align="center"><sub>MENU › AUDIO › SOUND FX：Felucca のファクトリー・サウンドをエフェクト付きで、またはエフェクトなしで読み込めます。<br>ドラムのチューニングは u/DeadlyDolphins のアイデアから生まれました。</sub></p>
+
+<br>
+
+## 1.8 から
 
 <table>
 <tr>

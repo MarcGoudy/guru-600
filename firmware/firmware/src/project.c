@@ -651,7 +651,14 @@ static void proj_midi_unpack(project_t *q, const uint8_t *b)
  * as it did. Its motion records name INSERT 2 as ids PROJ_NP_KEPT + 0..4 (beyond the record's count: none before) and
  * the engine values as 1.5 did (P_E0 - 5 ..). A firmware before refuses only a project that uses INSERT 2 */
 #define PROJ_J_N 5u
-#define PROJ_NP_KEPT (P_COUNT - PROJ_J_N)
+/* Guru-600 1.9: the DRUM lane tunes (P_LT0 .. P_LT7) go after INSERT 2, before the engine values: the record still holds
+ * 1.5's 111 parameters, they are left out of it too (PROJ_LT_N), their values 5 bits each in bit 7 of the FM6 patch bytes
+ * (PROJ_LT_BIT: after the lists' tail and the chord follow, bits every firmware before wrote 0 and masks off), 0 = no
+ * tune: every project before plays as it did. Their motion records name them as ids PROJ_NP_KEPT + 5 .. 12 (beyond the
+ * record's count, as INSERT 2's); a firmware before refuses only a project that locks a lane tune */
+#define PROJ_LT_N 8u
+#define PROJ_NP_KEPT 111u
+_Static_assert(PROJ_NP_KEPT == P_COUNT - PROJ_J_N - PROJ_LT_N && P_JMIX + 1u == P_LT0 && P_LT7 + 1u == P_E0, "the record's 111");
 static const int16_t PROJ_J_DEF[PROJ_J_N] = {0, 64, 96, 96, 127};
 static uint32_t proj_j_bits(const int16_t *p)        /* a track's INSERT 2 -> its 32 bits */
 {
@@ -669,9 +676,9 @@ static void proj_j_set(int16_t *p, uint32_t x)        /* .. and back */
 }
 static uint32_t proj_j_id(uint32_t id)                /* today's id -> the one a record names (proj_motion_ids: back) */
 {
-    return id >= P_JTYPE && id <= P_JMIX ? PROJ_NP_KEPT + id - P_JTYPE : id > P_JMIX ? id - PROJ_J_N : id;
+    return id >= P_JTYPE && id <= P_LT7 ? PROJ_NP_KEPT + id - P_JTYPE : id > P_LT7 ? id - PROJ_J_N - PROJ_LT_N : id;
 }
-_Static_assert(P_JMIX + 1u == P_E0 && P_JMIX - P_JTYPE + 1u == PROJ_J_N, "INSERT 2 just before the engine values");
+_Static_assert(P_JMIX - P_JTYPE + 1u == PROJ_J_N && P_LT7 - P_LT0 + 1u == PROJ_LT_N, "INSERT 2 and the lane tunes before the engine values");
 /* Guru-600 1.8: the lists in a FUN10 store, where firmware before reads an empty song chain (so it still loads the
  * project, its tracks' patterns as they were saved): the chain's count 0, its reserved bytes 'L', 1, SONG | LAUNCH << 2;
  * then the entries, 2 in 3 bytes (12 bits each: pat | reps << 7), track 1's A..P first, and the 4 entries the tracks are
@@ -715,6 +722,30 @@ static int proj_lists_valid(const lists_t *l)
 }
 #define PROJ_FOL_BIT (PROJ_LISTS_TAIL * 8u)           /* the chord follow: 7 bits a track (FOLLOW 3, MODE 2, NOTE 2) */
 _Static_assert(PROJ_FOL_BIT + NTRK * 7u <= NTRK * FM6_PACKED, "the lists' tail and the follow in the FM6 bytes' bit 7");
+#define PROJ_LT_BIT (PROJ_FOL_BIT + NTRK * 7u)      /* Guru-600 1.9: the lane tunes, 5 bits each (two's complement) */
+_Static_assert(PROJ_LT_BIT + NTRK * PROJ_LT_N * 5u <= NTRK * FM6_PACKED * 1u, "the lane tunes in the FM6 bytes' bit 7");
+static void proj_lt_put(uint8_t *b, uint32_t fm6, const project_t *q)
+{
+    uint32_t k, l, i;
+    for (k = 0; k < NTRK; k++)
+        for (l = 0; l < PROJ_LT_N; l++) {
+            uint32_t v = (uint32_t)clamp(q->t[k].p[P_LT0 + l], -12, 12) & 31u;
+            for (i = 0; i < 5u; i++) {
+                uint32_t at = fm6 + PROJ_LT_BIT + (k * PROJ_LT_N + l) * 5u + i;
+                b[at] = (uint8_t)((b[at] & 0x7Fu) | ((v >> i) & 1u) << 7);
+            }
+        }
+}
+static void proj_lt_get(project_t *q, const uint8_t *b, uint32_t fm6)
+{
+    uint32_t k, l, i;
+    for (k = 0; k < NTRK; k++)
+        for (l = 0; l < PROJ_LT_N; l++) {
+            uint32_t v = 0;
+            for (i = 0; i < 5u; i++) v |= (uint32_t)(b[fm6 + PROJ_LT_BIT + (k * PROJ_LT_N + l) * 5u + i] >> 7) << i;
+            q->t[k].p[P_LT0 + l] = (int16_t)clamp((int32_t)(v ^ 16u) - 16, -12, 12);
+        }
+}
 static void proj_fol_put(uint8_t *b, uint32_t fm6, const fol_t *f)
 {
     uint32_t k, i;
@@ -783,7 +814,7 @@ static int proj_pack(project_store_t *out, const project_t *q)
         uint32_t jx = proj_j_bits(q->t[t].p);
         for (i = 0; i < P_COUNT; i++) {
             if (q->t[t].p[i] < -64 || q->t[t].p[i] > 127) return 0;
-            if (i < P_JTYPE || i > P_JMIX)              /* (INSERT 2: in the steps, below) */
+            if (i < P_JTYPE || i > P_LT7)               /* (INSERT 2: in the steps, below; the lane tunes: proj_lt_put) */
                 b[pos++] = (uint8_t)(q->t[t].p[i] + 64);
         }
         b[pos++] = q->t[t].engine; b[pos++] = q->t[t].preset;
@@ -819,6 +850,7 @@ static int proj_pack(project_store_t *out, const project_t *q)
         proj_lists_put(b, chn, PROJ_FM6_OFF, &q->lists);
         proj_fol_put(b, PROJ_FM6_OFF, q->fol);
     }
+    proj_lt_put(b, PROJ_FM6_OFF, q);                   /* (Guru-600 1.9) */
     {   /* the name (0-padded; stops at the first 0) */
         char n[PROJ_NAME_LEN + 1u];
         memcpy(b + PROJ_NAME_OFF, n, proj_name_get(n, (const uint8_t *)q->name));
@@ -836,7 +868,7 @@ static int proj_motion_ids_ev(motion_event_t *ev, uint32_t count, uint32_t np)
     uint32_t i;
     for (i = 0; i < count; i++) {
         uint32_t id = MOTION_ID(&ev[i]);
-        if (np == PROJ_NP_KEPT && id >= np && id < np + PROJ_J_N) {   /* (INSERT 2) */
+        if (np == PROJ_NP_KEPT && id >= np && id < np + PROJ_J_N + PROJ_LT_N) {   /* (INSERT 2, 1.9's lane tunes) */
             ev[i].param = (uint8_t)((ev[i].param & MOTION_LOCK) | (P_JTYPE + id - np));
             continue;
         }
@@ -916,6 +948,8 @@ static int proj_unpack(project_t *q, const uint8_t *b, uint32_t st)
         if (v10)
             proj_j_set(q->t[t].p, jx);                  /* INSERT 2 (0 bits: OFF at its defaults, every project before) */
     }
+    if (v10)
+        proj_lt_get(q, b, end);                         /* (Guru-600 1.9: 0 bits in every project before, no tune) */
     if (v10 && proj_lists_get(&q->lists, b, pos, end)) {
         q->has_lists = 1;                               /* (Guru-600 1.8: the lists, and an empty chain) */
         proj_fol_get(q->fol, b, end);

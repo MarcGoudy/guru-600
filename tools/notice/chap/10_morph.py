@@ -1,6 +1,6 @@
 # 10 · MORPH and MUTATE
 CH("morph", "MORPH and MUTATE", "MORPH et MUTATE",
- '<div class="split">' + shot("shots/p6_edit8.png", "EDIT › MORPH, page 8 of 11, on a P600 track.", "EDIT › MORPH, page 8 sur 11, sur une piste P600.", 260) + '<div>' +
+ '<div class="split">' + shot("shots/p6_edit10.png", "EDIT › MORPH, page 10 of 13, on a P600 track.", "EDIT › MORPH, page 10 sur 13, sur une piste P600.", 260) + '<div>' +
  P2("<b>MORPH</b> gradually turns one P600 sound into another with a single knob. <b>MUTATE</b> creates a variation of the current sound in one press, close to the original or far from it. Both are on the same page, on P600 tracks only.",
     "<b>MORPH</b> transforme progressivement un son P600 en un autre, avec un seul bouton rotatif. <b>MUTATE</b> crée une variante du son actuel en un appui, proche de l'original ou éloignée. Les deux sont sur la même page, sur les pistes P600 seulement.") +
  STEPS([("Select a P600 track and press <b>EDIT</b> until <b>MORPH 8/11</b> appears.", "Choisissez une piste P600 et appuyez sur <b>EDIT</b> jusqu'à <b>MORPH 8/11</b>.")]) +

@@ -51,8 +51,10 @@ CH("sound", "SOUND: a panel inspired by the Prophet-600", "SOUND : une façade i
  H3("OSCILLATOR A, OSCILLATOR B", "OSCILLATOR A, OSCILLATOR B", FAM["osc"]) +
  CTL3([P6R("FREQUENCY (A)", "OSC", "A FRQ"), P6R("FREQUENCY (B)", "OSC", "B FRQ"), P6R("FINE (B)", "OSC 2", "B FIN"),
        P6R("SYNC (A)", "OSC 2", "SYNC"),
-       ("SAW, TRI, PULSE", "The waveforms of the oscillator: light one, two or three to combine them; all unlit: the oscillator is silent.",
-        "Les formes d'onde de l'oscillateur : allumez-en une, deux ou trois pour les combiner ; toutes éteintes : l'oscillateur se tait.", "OFF / ON", "OFF / ON"),
+       ("SAW, TRI, PULSE", "The waveforms of the oscillator, drawn above the switches: light one, two or three to combine them; all unlit: the oscillator is silent. The drawings light up as much as each wave is heard.",
+        "Les formes d'onde de l'oscillateur, dessinées au-dessus des interrupteurs : allumez-en une, deux ou trois pour les combiner ; toutes éteintes : l'oscillateur se tait. Les dessins s'allument autant que chaque onde s'entend.", "OFF / ON", "OFF / ON"),
+       ("SHAPE", "Under the waves, the slider and the drawing above it: at the left end, <b>OFF</b>, the switches choose the wave; pulled past the notch, the wave glides from the sawtooth (0 %) through the triangle (33 %) and the sawtooth with the pulse (67 %) to the pulse (100 %). The drawing lights up under the thumb, the switches dim. A double click: OFF. The FM-1's EDIT › SHAPE page (A SHP, B SHP).",
+        "Sous les ondes, la glissière et le dessin au-dessus d'elle : tout à gauche, <b>OFF</b>, les interrupteurs choisissent l'onde ; tirée au-delà du cran, l'onde passe en douceur de la dent de scie (0 %) au triangle (33 %), puis à la dent de scie avec l'impulsion (67 %) et à l'impulsion (100 %). Le dessin s'allume sous le curseur, les interrupteurs s'atténuent. Un double-clic : OFF. La page EDIT › SHAPE du FM-1 (A SHP, B SHP).", "OFF, 0–100 %", "OFF, 0–100 %"),
        P6R("PULSE WIDTH (A)", "OSC 2", "A PW"), P6R("PULSE WIDTH (B)", "OSC 2", "B PW")]) +
  H3("MIXER, GLIDE, UNISON, SUB, NOISE", "MIXER, GLIDE, UNISON, SUB, NOISE", FAM["osc"]) +
  CTL3([P6R("MIXER", "MIXER", "MIX"), P6R("GLIDE", "MIXER", "GLD"),

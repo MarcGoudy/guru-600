@@ -18,7 +18,7 @@
 <img src="https://img.shields.io/badge/languages-7-8b5cf6?style=flat-square" alt="7 languages">
 </p>
 
-<p align="center"><b>1.8 新增：八个工程与 126 个样式、歌曲、和弦跟随，以及全程无线。</b>编辑器和模拟器现在可以通过 Wi-Fi 无线连接 FM-1。</p>
+<p align="center"><b>1.9 新增：每个鼓件独立调音、P600 的连续波形，以及 FM-1 直连蓝牙 MIDI 键盘。</b>Felucca 的音色可选择带或不带效果载入。</p>
 
 <br>
 
@@ -35,7 +35,21 @@
 
 <br>
 
-## 1.8 新增
+## 1.9 新增
+
+<table>
+<tr>
+<td width="33%" valign="top" align="center"><img src="media/n-tunes.webp" width="240" alt="DRUM › EDIT › TUNES"><br><br><b>鼓件调音</b><br><sub>DRUM 轨的八个鼓件各有独立音高，范围 −12 到 +12 个半音，还可以只在某一步设置不同音高：比如最后一拍的底鼓稍高一些。</sub></td>
+<td width="33%" valign="top" align="center"><img src="media/n-shape.webp" width="240" alt="P600 › EDIT › SHAPE"><br><br><b>连续波形</b><br><sub>SHAPE 让 P600 的每个振荡器从锯齿波平滑过渡到三角波，再到脉冲波，0 到 100 %：在 FM-1 上可调，在编辑器中是一条滑杆。</sub></td>
+<td width="33%" valign="top" align="center"><img src="media/n-keyboard.webp" width="240" alt="MENU › NETWORK › KEYBOARD"><br><br><b>蓝牙 MIDI 键盘</b><br><sub>FM-1 可自行连接蓝牙 MIDI 键盘或另一台 FM-1：无需线缆，无需电脑，即可演奏。</sub></td>
+</tr>
+</table>
+
+<p align="center"><sub>MENU › AUDIO › SOUND FX：Felucca 的出厂音色可带效果载入，也可不带效果载入，方便使用你自己的效果。<br>鼓件调音源自 u/DeadlyDolphins 的创意。</sub></p>
+
+<br>
+
+## 自 1.8 起
 
 <table>
 <tr>

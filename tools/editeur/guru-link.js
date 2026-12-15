@@ -11,6 +11,9 @@ const CMD = { INFO: 1, GET: 2, SET: 3, DUMP: 4, DESC: 5, WATCH: 22, CHANGED: 23,
 const P6 = { IMPORT: 1, RESET: 2, FORGET: 3, EXPORT: 4, LIST: 5, SAVE: 6, NAMES: 8, LOAD: 9, STATE: 10, MORPH: 11,
   MUTATE: 12, MSTATE: 13, BEAT: 14 };
 const PUSH = new Set([CMD.CHANGED, CMD.RELOAD, CMD.STEP_CHANGED, CMD.TRACK_CHANGED]);
+// (Guru-600 1.9) the editor's parameter ids are 1.9's (P_E0 116: the DRUM lane tunes before the engine values); a 1.8 FM-1
+// (P_E0 108) has its engine values 8 ids lower: Device.toDev / fromDev move them (SET, DUMP, CHANGED, the automation)
+const EDITOR_PE0 = 116, PE0_OK = [108, 116];
 
 const v14enc = (v) => { const u = Math.max(-8192, Math.min(8191, Math.round(v))) + 8192; return [u & 0x7F, (u >> 7) & 0x7F]; };
 const v14dec = (lo, hi) => (lo | (hi << 7)) - 8192;
@@ -63,7 +66,9 @@ class Link {
 
 // the device as the editor uses it
 class Device {
-  constructor(link) { this.link = link; }
+  constructor(link) { this.link = link; this.shift = 0; }
+  toDev(id) { return id >= EDITOR_PE0 ? id - this.shift : id; }                          // (1.9: an editor id -> the device's)
+  fromDev(id) { return this.info && id >= this.info.pe0 ? id + this.shift : id; }        // (.. and back)
   async info() {
     const a = await this.link.ask(false, CMD.INFO);
     let [version, i] = str(a, 0);
@@ -77,6 +82,7 @@ class Device {
     const n = a.length;
     const flash = n >= 6 && a[n - 6] === 0x49 && a[n - 5] === 1 ?
       { id: a[n - 4] | a[n - 3] << 7 | a[n - 2] << 14 | (a[n - 1] & 7) << 21, used: !!(a[n - 1] & 8) } : null;
+    this.shift = PE0_OK.includes(pe0) ? EDITOR_PE0 - pe0 : 0;   // (1.9: 0; 1.8: 8)
     return { version, neng, pcount, gcount, nstep, pe0, engines, ntrk, backupCaps, flash };
   }
   async desc(id, scope = 0) {
@@ -89,13 +95,14 @@ class Device {
     return d;
   }
   async set(id, v, scope = 0) {
+    if (!scope) id = this.toDev(id);
     const a = await this.link.ask(false, CMD.SET, [scope, id, ...v14enc(v)], (r) => r[0] === scope && r[1] === id);
     return v14dec(a[2], a[3]);
   }
   async dump(pcount) {
     const a = await this.link.ask(false, CMD.DUMP, [], () => true, 1000);
     const p = [], g = [];
-    for (let k = 0; k < pcount; k++) p.push(v14dec(a[2 + 2 * k], a[3 + 2 * k]));
+    for (let k = 0; k < pcount; k++) p[this.fromDev(k)] = v14dec(a[2 + 2 * k], a[3 + 2 * k]);   // (1.9: by the editor's ids)
     for (let k = 2 + 2 * pcount; k + 1 < a.length; k += 2) g.push(v14dec(a[k], a[k + 1]));   // (the globals after)
     return { engine: a[0], p, g };
   }
@@ -125,11 +132,14 @@ class Device {
   async motion(track) {   // every record: {on, max, list: [{step, id, v, lock}]}
     const a = await this.link.ask(false, 64, [track & 3, 8], (r) => r[0] === (track & 3), 1000);
     const n = a[3] | a[4] << 7, max = a[5] | a[6] << 7, list = [];
-    for (let k = 0; k < n; k++) list.push({ step: a[7 + 4 * k], id: a[8 + 4 * k], v: v14dec(a[9 + 4 * k], a[10 + 4 * k]) });
+    for (let k = 0; k < n; k++) list.push({ step: a[7 + 4 * k], id: this.fromDev(a[8 + 4 * k]), v: v14dec(a[9 + 4 * k], a[10 + 4 * k]) });
     for (let k = 0; k < n; k++) list[k].lock = a[7 + 4 * n + k] === 1;
     return { on: !!a[2], max, list };
   }
-  motionOp(track, op, args = []) { return this.link.ask(false, 64, [track & 3, op, ...args], (r) => r[0] === (track & 3)); }
+  motionOp(track, op, args = []) {   // (op 4 [step, id]: the id the editor's, sent as the device's)
+    if (op === 4 && args.length > 1) args = [args[0], this.toDev(args[1]) & 127, ...args.slice(2)];
+    return this.link.ask(false, 64, [track & 3, op, ...args], (r) => r[0] === (track & 3));
+  }
   async tool(p, h = 0, st = 16, rot = 0) { return (await this.link.ask(true, 16, [p, h, st, rot], () => true, 1500))[1]; }
   // Guru-600: the places
   async state() { const a = await this.link.ask(true, P6.STATE); return { sel: a[0], engine: a[1], place: a[2] | a[3] << 7, kept: !!a[4] }; }

@@ -68,6 +68,36 @@ CH("net", "Bluetooth, Wi-Fi, MIDI and Ableton Link", "Bluetooth, Wi-Fi, MIDI et 
       "Set MENU › NETWORK › BLUETOOTH to OFF: the FM-1 disappears from the lists and nothing goes out over Bluetooth any more.",
       "Réglez MENU › NETWORK › BLUETOOTH sur OFF : le FM-1 disparaît des listes et plus rien ne passe en Bluetooth.")]) +
 
+ H3("A Bluetooth MIDI keyboard on the FM-1", "Un clavier MIDI Bluetooth sur le FM-1") +
+ '<div class="split">' + shot("shots/net_keyboard.png", "MENU › NETWORK › KEYBOARD.", "MENU › NETWORK › KEYBOARD.", 240) + '<div>' +
+ P2("The FM-1 can also connect, by itself, to a Bluetooth MIDI keyboard or controller, or to a second FM-1 running the Guru-600: you play it from there, with no cable and no computer.",
+    "Le FM-1 peut aussi se connecter lui-même à un clavier ou un contrôleur MIDI Bluetooth, ou à un second FM-1 sous Guru-600 : vous le jouez de là, sans câble ni ordinateur.") +
+ STEPS([("Switch the keyboard on and make it available in Bluetooth MIDI (see its manual). It must not be connected to a phone or a computer.",
+         "Allumez le clavier et rendez-le disponible en Bluetooth MIDI (voir son mode d'emploi). Il ne doit pas être connecté à un téléphone ou à un ordinateur."),
+        ("On the FM-1: MENU (HOME held) › NETWORK tab (ALGORITHM) › <b>KEYBOARD</b> row (PRESETS). BLUETOOTH, the row above, must be on ON.",
+         "Sur le FM-1 : MENU (HOME maintenu) › onglet NETWORK (ALGORITHM) › ligne <b>KEYBOARD</b> (PRESETS). BLUETOOTH, la ligne au-dessus, doit être sur ON."),
+        ("Turn a knob: after OFF come the names of the Bluetooth MIDI devices nearby, as they are heard. Stop on your keyboard.",
+         "Tournez un bouton : après OFF viennent les noms des appareils Bluetooth MIDI proches, au fur et à mesure qu'ils sont entendus. Arrêtez-vous sur votre clavier."),
+        ("After a moment the band says <b>KEYBOARD ON</b> and the Bluetooth sign lights up in the header: play.",
+         "Au bout d'un instant, le bandeau affiche <b>KEYBOARD ON</b> et le signe Bluetooth s'allume dans l'en-tête : jouez.")]) +
+ '</div></div>' +
+ LI([("<b>Which track plays</b>: the keyboard plays the tracks as MENU › MIDI › MIDI IN sets (chapter {ch:midi}). With CH1-4, a keyboard on channel 1 plays track 1; with SEL, it plays the track selected.",
+      "<b>Quelle piste joue</b> : le clavier joue les pistes selon MENU › MIDI › MIDI IN (chapitre {ch:midi}). Avec CH1-4, un clavier sur le canal 1 joue la piste 1 ; avec SEL, il joue la piste choisie."),
+     ("<b>At every power-on</b> the FM-1 looks for the keyboard it kept and connects to it within a few seconds once it is on. If the keyboard goes out of reach or switches off, the band says <b>KEYBOARD LOST</b>, and the FM-1 finds it again when it comes back, within about twenty seconds.",
+      "<b>À chaque allumage</b>, le FM-1 cherche le clavier qu'il a gardé et s'y connecte en quelques secondes une fois celui-ci allumé. Si le clavier s'éloigne ou s'éteint, le bandeau affiche <b>KEYBOARD LOST</b>, et le FM-1 le retrouve quand il revient, en une vingtaine de secondes au plus."),
+     ("If the band shows <b>CODE</b> followed by six digits, the keyboard asks for a code: type it on the keyboard if it has a way to. Most keyboards connect without a code.",
+      "Si le bandeau affiche <b>CODE</b> suivi de six chiffres, le clavier demande un code : tapez-le sur le clavier s'il le permet. La plupart des claviers se connectent sans code."),
+     ("<b>One Bluetooth link at a time</b>: while a keyboard is connected, a phone or a computer cannot connect to the FM-1 over Bluetooth (USB and Wi-Fi still work). To connect a computer over Bluetooth, set KEYBOARD to OFF.",
+      "<b>Un seul lien Bluetooth à la fois</b> : tant qu'un clavier est connecté, un téléphone ou un ordinateur ne peut pas se connecter au FM-1 en Bluetooth (l'USB et le Wi-Fi fonctionnent toujours). Pour connecter un ordinateur en Bluetooth, réglez KEYBOARD sur OFF."),
+     ("<b>A second FM-1</b> with the Guru-600 appears in the list as Guru-600 followed by its four characters: its keys then play the first one.",
+      "<b>Un second FM-1</b> sous Guru-600 apparaît dans la liste sous le nom Guru-600 suivi de ses quatre caractères : ses touches jouent alors le premier.")]) +
+ QA([("My keyboard does not appear.", "Mon clavier n'apparaît pas.",
+      "It must offer Bluetooth MIDI (BLE MIDI): keyboards with USB only, and Bluetooth keyboards made for typing, do not appear. Check that it is not connected to another device and that BLUETOOTH is on ON, then stay on the KEYBOARD row a few seconds: the list fills as the devices are heard.",
+      "Il doit proposer le Bluetooth MIDI (BLE MIDI) : les claviers seulement USB, et les claviers Bluetooth faits pour taper du texte, n'apparaissent pas. Vérifiez qu'il n'est pas connecté à un autre appareil et que BLUETOOTH est sur ON, puis restez quelques secondes sur la ligne KEYBOARD : la liste se remplit au fur et à mesure que les appareils sont entendus."),
+     ("KEYBOARD ON, but nothing plays.", "KEYBOARD ON, mais rien ne joue.",
+      "The keyboard sends on a channel that MIDI IN does not use, or the track it plays is muted or very quiet: set MENU › MIDI › MIDI IN to SEL to check (chapter {ch:midi}).",
+      "Le clavier envoie sur un canal que MIDI IN n'utilise pas, ou la piste qu'il joue est coupée ou très faible : réglez MENU › MIDI › MIDI IN sur SEL pour vérifier (chapitre {ch:midi}).")]) +
+
  H3("Wi-Fi: the road for Link and MIDI", "Wi-Fi : la route de Link et du MIDI") +
  P2("The Guru-600's Wi-Fi does not go on the internet: it lets Link and MIDI reach the other devices. MENU › NETWORK › WIFI has three settings:",
     "Le Wi-Fi du Guru-600 ne va pas sur internet : il permet à Link et au MIDI de rejoindre les autres appareils. MENU › NETWORK › WIFI a trois réglages :") +

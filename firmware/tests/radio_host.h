@@ -14,4 +14,8 @@ static void nw_wifi_set(uint32_t v) { (void)v; }
 static uint32_t nw_sig(void) { return 0; }
 static void nw_bt_answer(int yes) { (void)yes; }
 static uint32_t nw_head(void) { return 0; }
+static uint32_t kb_n(void) { return 1; }
+static uint32_t kb_get(void) { return 0; }
+static const char *kb_row(uint32_t v) { (void)v; return "BT OFF"; }
+static void kb_put(uint32_t v) { (void)v; }
 #endif

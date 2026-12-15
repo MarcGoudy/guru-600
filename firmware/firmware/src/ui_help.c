@@ -12,12 +12,14 @@
 
 static const char H_EDIT[] = "[K1-4]SOUND[EDIT]HOLD: ENGINES";
 static const char H_LANES[] = "[K1-4]LANE LEVELS[EDIT]HOLD: MUTES";
+static const char H_TUNES[] = "[K1-4]LANE TUNES[EDIT]HOLD: MUTES";   /* (Guru-600 1.9) */
 static const char H_FMOP[] = "[K1]OPERATOR[SAVE]HOLD: UNDO";
 #if FELUCCA_P600
 static const struct { const char *title, *hint; } HELP_P600[] = {   /* Guru-600: a P600 track's EDIT pages */
     {"POLY MOD", "[K1]FILTER ENV[K3]DEST[K4]DEST 2"},   /* (1.5.0: PM D2 on K4) */
     {"EDIT 1", "[K1]WAVE A[K3]WAVE B[EDIT]OSC 2"},
     {"OSC 2", "[K1]PW A[K2]PW B[K4]SYNC"},
+    {"SHAPE", "[K1]SHAPE A[K2]SHAPE B"},   /* (Guru-600 1.9: continuous waves) */
     {"MIXER", "[K1]A / B[K3]VOICES[K4]POLY"},   /* (1.4.0: POLY on K4; three hints at most) */
     {"FILTER", "[K1]CUTOFF[K2]RESO[K4]KEYBOARD"},
     {"FLT ENV", "[K1-4]A D S R[EDIT]EXTRAS"},
@@ -52,6 +54,8 @@ static const struct { const char *title, *hint; } HELP_PAGE[] = {
     {"FILTER", "[K1]LP BP HP[K2]CUTOFF[EDIT]VOICE"},
     {"LANES", H_LANES},
     {"LANES 2", H_LANES},
+    {"TUNES", H_TUNES},
+    {"TUNES 2", H_TUNES},
     {"SLICES", "[K1]SLICE[K2]MOVE[OCT+]SPLIT, JOIN"},
     {"OPERATOR", H_FMOP},
     {"OP ENV", H_FMOP},

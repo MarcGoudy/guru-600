@@ -15,7 +15,8 @@
 
 #define FM1B_BLE 1
 #define FM1B_BLE_OWN 1
-#define FM1B_BLE_CENTRAL 0
+#define FM1B_BLE_CENTRAL 1                      /* Guru-600 1.9: a Bluetooth MIDI keyboard on the FM-1 (MENU > NETWORK >
+                                                 * KEYBOARD), with pairing (BLE_CENTRAL 1) */
 #define FM1B_WIFI 1
 #define FM1B_WIFI_OWN 1
 #define FM1B_LINK 1
@@ -586,6 +587,7 @@ static void nm_tick(void)                       /* main loop (radio_poll) */
     }
 }
 #endif
+static void kb_poll(void);                      /* (1.9: MENU > NETWORK > KEYBOARD, below) */
 static void radio_poll(void)                    /* main.c: the main loop, every pass (and its UI wait) */
 {
     uint32_t pkt, from, f, n = 0, bt = !(ui_prefs3 & (PREF_BT_OFF >> 24));
@@ -605,6 +607,7 @@ static void radio_poll(void)                    /* main.c: the main loop, every 
     }
     nw_ble_out = (uint8_t)bt;
     ble_poll();
+    kb_poll();                                  /* (1.9: MENU > NETWORK > KEYBOARD) */
 #if FM1B_WIFI
     wifi_poll();
 #endif
@@ -944,6 +947,134 @@ static const char *nw_row(uint32_t k)           /* 0 NETWORK, 1 ADDRESS, 2 PASSW
     s[16] = 0;                                  /* (the row's room) */
     return s[0] ? s : "-";
 }
+/* ---- Guru-600 1.9: MENU > NETWORK > KEYBOARD, a Bluetooth MIDI keyboard on the FM-1 (Mister_Classic's ask; the
+ * platform's central, bt_own_central.c: plat_ble_scan, plat_ble_found, plat_ble_connect). Its MIDI comes in as Bluetooth
+ * MIDI's (ble_midi_in, source 3: MIDI IN's routing). The row's values: OFF, then the keyboard kept (if the scan does not
+ * hear it now) and the devices the scan hears (the ones that offer the MIDI service, up to 8), by name. A device picked
+ * is kept by its name (kb_name: favorites.factory[ENGI_DIGITAL][8..28], bytes the retired DIGITAL's stars never used,
+ * 0 in every older setting) and connected as soon as the scan hears it: now while the row is selected, else at every
+ * power-on and after a loss, scanning 4 s in 20 while no computer holds the Bluetooth link (one link at a time: while a
+ * keyboard is connected, a computer cannot connect to the FM-1). A pairing that shows a code: the banner says it */
+#define kb_name ((char *)&favorites.factory[ENGI_DIGITAL][9])   /* 20 characters at most, 0-ended; "" none */
+#define KB_LEN 20u
+#define KB_ROWS 9u                              /* OFF and up to 8 */
+static uint8_t kb_scan, kb_dev, kb_key_said;
+static uint32_t kb_t;
+static int kb_ready(void) { return radio_wanted && nw_bt_on && plat_ble_state() == BLE_READY; }
+static int kb_same(const char *a, const char *b)
+{
+    uint32_t i;
+    for (i = 0; i < KB_LEN && a[i] == b[i]; i++)
+        if (!a[i])
+            return 1;
+    return i == KB_LEN;
+}
+/* the row's list: OFF, the keyboard kept when the scan does not hear it, then the scan's (i: its index, -1 none) */
+static uint32_t kb_list(uint32_t v, char *name, int *idx)
+{
+    char nm[24];
+    uint32_t n = 1u, kept_heard = 0;
+    int i;
+    if (idx)
+        *idx = -1;
+    if (name)
+        name[0] = 0;
+    for (i = 0; kb_ready() && i < 8 && plat_ble_found(i, nm, 0); i++)
+        kept_heard |= kb_name[0] && kb_same(nm, kb_name);
+    if (kb_name[0] && !kept_heard) {
+        if (v == n && name)
+            str_cpy(name, kb_name, KB_LEN + 1u);
+        n++;
+    }
+    for (i = 0; kb_ready() && i < 8 && plat_ble_found(i, nm, 0); i++, n++)
+        if (v == n) {
+            if (name)
+                str_cpy(name, nm, KB_LEN + 1u);
+            if (idx)
+                *idx = i;
+        }
+    return n;
+}
+static uint32_t kb_n(void) { return kb_list(0xFFu, 0, 0); }
+static uint32_t kb_get(void)                    /* the keyboard kept's place in the list, 0 none (OFF) */
+{
+    char nm[KB_LEN + 1u];
+    uint32_t v, n = kb_n();
+    for (v = 1u; kb_name[0] && v < n; v++) {
+        kb_list(v, nm, 0);
+        if (kb_same(nm, kb_name))
+            return v;
+    }
+    return 0;
+}
+static const char *kb_row(uint32_t v)
+{
+    static char s[KB_LEN + 1u];
+    if (!v)
+        return !radio_wanted || !nw_bt_on ? "BT OFF" : "OFF";
+    kb_list(v, s, 0);
+    s[16] = 0;                                  /* (the row's room) */
+    return s[0] ? s : "-";
+}
+static void kb_put(uint32_t v)                  /* (menu_items.c menu_put: kept by settings_save as the menu closes) */
+{
+    char nm[KB_LEN + 1u];
+    if (!v) {                                   /* OFF: none kept, the one connected let go */
+        memset(kb_name, 0, KB_LEN + 1u);
+        if (kb_ready() && plat_ble_device() > BLE_DEV_SCANNING)
+            plat_ble_disconnect();
+        return;
+    }
+    kb_list(v, nm, 0);
+    if (!nm[0] || kb_same(nm, kb_name))
+        return;
+    if (kb_ready() && plat_ble_device() > BLE_DEV_SCANNING)
+        plat_ble_disconnect();                  /* (another one: this one goes, kb_poll connects the new one) */
+    memset(kb_name, 0, KB_LEN + 1u);
+    str_cpy(kb_name, nm, KB_LEN + 1u);
+}
+static void kb_poll(void)                       /* radio_poll, after ble_poll */
+{
+    char nm[24], b[16];
+    int dev = kb_ready() ? plat_ble_device() : BLE_DEV_OFF, i, k;
+    int busy = dev == BLE_DEV_CONNECTING || dev == BLE_DEV_SEARCHING || dev == BLE_DEV_READY;
+    int list = ui.menu && ui.menu_sel == MI_BTKB && !busy;
+    int want = list || (kb_name[0] && !busy && !plat_ble_linked() && (fm1_ms - kb_t) % 20000u < 4000u);
+    if (!kb_ready()) {
+        kb_scan = 0;
+        kb_dev = BLE_DEV_OFF;
+        return;
+    }
+    if (want != kb_scan) {
+        kb_scan = (uint8_t)want;
+        plat_ble_scan(want);
+    }
+    if (kb_scan && kb_name[0] && !busy)          /* the keyboard kept heard: connected (the connection ends the scan) */
+        for (i = 0; i < 8 && plat_ble_found(i, nm, 0); i++)
+            if (kb_same(nm, kb_name) && plat_ble_connect(i) == 0) {
+                kb_scan = 0;
+                break;
+            }
+    k = plat_ble_passkey();
+    if (k >= 0 && !kb_key_said) {               /* a pairing asks for a code: shown in the banner */
+        kb_key_said = 1;
+        str_cpy(b, "CODE ", sizeof b);
+        for (i = 100000; i; i /= 10)
+            b[str_len(b) + 1u] = 0, b[str_len(b)] = (char)('0' + k / i % 10);
+        ui_message(b);
+    } else if (k < 0)
+        kb_key_said = 0;
+    if (dev != kb_dev) {
+        if (dev == BLE_DEV_READY)
+            ui_message("KEYBOARD ON");
+        else if (kb_dev == BLE_DEV_READY) {
+            ui_message("KEYBOARD LOST");
+            kb_t = fm1_ms;                      /* (looked for again at once: a scan from now) */
+        }
+        kb_dev = (uint8_t)dev;
+    }
+}
+
 static void nw_bt_answer(int yes)
 {
     ui_prefs3 = (uint8_t)((ui_prefs3 & ~(PREF_BT_OFF >> 24)) | (yes ? 0u : PREF_BT_OFF >> 24) | PREF_BT_ASKED >> 24);
@@ -960,5 +1091,5 @@ static uint32_t nw_head(void)                   /* ui_draw.c head_net: the heade
         w = plat_wifi_ap_state() == WIFI_AP_UP ? 4u : 0u;
     else if (plat_wifi_state() == WIFI_CONNECTED && plat_wifi_ip())
         r = plat_wifi_rssi(), w = r > -60 ? 3u : r > -72 ? 2u : 1u;
-    return w | (nw_bt_on && plat_ble_connected() ? 8u : 0u);
+    return w | (nw_bt_on && (plat_ble_connected() || plat_ble_device() == BLE_DEV_READY) ? 8u : 0u);   /* (1.9: or a keyboard) */
 }

@@ -5,7 +5,8 @@
  * store: motion.c caps a track there). pt_t is a pattern decoded (main loop work, the launch staging); the pool keeps
  * them as PL_REC-byte records (pool.c):
  *   0          version (PT_VER; 0: empty)
- *   1          the parameter count its motion's ids are of (P_COUNT when written; project.c proj_motion_ids maps older)
+ *   1          the parameter count its motion's ids are of (P_COUNT when written; project.c proj_motion_ids maps older);
+ *              1.9: 1.8's 116 (the engine values' ids 8 lower) unless a record locks a lane tune (P_LT0..P_LT7): then 124
  *   2..6       LEN DIV SWING GATE QUANTIZE, each + 64
  *   7          its motion records (0..PT_EV), bit 7: the automation plays (motion.on)
  *   8..583     the 64 steps, 9 bytes each, as FUN10 projects pack them (project.c proj_pack: the notes, bit 7 of note j
@@ -62,9 +63,12 @@ static void pt_of_track(pt_t *p, uint32_t k)
 static void pt_encode(const pt_t *p, uint8_t *r)
 {
     uint32_t i, j, pos = PT_STEPS;
+    uint32_t lt = 0;                                /* (1.9: a record a 1.8 reads too, unless it locks a lane tune) */
+    for (i = 0; i < p->nev && i < PT_EV; i++)
+        lt |= MOTION_ID(&p->ev[i]) >= P_LT0 && MOTION_ID(&p->ev[i]) <= P_LT7;
     memset(r, 0, PL_REC);
     r[0] = PT_VER;
-    r[1] = P_COUNT;
+    r[1] = (uint8_t)(lt ? P_COUNT : P_COUNT - 8u);  /* (116, 1.8's count: the engine values 8 ids lower, below) */
     for (i = 0; i < 5u; i++) r[2 + i] = (uint8_t)(p->tim[i] + 64);
     r[7] = (uint8_t)(p->nev | (p->on ? 0x80u : 0u));
     for (i = 0; i < NSTEP; i++) {
@@ -79,7 +83,7 @@ static void pt_encode(const pt_t *p, uint8_t *r)
     }
     for (i = 0; i < p->nev && i < PT_EV; i++) {
         r[PT_MOT + i * 3u] = p->ev[i].place & 63u;
-        r[PT_MOT + i * 3u + 1u] = p->ev[i].param;
+        r[PT_MOT + i * 3u + 1u] = (uint8_t)(!lt && MOTION_ID(&p->ev[i]) >= P_E0 ? p->ev[i].param - 8u : p->ev[i].param);
         r[PT_MOT + i * 3u + 2u] = (uint8_t)(p->ev[i].value + 64);
     }
 }

@@ -73,6 +73,19 @@ function bindCtl(c) {   // (a page made later binds its own: guru-seq.js ...)
     c.el.addEventListener("pointerdown", (e) => { e.preventDefault(); setVal(c.id, val[c.id] === 3 ? 1 : 3); });   // TRI 1, SQR 3
   } else if (c.kind === "unison") {
     c.el.addEventListener("pointerdown", (e) => { e.preventDefault(); setVal(c.id, val[c.id] === 3 ? 0 : 3); });   // UNI 3, POLY 0
+  } else if (c.kind === "wshape") {   // (Guru-600 1.9) SHAPE: where the pointer is on the rail (left end OFF); the wheel a step;
+    const at = (e) => {               // a double click: OFF. Stored 127 - shape
+      const r = c.el.getBoundingClientRect();
+      const g = wsGeo(c), x = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), cur = 127 - val[c.id];
+      // (Marc 15/12: a safety notch: OFF stays OFF until the thumb is pulled well past it, then 0 %; back to OFF only well
+      // before it)
+      const off = g ? (cur ? x < g.saw * 0.35 : x < g.saw * 0.9) : !wsS(g, x);
+      setVal(c.id, 127 - (off ? 0 : Math.max(1, wsS(g, x))));   // (on the switches' places)
+    };
+    c.el.addEventListener("pointerdown", (e) => { e.preventDefault(); c.el.setPointerCapture(e.pointerId); at(e); });
+    c.el.addEventListener("pointermove", (e) => { if (c.el.hasPointerCapture(e.pointerId)) at(e); });
+    c.el.addEventListener("wheel", (e) => { e.preventDefault(); setVal(c.id, val[c.id] + (e.deltaY < 0 ? -1 : 1)); }, { passive: false });
+    c.el.addEventListener("dblclick", () => setVal(c.id, 127));
   } else if (c.kind === "selb") {
     c.el.addEventListener("pointerdown", (e) => { e.preventDefault(); setVal(c.id, c.v); });
   } else if (c.kind === "fld") {   // the field's arrows: one step (round the list)
@@ -623,7 +636,7 @@ async function connect(quiet = false) {   // quiet: at the opening, nothing said
   try {
     d.info = await d.info();
     d.p600 = d.info.engines.indexOf("P600");
-    if (d.p600 < 0 || d.info.pe0 !== PE0) { link.close(); return toast(tx("oldfw")); }
+    if (d.p600 < 0 || !PE0_OK.includes(d.info.pe0)) { link.close(); return toast(tx("oldfw")); }   // (1.9: 1.8's 108 or 1.9's 116)
     await d.state();                                   // (a firmware without the Guru-600 frames does not answer)
   } catch (e) {
     link.close();
@@ -767,7 +780,7 @@ if (navigator.permissions) navigator.permissions.query({ name: "midi", sysex: tr
 let reloading = 0;
 function onPush(kind, a) {
   if (kind === CMD.CHANGED) {
-    const scope = a[0], id = a[1], v = v14dec(a[2], a[3]);
+    const scope = a[0], id = scope === 0 && dev ? dev.fromDev(a[1]) : a[1], v = v14dec(a[2], a[3]);   // (1.9: the editor's id)
     if (scope === 1 && id === G_BPM) { bpm = v; showBpm(); return; }
     if (scope === 0 && D[id] && !(sending.get(id) || {}).busy) { val[id] = clampD(id, v); render(id); dirty = true; }
     if (scope === 1 && D[1000 + id] && !(sending.get(1000 + id) || {}).busy) { val[1000 + id] = clampD(1000 + id, v); render(1000 + id); }

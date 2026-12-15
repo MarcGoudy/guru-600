@@ -18,7 +18,7 @@
 <img src="https://img.shields.io/badge/languages-7-8b5cf6?style=flat-square" alt="7 languages">
 </p>
 
-<p align="center"><b>New in 1.8: eight projects and 126 patterns, songs, chord follow, and wireless from end to end.</b> The editor and the emulator now connect to the FM-1 over Wi-Fi, with no cable.</p>
+<p align="center"><b>New in 1.9: a tuning for each drum, a continuous waveform on the P600, and a Bluetooth MIDI keyboard on the FM-1.</b> Felucca's sounds load with or without their effects.</p>
 
 <br>
 
@@ -35,7 +35,21 @@
 
 <br>
 
-## New in 1.8
+## New in 1.9
+
+<table>
+<tr>
+<td width="33%" valign="top" align="center"><img src="media/n-tunes.webp" width="240" alt="DRUM › EDIT › TUNES"><br><br><b>Drum tuning</b><br><sub>Each of the eight drums of a DRUM track gets its own pitch, −12 to +12 semitones, and another pitch on a single step: a kick a little higher on the last beat.</sub></td>
+<td width="33%" valign="top" align="center"><img src="media/n-shape.webp" width="240" alt="P600 › EDIT › SHAPE"><br><br><b>Continuous waveform</b><br><sub>SHAPE glides each P600 oscillator from sawtooth to triangle, then to pulse, from 0 to 100 %: on the FM-1, and as a slider in the editor.</sub></td>
+<td width="33%" valign="top" align="center"><img src="media/n-keyboard.webp" width="240" alt="MENU › NETWORK › KEYBOARD"><br><br><b>Bluetooth MIDI keyboard</b><br><sub>The FM-1 connects by itself to a Bluetooth MIDI keyboard or to a second FM-1: play it with no cable and no computer.</sub></td>
+</tr>
+</table>
+
+<p align="center"><sub>MENU › AUDIO › SOUND FX: Felucca's factory sounds load with their effects, or dry for your own.<br>The drum tuning comes from an idea by u/DeadlyDolphins.</sub></p>
+
+<br>
+
+## Since 1.8
 
 <table>
 <tr>

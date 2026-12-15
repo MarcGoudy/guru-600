@@ -36,7 +36,10 @@
    "EDIT",
    "wait 300",
    "EDIT",
-   "wait 900"
+   "K1 +44",
+   "wait 600",
+   "K2 +85",
+   "wait 1200"
   ]
  },
  {
@@ -193,6 +196,37 @@
  {
   "name": "p6_edit12",
   "keys": [
+   "EDIT",
+   "wait 300",
+   "EDIT",
+   "wait 300",
+   "EDIT",
+   "wait 300",
+   "EDIT",
+   "wait 300",
+   "EDIT",
+   "wait 300",
+   "EDIT",
+   "wait 300",
+   "EDIT",
+   "wait 300",
+   "EDIT",
+   "wait 300",
+   "EDIT",
+   "wait 300",
+   "EDIT",
+   "wait 300",
+   "EDIT",
+   "wait 300",
+   "EDIT",
+   "wait 900"
+  ]
+ },
+ {
+  "name": "p6_edit13",
+  "keys": [
+   "EDIT",
+   "wait 300",
    "EDIT",
    "wait 300",
    "EDIT",
@@ -631,8 +665,6 @@
    "wait 700",
    "ALGO 1",
    "wait 700",
-   "ALGO 1",
-   "wait 700",
    "wait 600",
    "PRESETS 1",
    "wait 300",
@@ -749,8 +781,6 @@
    "wait 600",
    "ALGO 1",
    "wait 700",
-   "ALGO 1",
-   "wait 700",
    "wait 600"
   ]
  },
@@ -760,8 +790,6 @@
    "down HOME 900",
    "up HOME",
    "wait 600",
-   "ALGO 1",
-   "wait 700",
    "ALGO 1",
    "wait 700",
    "ALGO 1",
@@ -781,8 +809,6 @@
    "wait 700",
    "ALGO 1",
    "wait 700",
-   "ALGO 1",
-   "wait 700",
    "wait 600"
   ]
  },
@@ -792,8 +818,6 @@
    "down HOME 900",
    "up HOME",
    "wait 600",
-   "ALGO 1",
-   "wait 700",
    "ALGO 1",
    "wait 700",
    "ALGO 1",
@@ -880,6 +904,40 @@
    "wait 500",
    "ENV",
    "wait 900"
+  ]
+ },
+ {
+  "name": "eng_drum_tunes",
+  "keys": [
+   "ALGO 4",
+   "wait 300",
+   "EDIT",
+   "wait 300",
+   "EDIT",
+   "wait 300",
+   "EDIT",
+   "wait 300",
+   "EDIT",
+   "wait 300",
+   "EDIT",
+   "K1 +5",
+   "wait 300",
+   "K4 -5",
+   "wait 1200"
+  ]
+ },
+ {
+  "name": "net_keyboard",
+  "keys": [
+   "down HOME 900",
+   "up HOME",
+   "wait 900",
+   "ALGO 1",
+   "wait 900",
+   "ALGO -2",
+   "wait 900",
+   "PRESETS 1",
+   "wait 1500"
   ]
  }
 ]

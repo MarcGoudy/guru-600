@@ -19,6 +19,10 @@ static uint32_t nw_wifi_get(void);              /* .. WIFI: 0 OFF, 1 JOIN, 2 HOT
 static void nw_wifi_set(uint32_t v);
 static uint32_t nw_sig(void);                   /* (ui_menu.c: the rows redrawn as the network changes) */
 static void nw_bt_answer(int yes);              /* (ui_input.c: TURN ON BLUETOOTH? answered) */
+static uint32_t kb_n(void);                     /* (1.9) MENU > NETWORK > KEYBOARD: the row's values (OFF, the devices) */
+static uint32_t kb_get(void);
+static const char *kb_row(uint32_t v);
+static void kb_put(uint32_t v);
 static uint32_t nw_head(void);                  /* (ui_draw.c: the header's icons) Wi-Fi 0 none, 1..3 its signal, 4 the hotspot
                                                  * up; + 8: a Bluetooth MIDI device connected */
 #else
