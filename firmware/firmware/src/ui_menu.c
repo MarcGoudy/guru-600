@@ -141,10 +141,14 @@ static int32_t menu_document(int32_t y, int draw)
     if (draw && y + 10 > 0 && y + 10 < MENU_DOC_H)     /* Guru-600: a rule, then the thanks, last */
         cv_rect(6, y + 10, 228, 1, T_LINE);
     y = menu_text("THANKS", y + 20, T_THEME, draw);      /* Guru-600: the user guide's dedication */
-    y = menu_text("To \xC9ric Le Yavanc, my brother at heart, passionate about sound and a techie like no other.", y, T_TEXT, draw);
-    y = menu_text("Love you, lil' bro! It's all thanks to you!", y, T_TEXT, draw);
-    y = menu_text("To Ax (Audiorial), for his help with the Windows version.", y + 8, T_TEXT, draw);
+    y = menu_text("To Ax (Audiorial), for his help with the Windows version.", y, T_TEXT, draw);
     y = menu_text("youtube.com/audiorial", y, T_MID, draw);
+    /* (1.9.1, Marc) the players whose ideas and reports made Guru-600 better (the user guide's credits) */
+    y = menu_text("To the users whose ideas and reports made Guru-600 better:", y + 8, T_TEXT, draw);
+    y = menu_text("Vondragonnoggin, woodjackmusic-JD, biggerfoots, dreaminganimal, DeadlyDolphins, Mister_Classic.", y, T_TEXT, draw);
+    /* (1.9.1, Marc) the dedication, last */
+    y = menu_text("To \xC9ric Le Yavanc, my brother at heart, passionate about sound and a techie like no other.", y + 8, T_TEXT, draw);
+    y = menu_text("Love you, lil' bro! It's all thanks to you!", y, T_TEXT, draw);
     return y + 4;
 }
 static int32_t menu_scroll_max(void)

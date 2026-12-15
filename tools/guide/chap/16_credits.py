@@ -8,4 +8,6 @@ CH("credits", "Credits and licenses", "Crédits et licences",
      ("Fonts: Barlow Condensed (The Barlow Project Authors, SIL Open Font License); Inter Tight (SIL Open Font License); VI Mong Rong (VN-Fonts Team, 1994).",
       "Polices : Barlow Condensed (The Barlow Project Authors, licence SIL Open Font) ; Inter Tight (licence SIL Open Font) ; VI Mong Rong (VN-Fonts Team, 1994)."),
      ("Thanks to Ax (Audiorial, <a href='https://www.youtube.com/audiorial'>youtube.com/audiorial</a>) for his help with the Windows version.",
-      "Merci à Ax (Audiorial, <a href='https://www.youtube.com/audiorial'>youtube.com/audiorial</a>) pour son aide sur la version Windows.")]))
+      "Merci à Ax (Audiorial, <a href='https://www.youtube.com/audiorial'>youtube.com/audiorial</a>) pour son aide sur la version Windows."),
+     ("Thanks to the users whose ideas and reports made Guru-600 better: Vondragonnoggin, João (woodjackmusic-JD), biggerfoots, dreaminganimal, DeadlyDolphins and Mister_Classic.",
+      "Merci aux utilisateurs dont les idées et les signalements ont amélioré le Guru-600 : Vondragonnoggin, João (woodjackmusic-JD), biggerfoots, dreaminganimal, DeadlyDolphins et Mister_Classic.")]))
