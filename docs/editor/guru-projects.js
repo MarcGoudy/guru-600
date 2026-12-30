@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Guru-600 editor: the PROJECTS page: the eight projects A..H (1.8; the four tracks, their sounds, the song, the automation:
+// Guru-600 editor: the PROJECTS page: the eight projects A..H (1.8; the tracks (six from 1.10), their sounds, the song, the automation:
 // Felucca's PROJECT, 9) and the 32 USER sounds (a sound and its 16-step pattern: UP_LIST 16, UP_STORE 19, UP_LOAD 20,
 // UP_ERASE 21), these on the selected track.
 "use strict";
@@ -19,7 +19,7 @@ const PJ_N = 8, PJ_L = "ABCDEFGH";
   pr.innerHTML = `<div class="ttl">PROJECTS</div><div class="bd projbd">${[...PJ_L].map((l, k) =>
     `<div class="pj" data-k="${k}" style="--sc:${SLOTC[k]}"><div class="pl">${l}</div><div class="ps"></div>` +
     `<div class="pb"><div class="btn psave">SAVE</div><div class="btn pload">LOAD</div></div></div>`).join("")}</div>` +
-    `<div class="phint"><span>A PROJECT HOLDS THE FOUR TRACKS: THEIR SOUNDS, STEPS AND AUTOMATION, THE MIX AND THE SONG.</span> <span>THE 126 PATTERNS ARE SHARED BY THE EIGHT PROJECTS.</span></div>`;
+    `<div class="phint"><span>A PROJECT HOLDS THE SIX TRACKS: THEIR SOUNDS, STEPS AND AUTOMATION, THE MIX AND THE SONG.</span> <span>THE 126 PATTERNS ARE SHARED BY THE EIGHT PROJECTS.</span></div>`;
   abs(pr, 12, 155, 560, 773);
   const us = h("div", "sec"); us.id = "usersec"; us.dataset.page = "projects"; us.style.setProperty("--c", "var(--snd)");
   us.innerHTML = `<div class="ttl">USER SOUNDS</div><div class="bd userbd"><div id="userlist"></div>` +

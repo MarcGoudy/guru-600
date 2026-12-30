@@ -18,7 +18,7 @@
 <img src="https://img.shields.io/badge/languages-7-8b5cf6?style=flat-square" alt="7 languages">
 </p>
 
-<p align="center"><b>Nuevo en 1.9: una afinación para cada elemento de batería, una forma de onda continua en el P600 y un teclado MIDI Bluetooth en el FM-1.</b> Los sonidos de Felucca se cargan con o sin sus efectos.</p>
+<p align="center"><b>Nuevo en 1.10: seis pistas, un mezclador de seis columnas y MIDI en seis canales.</b> Desde la 1.9: una afinación para cada elemento de batería, una forma de onda continua en el P600 y un teclado MIDI Bluetooth en el FM-1.</p>
 
 <br>
 
@@ -35,7 +35,21 @@
 
 <br>
 
-## Nuevo en 1.9
+## Nuevo en 1.10
+
+<table>
+<tr>
+<td width="33%" valign="top" align="center"><img src="media/n-six-tracks.webp" width="240" alt="HOME › MIXER"><br><br><b>Seis pistas</b><br><sub>Dos pistas más, T5 y T6: seis sonidos a la vez, cada uno con su motor, PHYS incluido. La página MIXER las muestra una al lado de otra, y un proyecto guarda las seis.</sub></td>
+<td width="33%" valign="top" align="center"><img src="media/n-glo-six.webp" width="240" alt="GLO"><br><br><b>GLO con seis tarjetas</b><br><sub>La pantalla rápida GLO muestra el nivel de las seis pistas. Los cuatro potenciómetros ajustan T1 a T4, o T3 a T6 cuando está elegida T5 o T6.</sub></td>
+<td width="33%" valign="top" align="center"><img src="media/n-midi-six.webp" width="240" alt="MENU › MIDI"><br><br><b>MIDI en seis canales</b><br><sub>T5 CHANNEL y T6 CHANNEL, MIDI IN por bloques de seis canales, MIDI LEARN hasta T6, y MIDI KNOBS ajusta el nivel de las seis pistas (CC80 a CC85).</sub></td>
+</tr>
+</table>
+
+<p align="center"><sub>Seis listas de canción, una por pista. En el editor: seis bandas en PISTAS, seis listas en CANCIÓN y la elección de pista de 1 a 6.</sub></p>
+
+<br>
+
+## Desde la 1.9
 
 <table>
 <tr>
@@ -104,7 +118,7 @@ Un instrumento de verdad en tus manos, con sus sonidos, sus mandos y su secuenci
 <tr>
 <td width="33%" valign="top" align="center"><img src="media/f-chords.webp" width="240" alt="Acordes, escalas y un secuenciador"><br><br><b>Acordes, escalas y un secuenciador</b><br><sub>Una memoria de acordes, escalas, un arpegiador y un secuenciador de 64 pasos en cuatro pistas, con canciones y proyectos.</sub></td>
 <td width="33%" valign="top" align="center"><img src="media/f-big.webp" width="240" alt="Legible desde el otro lado de la sala"><br><br><b>Legible desde el otro lado de la sala</b><br><sub>El valor que giras aparece en letra grande. Un lector de pantalla da voz al FM-1 para músicos ciegos o con baja visión.</sub></td>
-<td width="33%" valign="top" align="center"><img src="media/f-mixer.webp" width="240" alt="Un estudio completo"><br><br><b>Un estudio completo</b><br><sub>Cuatro pistas, trece motores de sonido más, un mezclador, un ecualizador por sonido, efectos. Los mandos de tu teclado MIDI funcionan al instante.</sub></td>
+<td width="33%" valign="top" align="center"><img src="media/f-mixer.webp" width="240" alt="Un estudio completo"><br><br><b>Un estudio completo</b><br><sub>Seis pistas, trece motores de sonido más, un mezclador, un ecualizador por sonido, efectos. Los mandos de tu teclado MIDI funcionan al instante.</sub></td>
 </tr>
 </table>
 
@@ -196,6 +210,6 @@ Cuéntanoslo en los <a href="https://github.com/MarcGoudy/guru-600/issues">Issue
 
 ## Créditos y licencia
 
-El Guru-600 es obra de Marc Massé, sobre <a href="https://github.com/hugelton/Felucca">Felucca</a> de Leo Kuroshita, del que conserva las cuatro pistas, los motores de sonido, el secuenciador y los efectos. Sus funciones inalámbricas proceden de <a href="https://github.com/charlesvestal/fm1-base">fm1-base</a> (Charles Vestal), la pila de radio Optimist (Henri David) y Arctic Scream (PolarPatch); arranca con <a href="https://github.com/jvitkauskas/m-bootloader">m-bootloader</a> (Julius Vitkauskas). Es software libre bajo la <b>GNU GPL-3.0</b>: este repositorio contiene su código fuente completo, sus herramientas y el emulador del FM-1. Para compilar el firmware, consulta <a href="firmware/BUILDING.md">firmware/BUILDING.md</a>.
+El Guru-600 es obra de Marc Massé, sobre <a href="https://github.com/hugelton/Felucca">Felucca</a> de Leo Kuroshita, del que conserva las pistas (seis en el Guru-600), los motores de sonido, el secuenciador y los efectos. Sus funciones inalámbricas proceden de <a href="https://github.com/charlesvestal/fm1-base">fm1-base</a> (Charles Vestal), la pila de radio Optimist (Henri David) y Arctic Scream (PolarPatch); arranca con <a href="https://github.com/jvitkauskas/m-bootloader">m-bootloader</a> (Julius Vitkauskas). Es software libre bajo la <b>GNU GPL-3.0</b>: este repositorio contiene su código fuente completo, sus herramientas y el emulador del FM-1. Para compilar el firmware, consulta <a href="firmware/BUILDING.md">firmware/BUILDING.md</a>.
 
 <sub>Prophet-600 es una marca de su propietario; el Guru-600 no está afiliado a Sequential. M-VAVE y FM-1 son marcas de sus respectivos propietarios. Ableton Link es una marca de Ableton.</sub>

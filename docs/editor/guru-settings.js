@@ -15,9 +15,10 @@ let menuItems = [
   [15, 0, 0, "RESTORE LAST", 4, "ON|OFF"], [16, 0, 0, "SCALE LEDS", 1, "OFF|ON"], [17, 0, 0, "SCREEN OFF", 0, "NEVER|5 MIN|15 MIN|30 MIN|60 MIN"],
   [31, 0, 0, "SCREEN WAKE", 0, "+MIDI|PANEL"],
   [18, 0, 0, "SCOPE", 0, "OUT|MIX"], [19, 0, 0, "STEP PREVIEW", 1, "OFF|ON"], [20, 0, 0, "CHORD ENTRY", 1, "HOLD|ADD"],
-  [21, 0, 0, "MIDI IN", 3, "CH1-4|SEL|CH5-8|CH9-12|CH13-16|TRACK"], [22, 1, 0, "TUNE", 2, "ct"], [34, 0, 0, "EFFECTS", 2, "ON|OFF"],   // (Guru-600 1.4.0: OFF, every effect off) [24, 0, 0, "HELP", 4, "OFF|ON"],
+  [21, 0, 0, "MIDI IN", 3, "CH1-6|SEL|CH5-10|CH9-14|CH13-2|TRACK"], [22, 1, 0, "TUNE", 2, "ct"], [34, 0, 0, "EFFECTS", 2, "ON|OFF"],   // (Guru-600 1.4.0: OFF, every effect off) [24, 0, 0, "HELP", 4, "OFF|ON"],
   [25, 0, 0, "SELECT", 1, "BPM|PAGE|MODW|VEL"], [26, 0, 0, "T1 CHANNEL", 3, N_CH.join("|")], [27, 0, 1, "T2 CHANNEL", 3, N_CH.join("|")],
-  [28, 0, 2, "T3 CHANNEL", 3, N_CH.join("|")], [29, 0, 3, "T4 CHANNEL", 3, N_CH.join("|")], [30, 0, 0, "AUTO SELECT", 3, "OFF|ON"],
+  [28, 0, 2, "T3 CHANNEL", 3, N_CH.join("|")], [29, 0, 3, "T4 CHANNEL", 3, N_CH.join("|")], [36, 0, 4, "T5 CHANNEL", 3, N_CH.join("|")], [37, 0, 5, "T6 CHANNEL", 3, N_CH.join("|")],   // (Guru-600 1.10)
+  [30, 0, 0, "AUTO SELECT", 3, "OFF|ON"],
   [32, 0, 1, "2ND CORE", 4, "OFF|ON"],   // (1.4.0: ON, the firmware switches it on once)
   [33, 0, 0, "MIDI KNOBS", 3, "ON|OFF"],   // (Guru-600 1.1.0: the KeyStep's knobs turn KNOB 1..4)
   [35, 0, 0, "SOUND FX", 2, "ON|OFF"],   // (Guru-600 1.9: OFF, factory sounds load dry)
@@ -26,8 +27,8 @@ let menuItems = [
 const SET_SECS = [["DISPLAY", "osc", 0], ["CONTROL", "lfo", 1], ["AUDIO", "fx", 2], ["MIDI", "vce", 3], ["SYSTEM", "pm", 4], ["EDITOR", "snd", 5]];
 // three columns: DISPLAY over SYSTEM, CONTROL over EDITOR, AUDIO over MIDI (each as tall as its settings)
 // (heights in proportion to their rows: the same pitch in the two boxes of a column; the rows spread over each box)
-const SET_BOX = (k) => [[12, 155, 512, 541], [520, 155, 1016, 572], [1024, 155, 1524, 459], [1024, 467, 1524, 773], [12, 549, 512, 773], [520, 580, 1016, 773]][k];   // (1.7: SYSTEM 18 px taller, for its FM-1 row)
-document.head.insertAdjacentHTML("beforeend", "<style>.setsec .sbd { justify-content: space-evenly; gap: 0; }.setr .nm { font-size: 17px; } .setr .chs .btn.ch { height: 30px; font-size: 16px; } .setr .fldw .field { height: 30px; line-height: 26px; }.setsec .sbd { padding-top: 8px; padding-bottom: 8px; }.sethint { margin-top: 0; text-align: center; font-size: 14px; color: #8d8a82; }.setr { grid-template-columns: 120px 290px; justify-content: center; column-gap: 34px; } .setr .chs { width: 100%; } .setr .fldw { justify-self: stretch; display: flex; align-items: center; margin: 0 -24px; } .setr .fldw .field { flex: 1; width: auto; }.setr #b-factory { margin-top: 0; }</style>");
+const SET_BOX = (k) => [[12, 155, 512, 541], [520, 155, 1016, 572], [1024, 155, 1524, 444], [1024, 452, 1524, 773], [12, 549, 512, 773], [520, 580, 1016, 773]][k];   // (1.7: SYSTEM 18 px taller, for its FM-1 row) (1.10: AUDIO and MIDI as their rows, drawSettings)
+document.head.insertAdjacentHTML("beforeend", "<style>.setsec .sbd { justify-content: space-evenly; gap: 0; }.setr .nm { font-size: 17px; } .setr .chs .btn.ch { height: 30px; font-size: 16px; } .setr .fldw .field { height: 30px; line-height: 26px; }.setsec .sbd { padding-top: 8px; padding-bottom: 8px; }.sethint { margin-top: 0; text-align: center; font-size: 14px; color: #8d8a82; }.setr { grid-template-columns: 120px 290px; justify-content: center; column-gap: 34px; } .setr .chs { width: 100%; } .setr .fldw { justify-self: stretch; display: flex; align-items: center; margin: 0 -24px; } .setr .fldw .field { flex: 1; width: auto; }.setr #b-factory { margin-top: 0; }.setsec[data-k='2'] .sbd, .setsec[data-k='3'] .sbd { padding-top: 4px; padding-bottom: 4px; }.setsec[data-k='2'] .setr .chs .btn.ch, .setsec[data-k='3'] .setr .chs .btn.ch, .setsec[data-k='2'] .setr .fldw .field, .setsec[data-k='3'] .setr .fldw .field { height: 25px; line-height: 21px; font-size: 15px; }.setsec[data-k='2'] .setr .nm, .setsec[data-k='3'] .setr .nm { font-size: 16px; }.setsec[data-k='2'] .setr, .setsec[data-k='3'] .setr { min-height: 26px; }</style>");   // (1.10: AUDIO and MIDI, 19 rows in one column: 25 px buttons)
 
 (function buildSettings() {
   SET_SECS.forEach(([t, c], k) => {
@@ -59,6 +60,11 @@ function fm1Line() {
 function drawSettings() {
   const tune = menuItems.find((x) => x.id === 22);
   if (tune && val[1003] != null) tune.v = val[1003];   // (TUNE: the FX page's MASTER TUNE, the same value)
+  // (1.10) AUDIO over MIDI share their column in proportion to their rows (the FM-1's: MIDI 9 rows in 1.10, 7 before)
+  { const na = menuItems.filter((it) => it.tab === 2).length, nm = menuItems.filter((it) => it.tab === 3).length;
+    const y = 155 + Math.round(610 * (na + 1) / (na + nm + 2));
+    const b2 = [1024, 155, 1524, y].join(","), b3 = [1024, y + 8, 1524, 773].join(",");
+    if (setSecs[2].dataset.box !== b2) { setSecs[2].dataset.box = b2; setSecs[3].dataset.box = b3; if (typeof layout === "function") layout(); } }
   setSecs.forEach((e, k) => {
     const b = e.querySelector(".sbd");
     if (k < 5) { b.innerHTML = (menuItems.filter((it) => it.tab === k).map(setRow).join("") || `<div class="hint">—</div>`) +

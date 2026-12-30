@@ -18,7 +18,7 @@
 <img src="https://img.shields.io/badge/languages-7-8b5cf6?style=flat-square" alt="7 languages">
 </p>
 
-<p align="center"><b>New in 1.9: a tuning for each drum, a continuous waveform on the P600, and a Bluetooth MIDI keyboard on the FM-1.</b> Felucca's sounds load with or without their effects.</p>
+<p align="center"><b>New in 1.10: six tracks, a six-column mixer, and MIDI on six channels.</b> Since 1.9: a tuning for each drum, a continuous waveform on the P600, and a Bluetooth MIDI keyboard on the FM-1.</p>
 
 <br>
 
@@ -35,7 +35,21 @@
 
 <br>
 
-## New in 1.9
+## New in 1.10
+
+<table>
+<tr>
+<td width="33%" valign="top" align="center"><img src="media/n-six-tracks.webp" width="240" alt="HOME › MIXER"><br><br><b>Six tracks</b><br><sub>Two more tracks, T5 and T6: six sounds at once, each with its own engine, PHYS included. The MIXER page shows them side by side, and a project keeps all six.</sub></td>
+<td width="33%" valign="top" align="center"><img src="media/n-glo-six.webp" width="240" alt="GLO"><br><br><b>GLO with six cards</b><br><sub>The GLO quick screen shows the level of all six tracks. The four knobs set T1 to T4, or T3 to T6 when T5 or T6 is selected.</sub></td>
+<td width="33%" valign="top" align="center"><img src="media/n-midi-six.webp" width="240" alt="MENU › MIDI"><br><br><b>MIDI on six channels</b><br><sub>T5 CHANNEL and T6 CHANNEL, MIDI IN in blocks of six channels, MIDI LEARN up to T6, and MIDI KNOBS sets the level of all six tracks (CC80 to CC85).</sub></td>
+</tr>
+</table>
+
+<p align="center"><sub>Six song lists, one per track. In the editor: six strips on TRACKS, six lists on SONG, and the track choice from 1 to 6.</sub></p>
+
+<br>
+
+## Since 1.9
 
 <table>
 <tr>
@@ -104,7 +118,7 @@ A real instrument in your hands, with its own sounds, knobs and sequencer, that 
 <tr>
 <td width="33%" valign="top" align="center"><img src="media/f-chords.webp" width="240" alt="Chords, scales and a sequencer"><br><br><b>Chords, scales and a sequencer</b><br><sub>A chord memory, scales, an arpeggiator and a 64-step sequencer over four tracks, with songs and projects.</sub></td>
 <td width="33%" valign="top" align="center"><img src="media/f-big.webp" width="240" alt="Readable from across the room"><br><br><b>Readable from across the room</b><br><sub>The value you turn shows in big type. A screen reader speaks the FM-1 for blind and visually impaired players.</sub></td>
-<td width="33%" valign="top" align="center"><img src="media/f-mixer.webp" width="240" alt="A whole studio"><br><br><b>A whole studio</b><br><sub>Four tracks, thirteen more sound engines, a mixer, an equalizer per sound, effects. Your MIDI keyboard's knobs work at once.</sub></td>
+<td width="33%" valign="top" align="center"><img src="media/f-mixer.webp" width="240" alt="A whole studio"><br><br><b>A whole studio</b><br><sub>Six tracks, thirteen more sound engines, a mixer, an equalizer per sound, effects. Your MIDI keyboard's knobs work at once.</sub></td>
 </tr>
 </table>
 
@@ -196,6 +210,6 @@ Tell us in the <a href="https://github.com/MarcGoudy/guru-600/issues">Issues</a>
 
 ## Credits and license
 
-The Guru-600 is made by Marc Massé, on <a href="https://github.com/hugelton/Felucca">Felucca</a> by Leo Kuroshita, whose four tracks, sound engines, sequencer and effects it keeps. Its wireless parts come from <a href="https://github.com/charlesvestal/fm1-base">fm1-base</a> (Charles Vestal), the Optimist radio stack (Henri David) and Arctic Scream (PolarPatch); it starts with <a href="https://github.com/jvitkauskas/m-bootloader">m-bootloader</a> (Julius Vitkauskas). It is free software under the <b>GNU GPL-3.0</b>: this repository holds its full source code, its tools and the FM-1 emulator. To build the firmware, see <a href="firmware/BUILDING.md">firmware/BUILDING.md</a>.
+The Guru-600 is made by Marc Massé, on <a href="https://github.com/hugelton/Felucca">Felucca</a> by Leo Kuroshita, whose tracks (six in the Guru-600), sound engines, sequencer and effects it keeps. Its wireless parts come from <a href="https://github.com/charlesvestal/fm1-base">fm1-base</a> (Charles Vestal), the Optimist radio stack (Henri David) and Arctic Scream (PolarPatch); it starts with <a href="https://github.com/jvitkauskas/m-bootloader">m-bootloader</a> (Julius Vitkauskas). It is free software under the <b>GNU GPL-3.0</b>: this repository holds its full source code, its tools and the FM-1 emulator. To build the firmware, see <a href="firmware/BUILDING.md">firmware/BUILDING.md</a>.
 
 <sub>Prophet-600 is a trademark of its owner; the Guru-600 is not affiliated with Sequential. M-VAVE and FM-1 are trademarks of their respective owners. Ableton Link is a trademark of Ableton.</sub>

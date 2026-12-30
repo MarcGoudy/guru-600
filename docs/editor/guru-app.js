@@ -455,6 +455,13 @@ const modShow = wheel("modw", false, (f) => { if (dev) dev.link.out.send([0xB0 |
 
 /* ------------------------------------------------------------------------------------ the tracks --- */
 let track = 0;
+// (Guru-600 1.10) the FM-1's tracks: six, four before 1.10 (INFO's NTRK); the buttons, TRACKS and SONG follow
+function setNtrk(n) {
+  ntrk = Math.max(1, Math.min(NTRK_MAX, n | 0 || NTRK_MAX));
+  document.querySelectorAll(".trk").forEach((t) => { t.style.display = +t.dataset.t < ntrk ? "" : "none"; });
+  if (track >= ntrk) { track = 0; showTrack(); }
+  if (typeof layoutTracks === "function") layoutTracks();
+}
 function showTrack() { document.querySelectorAll(".trk").forEach((t) => t.classList.toggle("on", +t.dataset.t === track)); }
 document.querySelectorAll(".trk").forEach((t) => t.addEventListener("pointerdown", async () => {
   const k = +t.dataset.t; if (k === track) return;
@@ -637,6 +644,7 @@ async function connect(quiet = false) {   // quiet: at the opening, nothing said
     d.info = await d.info();
     d.p600 = d.info.engines.indexOf("P600");
     if (d.p600 < 0 || !PE0_OK.includes(d.info.pe0)) { link.close(); return toast(tx("oldfw")); }   // (1.9: 1.8's 108 or 1.9's 116)
+    setNtrk(d.info.ntrk);                              // (1.10: six tracks; 1.9 and before: four)
     await d.state();                                   // (a firmware without the Guru-600 frames does not answer)
   } catch (e) {
     link.close();

@@ -18,7 +18,7 @@
 <img src="https://img.shields.io/badge/languages-7-8b5cf6?style=flat-square" alt="7 languages">
 </p>
 
-<p align="center"><b>1.9 新增：每个鼓件独立调音、P600 的连续波形，以及 FM-1 直连蓝牙 MIDI 键盘。</b>Felucca 的音色可选择带或不带效果载入。</p>
+<p align="center"><b>1.10 新增：六条音轨、六列调音台，以及六个通道的 MIDI。</b>自 1.9 起：每个鼓件独立调音、P600 的连续波形，以及 FM-1 直连蓝牙 MIDI 键盘。</p>
 
 <br>
 
@@ -35,7 +35,21 @@
 
 <br>
 
-## 1.9 新增
+## 1.10 新增
+
+<table>
+<tr>
+<td width="33%" valign="top" align="center"><img src="media/n-six-tracks.webp" width="240" alt="HOME › MIXER"><br><br><b>六条音轨</b><br><sub>新增两条音轨 T5 和 T6：同时六个音色，各有自己的引擎，包括 PHYS。MIXER 页面将它们并排显示，工程会保存全部六条。</sub></td>
+<td width="33%" valign="top" align="center"><img src="media/n-glo-six.webp" width="240" alt="GLO"><br><br><b>六张卡片的 GLO</b><br><sub>GLO 快捷屏幕显示六条音轨的音量。四个旋钮调节 T1 至 T4，选中 T5 或 T6 时调节 T3 至 T6。</sub></td>
+<td width="33%" valign="top" align="center"><img src="media/n-midi-six.webp" width="240" alt="MENU › MIDI"><br><br><b>六个通道的 MIDI</b><br><sub>T5 CHANNEL 和 T6 CHANNEL，以六个通道为一组的 MIDI IN，MIDI LEARN 直到 T6，MIDI KNOBS 调节六条音轨的音量（CC80 至 CC85）。</sub></td>
+</tr>
+</table>
+
+<p align="center"><sub>六个乐曲列表，每条音轨一个。编辑器中：音轨页有六条通道，乐曲页有六个列表，可选择音轨 1 至 6。</sub></p>
+
+<br>
+
+## 自 1.9 起
 
 <table>
 <tr>
@@ -104,7 +118,7 @@
 <tr>
 <td width="33%" valign="top" align="center"><img src="media/f-chords.webp" width="240" alt="和弦、音阶与音序器"><br><br><b>和弦、音阶与音序器</b><br><sub>和弦记忆、音阶、琶音器，以及四轨 64 步音序器，支持歌曲和工程。</sub></td>
 <td width="33%" valign="top" align="center"><img src="media/f-big.webp" width="240" alt="隔着房间也看得清"><br><br><b>隔着房间也看得清</b><br><sub>你正在调节的数值以大字显示。屏幕阅读器为盲人和视障乐手朗读 FM-1 的内容。</sub></td>
-<td width="33%" valign="top" align="center"><img src="media/f-mixer.webp" width="240" alt="一整个工作室"><br><br><b>一整个工作室</b><br><sub>四条音轨、另外十三种声音引擎、调音台、每个音色独立的均衡器、效果器。你的 MIDI 键盘旋钮即插即用。</sub></td>
+<td width="33%" valign="top" align="center"><img src="media/f-mixer.webp" width="240" alt="一整个工作室"><br><br><b>一整个工作室</b><br><sub>六条音轨、另外十三种声音引擎、调音台、每个音色独立的均衡器、效果器。你的 MIDI 键盘旋钮即插即用。</sub></td>
 </tr>
 </table>
 
@@ -196,6 +210,6 @@ Guru-600 已在 FM-1 上经过测试，迄今没有已知故障。与所有自�
 
 ## 致谢与许可
 
-Guru-600 由 Marc Massé 开发，基于 Leo Kuroshita 的 <a href="https://github.com/hugelton/Felucca">Felucca</a>，并保留了其四条音轨、声音引擎、音序器和效果器。无线部分来自 <a href="https://github.com/charlesvestal/fm1-base">fm1-base</a>（Charles Vestal）、Optimist 无线协议栈（Henri David）和 Arctic Scream（PolarPatch）；它通过 <a href="https://github.com/jvitkauskas/m-bootloader">m-bootloader</a>（Julius Vitkauskas）启动。它是采用 <b>GNU GPL-3.0</b> 许可的自由软件：本仓库包含完整源代码、工具和 FM-1 模拟器。如需构建固件，请参阅 <a href="firmware/BUILDING.md">firmware/BUILDING.md</a>。
+Guru-600 由 Marc Massé 开发，基于 Leo Kuroshita 的 <a href="https://github.com/hugelton/Felucca">Felucca</a>，并保留了其音轨（Guru-600 中为六条）、声音引擎、音序器和效果器。无线部分来自 <a href="https://github.com/charlesvestal/fm1-base">fm1-base</a>（Charles Vestal）、Optimist 无线协议栈（Henri David）和 Arctic Scream（PolarPatch）；它通过 <a href="https://github.com/jvitkauskas/m-bootloader">m-bootloader</a>（Julius Vitkauskas）启动。它是采用 <b>GNU GPL-3.0</b> 许可的自由软件：本仓库包含完整源代码、工具和 FM-1 模拟器。如需构建固件，请参阅 <a href="firmware/BUILDING.md">firmware/BUILDING.md</a>。
 
 <sub>Prophet-600 是其所有者的商标；Guru-600 与 Sequential 无关联。M-VAVE 和 FM-1 是其各自所有者的商标。Ableton Link 是 Ableton 的商标。</sub>

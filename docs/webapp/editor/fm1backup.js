@@ -6,13 +6,19 @@
 // Guru-600: 10 the P600's places, 11 the FM6 voice bank, 12 SLICE's MAN slices, after the samples (restored in this
 // order): the machine comes back exactly as it was
 // Guru-600 1.8: USR3 (34) retired; 13..28 the pattern pool's 16 chunks, after the rest (restored before the music now, 0)
-export const BACKUP_IDS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 32, 33, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28];
+// Guru-600 1.8 (8 projects): the projects A..H (40..47) and the pattern pool (13..30) as their stores' sectors (up to
+// 4036 bytes each, editor_backup.c ED_BK_IDS), the pool after the projects; projects A..D no longer as 2..5
+export const BACKUP_IDS = [0, 1, 6, 7, 8, 9, 32, 33, 10, 11, 12, 40, 41, 42, 43, 44, 45, 46, 47,
+                           13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30];
+const BACKUP_IDS_V5 = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 32, 33, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28];   // (1.8 before its 8 projects)
 const BACKUP_IDS_V4 = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 32, 33, 34, 10, 11, 12];   // Guru-600 1.0 .. 1.7, and their archives
 const BACKUP_IDS_V3 = BACKUP_IDS_V4.filter((id) => id < 10 || id >= 32);   // 1.0.3 on (before Guru-600), and their archives
 const BACKUP_IDS_V2 = BACKUP_IDS_V3.filter((id) => id !== 9);           // 1.0..1.0.2, and their archives
 const BACKUP_IDS_V1 = BACKUP_IDS_V2.filter((id) => id !== 8);           // firmware before FM6, and its archives
-const idsOf = (n) => [BACKUP_IDS, BACKUP_IDS_V4, BACKUP_IDS_V3, BACKUP_IDS_V2, BACKUP_IDS_V1].find((ids) => ids.length === n) || null;
+const idsOf = (n) => [BACKUP_IDS, BACKUP_IDS_V5, BACKUP_IDS_V4, BACKUP_IDS_V3, BACKUP_IDS_V2, BACKUP_IDS_V1].find((ids) => ids.length === n) || null;
 export const BACKUP_CMD = { LIST: 65, GET: 66, PUT: 67 };
+const isSample = (id) => id >= 32 && id < 40;   // (the sample slots; 40..47 are the projects)
+const maxSize = (id) => isSample(id) ? 81920 : id >= 40 || (id >= 13 && id <= 30) ? 4036 : 3840;
 const BACKUP_CHUNK = 256;
 export const bkU32 = (n) => Array.from({ length: 5 }, (_, i) => (n >>> (i * 7)) & (i === 4 ? 15 : 127));
 export const bkR32 = (a, off = 0) => {
@@ -60,7 +66,7 @@ export function bkManifest(a) {
     const p = 3 + i * 11;
     if (a[p] !== id) throw new Error("Unexpected archive object");
     const size = bkR32(a, p + 1), crc = bkR32(a, p + 6);
-    if (size > (id >= 32 ? 81920 : 3840) || (!size && crc)) throw new Error("Archive object too large");
+    if (size > maxSize(id) || (!size && crc)) throw new Error("Archive object too large");
     return { id, size, crc };
   });
 }
@@ -71,13 +77,13 @@ export function readBackup(file) {
   if (!file || file.format !== "felucca-backup" || file.version !== 1 || !ids)
     throw new Error("Not a complete Felucca backup");
   const objects = file.objects.map((o, i) => {
-    if (!o || o.id !== ids[i] || !Number.isInteger(o.size) || o.size < 0 || o.size > (o.id >= 32 ? 81920 : 3840) ||
+    if (!o || o.id !== ids[i] || !Number.isInteger(o.size) || o.size < 0 || o.size > maxSize(o.id) ||
         !Number.isInteger(o.crc) || o.crc < 0 || o.crc > 0xffffffff || typeof o.data !== "string" ||
         o.data.length !== 4 * Math.ceil(o.size / 3) || !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(o.data))
       throw new Error("Invalid backup object");
     const bytes = Uint8Array.from(atob(o.data), (c) => c.charCodeAt(0));
     if (bytes.length !== o.size || bkCrc(bytes) !== o.crc) throw new Error("Backup checksum mismatch");
-    if (o.id >= 32 && o.size) {
+    if (isSample(o.id) && o.size) {
       if (o.size < 512) throw new Error("Short sample backup");
       const view = new DataView(bytes.buffer), length = view.getUint32(16, true), count = bytes[6];
       if (view.getUint32(0, true) !== 0x504d5346 || view.getUint16(4, true) !== 1 || !count || count > 16 ||
@@ -124,8 +130,8 @@ export async function restoreBackup(request, file, onProgress = () => {}) {
   try { const a = await ask([15, []], { timeout: 1500 }); if (a.length && a[0] >= 1 && a[0] <= 3) nslots = a[0]; } catch (e) {}
   for (const o of [...archive.objects.slice(2), archive.objects[1], archive.objects[0]]) {
     if (o.id <= 1 && !o.size) continue;    // (an export of the Mac application without them: the FM-1 keeps its own)
-    if (o.id >= 32 && o.id - 32 >= nslots) { done += o.size; onProgress(done, total); continue; }
-    if (o.id >= 32) {
+    if (isSample(o.id) && o.id - 32 >= nslots) { done += o.size; onProgress(done, total); continue; }
+    if (isSample(o.id)) {
       const slot = o.id - 32;
       const check = (a) => { if (a[0] !== slot) throw new Error("Unexpected sample reply"); bkCheck(a.at(-1)); };
       if (!o.size) check(await ask([14, [slot]]));

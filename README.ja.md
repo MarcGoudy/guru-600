@@ -18,7 +18,7 @@
 <img src="https://img.shields.io/badge/languages-7-8b5cf6?style=flat-square" alt="7 languages">
 </p>
 
-<p align="center"><b>1.9 の新機能：ドラムのパートごとのチューニング、P600 の連続波形、そして FM-1 に直接つながる Bluetooth MIDI キーボード。</b>Felucca のサウンドはエフェクト付きでも、エフェクトなしでも読み込めます。</p>
+<p align="center"><b>1.10 の新機能：6トラック、6列のミキサー、そして 6チャンネルの MIDI。</b>1.9 から：ドラムのパートごとのチューニング、P600 の連続波形、そして FM-1 に直接つながる Bluetooth MIDI キーボード。</p>
 
 <br>
 
@@ -35,7 +35,21 @@
 
 <br>
 
-## 1.9 の新機能
+## 1.10 の新機能
+
+<table>
+<tr>
+<td width="33%" valign="top" align="center"><img src="media/n-six-tracks.webp" width="240" alt="HOME › MIXER"><br><br><b>6トラック</b><br><sub>T5 と T6 の 2 トラックが加わり、6 つの音を同時に鳴らせます。それぞれ独自のエンジンを持ち、PHYS も使えます。MIXER ページで並べて表示され、プロジェクトには 6 トラックすべてが保存されます。</sub></td>
+<td width="33%" valign="top" align="center"><img src="media/n-glo-six.webp" width="240" alt="GLO"><br><br><b>6枚のカードの GLO</b><br><sub>クイック画面 GLO に 6 トラックの音量が表示されます。4 つのノブで T1〜T4 を、T5 か T6 を選んでいるときは T3〜T6 を調整します。</sub></td>
+<td width="33%" valign="top" align="center"><img src="media/n-midi-six.webp" width="240" alt="MENU › MIDI"><br><br><b>6チャンネルの MIDI</b><br><sub>T5 CHANNEL と T6 CHANNEL、6 チャンネル単位の MIDI IN、T6 までの MIDI LEARN、そして MIDI KNOBS で 6 トラックの音量を調整（CC80〜CC85）。</sub></td>
+</tr>
+</table>
+
+<p align="center"><sub>ソングのリストが 6 つ、トラックごとに 1 つ。エディターでは、トラック・タブに 6 本のストリップ、ソング・タブに 6 つのリスト、トラック 1〜6 の選択。</sub></p>
+
+<br>
+
+## 1.9 から
 
 <table>
 <tr>
@@ -104,7 +118,7 @@
 <tr>
 <td width="33%" valign="top" align="center"><img src="media/f-chords.webp" width="240" alt="コード、スケール、シーケンサー"><br><br><b>コード、スケール、シーケンサー</b><br><sub>コードメモリー、スケール、アルペジエーター、4トラックの64ステップ・シーケンサー。ソングとプロジェクトにも対応しています。</sub></td>
 <td width="33%" valign="top" align="center"><img src="media/f-big.webp" width="240" alt="部屋の向こうからでも読める"><br><br><b>部屋の向こうからでも読める</b><br><sub>操作中の値が大きな文字で表示されます。スクリーンリーダーがFM-1の表示を読み上げ、視覚に障がいのある演奏者をサポートします。</sub></td>
-<td width="33%" valign="top" align="center"><img src="media/f-mixer.webp" width="240" alt="スタジオまるごと"><br><br><b>スタジオまるごと</b><br><sub>4トラック、さらに13種類のサウンドエンジン、ミキサー、音色ごとのイコライザー、エフェクト。お使いのMIDIキーボードのノブもすぐに使えます。</sub></td>
+<td width="33%" valign="top" align="center"><img src="media/f-mixer.webp" width="240" alt="スタジオまるごと"><br><br><b>スタジオまるごと</b><br><sub>6トラック、さらに13種類のサウンドエンジン、ミキサー、音色ごとのイコライザー、エフェクト。お使いのMIDIキーボードのノブもすぐに使えます。</sub></td>
 </tr>
 </table>
 
@@ -196,6 +210,6 @@ Guru-600はFM-1でテスト済みで、現在までに既知の不具合はあ�
 
 ## クレジットとライセンス
 
-Guru-600はMarc Masséが制作したもので、Leo Kuroshitaの<a href="https://github.com/hugelton/Felucca">Felucca</a>をベースにしており、その4トラック、サウンドエンジン、シーケンサー、エフェクトを受け継いでいます。ワイヤレス部分は<a href="https://github.com/charlesvestal/fm1-base">fm1-base</a>（Charles Vestal）、Optimist無線スタック（Henri David）、Arctic Scream（PolarPatch）に由来し、<a href="https://github.com/jvitkauskas/m-bootloader">m-bootloader</a>（Julius Vitkauskas）で起動します。<b>GNU GPL-3.0</b>のもとで公開されているフリーソフトウェアで、このリポジトリには完全なソースコード、ツール、FM-1エミュレーターが含まれています。ファームウェアのビルド方法は<a href="firmware/BUILDING.md">firmware/BUILDING.md</a>をご覧ください。
+Guru-600はMarc Masséが制作したもので、Leo Kuroshitaの<a href="https://github.com/hugelton/Felucca">Felucca</a>をベースにしており、そのトラック（Guru-600 では 6 つ）、サウンドエンジン、シーケンサー、エフェクトを受け継いでいます。ワイヤレス部分は<a href="https://github.com/charlesvestal/fm1-base">fm1-base</a>（Charles Vestal）、Optimist無線スタック（Henri David）、Arctic Scream（PolarPatch）に由来し、<a href="https://github.com/jvitkauskas/m-bootloader">m-bootloader</a>（Julius Vitkauskas）で起動します。<b>GNU GPL-3.0</b>のもとで公開されているフリーソフトウェアで、このリポジトリには完全なソースコード、ツール、FM-1エミュレーターが含まれています。ファームウェアのビルド方法は<a href="firmware/BUILDING.md">firmware/BUILDING.md</a>をご覧ください。
 
 <sub>Prophet-600はその所有者の商標です。Guru-600はSequentialとは提携していません。M-VAVEおよびFM-1は各所有者の商標です。Ableton LinkはAbletonの商標です。</sub>

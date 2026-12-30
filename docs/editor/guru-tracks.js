@@ -1,20 +1,20 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Guru-600 editor: the TRACKS page: the four tracks side by side (their engine, their sound, LEVEL, PAN, the sends, MUTE,
+// Guru-600 editor: the TRACKS page: the tracks side by side (six; four on a FM-1 before 1.10) (their engine, their sound, LEVEL, PAN, the sends, MUTE,
 // SOLO, armed), the selected one chosen here too. Felucca's TRACK (27), TRACK_MIX (28), TRACK_PARAM (31), SET of G_ENGSEL.
 "use strict";
 
 const G_ENGSEL = 20;
 const TP_IDS = { level: 0, pan: 39, dist: 33, cho: 34, dly: 35, rev: 36 };
-let mix = [0, 1, 2, 3].map((t) => ({ engine: [14, 14, 0, 10][t], preset: [0, 2, 0, 0][t], level: [104, 98, 90, 110][t], mute: t === 2,
-  armed: t === 0, pan: [0, -20, 18, 0][t], dist: 0, cho: [30, 10, 0, 0][t], dly: [22, 0, 40, 0][t], rev: [45, 30, 20, 10][t] }));
+let mix = [0, 1, 2, 3, 4, 5].map((t) => ({ engine: [14, 14, 0, 10, 14, 14][t], preset: [0, 2, 0, 0, 0, 1][t], level: [104, 98, 90, 110, 100, 96][t], mute: t === 2,
+  armed: t === 0, pan: [0, -20, 18, 0, -30, 30][t], dist: 0, cho: [30, 10, 0, 0, 20, 0][t], dly: [22, 0, 40, 0, 0, 30][t], rev: [45, 30, 20, 10, 35, 25][t] }));
 let solo = -1, engNames = ["ANALOG", "-", "PHASE", "LOFI", "SAMPLE", "VOICE", "TRIO", "WHEEL", "GRAIN", "PHYS", "DRUM", "NOISE", "FM6", "SLICE", "P600"];
 const ENG_ORDER = [14, 0, 12, 2, 3, 4, 5, 6, 7, 8, 9, 11, 13, 10];   // the device's order (P600 first, as on the FM-1)
 const ENGC = (e) => (e === 14 ? "var(--osc)" : e === 10 ? "var(--env)" : e === 12 ? "var(--pm)" : "var(--lfo)");
 
 // DIST above PAN (the track's own distortion, not a send: as on the FX page), the sends in a row of three, ◀ the sound ▶
-document.head.insertAdjacentHTML("beforeend", "<style>.strip .sends { grid-template-columns: repeat(3, 1fr); }.strip .mixr { justify-content: stretch; }.strip .mixr > .lcol, .strip .mixr > .fader { flex: 1 1 0; min-width: 0; }.strip .fv { width: 84px; text-align: center; }.strip .sk .v, .strip .pan .v { width: 60px; text-align: center; }.strip .lcol { display: flex; flex-direction: column; justify-content: space-evenly; align-items: center; height: 100%; }.strip .sndrow { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; }.strip .sndrow .snd { min-width: 0; max-width: 250px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: center; }</style>");
+document.head.insertAdjacentHTML("beforeend", "<style>.strip.off { display: none !important; }.strip .sends { grid-template-columns: repeat(3, 1fr); }.strip .mixr { justify-content: stretch; }.strip .mixr > .lcol, .strip .mixr > .fader { flex: 1 1 0; min-width: 0; }.strip .fv { width: 84px; text-align: center; }.strip .sk .v, .strip .pan .v { width: 60px; text-align: center; }.strip .lcol { display: flex; flex-direction: column; justify-content: space-evenly; align-items: center; height: 100%; }.strip .sndrow { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; }.strip .sndrow .snd { min-width: 0; max-width: 250px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: center; }</style>");
 (function buildTracks() {
-  for (let t = 0; t < 4; t++) {
+  for (let t = 0; t < NTRK_MAX; t++) {
     const e = h("div", "sec strip"); e.dataset.page = "tracks"; e.dataset.t = t; e.style.setProperty("--c", "var(--snd)");
     e.innerHTML = `<div class="ttl">TRACK ${t + 1}</div><div class="sbd">` +
       `<div class="eng"><div class="arr l"></div><div class="field ef"></div><div class="arr r"></div></div>` +
@@ -24,12 +24,24 @@ document.head.insertAdjacentHTML("beforeend", "<style>.strip .sends { grid-templ
       `<div class="fader"><div class="fdr"><i></i><b></b></div><div class="fv"></div></div></div>` +
       `<div class="ms"><div class="btn mute">MUTE</div><div class="btn solo">SOLO</div></div>` +
       `<div class="selrow"><b class="led arm"></b><div class="btn sel">SELECT</div></div></div>`;
-    abs(e, 12 + t * 378, 155, 12 + t * 378 + 370, 773);
+    abs(e, 0, 155, 1, 773);   // (layoutTracks places it)
     e.querySelectorAll(".sk, .pan").forEach((k) => { const s = knobSvg(); s.classList.add("small"); k.appendChild(s); k.appendChild(h("div", "v")); });
     e.style.display = "none";
   }
 })();
 const strips = [...stage.querySelectorAll(".strip")];
+// (1.10) the strips over the page's width, 8 px apart: six 245 px wide; four (a FM-1 before 1.10) 372, as up to 1.9
+function layoutTracks() {
+  const w = (1512 - (ntrk - 1) * 8) / ntrk;
+  strips.forEach((e, t) => {
+    const x0 = Math.round(12 + t * (w + 8));
+    e.dataset.box = [x0, 155, Math.round(x0 + w), 773].join(",");
+    e.classList.toggle("off", t >= ntrk);   // (a track the FM-1 has not: never shown; still of the page: translated)
+    e.classList.toggle("six", ntrk > 4);
+  });
+  if (typeof layout === "function" && typeof page !== "undefined" && page === "tracks") layout();
+  drawTracks();
+}
 const dbOf = (v) => (v <= 0 ? "OFF" : dec(((v - 112) / 2).toFixed(1)) + " dB");
 function drawTracks() {
   strips.forEach((e, t) => {
@@ -76,7 +88,7 @@ strips.forEach((e, t) => {
   fdr.addEventListener("pointerup", () => tMix(t));
   fdr.addEventListener("dblclick", () => { mix[t].level = 104; drawTracks(); tMix(t); });
   e.querySelector(".mute").addEventListener("pointerdown", () => { mix[t].mute = !mix[t].mute; drawTracks(); tMix(t); });
-  e.querySelector(".solo").addEventListener("pointerdown", () => { solo = solo === t ? -1 : t; drawTracks(); for (let k = 0; k < 4; k++) tMix(k); });
+  e.querySelector(".solo").addEventListener("pointerdown", () => { solo = solo === t ? -1 : t; drawTracks(); for (let k = 0; k < ntrk; k++) tMix(k); });
   e.querySelector(".sel").addEventListener("pointerdown", () => document.querySelector(`.trk[data-t="${t}"]`).dispatchEvent(new PointerEvent("pointerdown")));
   const step = async (d) => {   // the engine: the device's order; changed on the track selected for it, then back
     if (!dev) return toast(tx("offline"));
@@ -126,7 +138,7 @@ async function tracksRead() {
   if (!dev) return;
   if (dev.info && dev.info.engines) engNames = dev.info.engines;
   const tr = await dev.track();
-  for (let t = 0; t < 4; t++) {
+  for (let t = 0; t < ntrk; t++) {
     const s = tr.tracks[t] || {}, m = mix[t];
     Object.assign(m, { engine: s.engine, preset: s.preset, level: s.level, armed: !!s.armed });
     if (solo < 0) m.mute = !!s.mute;
@@ -142,3 +154,4 @@ async function tracksRead() {
 pageOpen.tracks = () => { drawTracks(); if (dev) tracksRead().catch((e) => console.warn(e)); };
 Object.assign(TX.en, { engchg: "Change the engine of track %s? Its sound is replaced by the new engine's first." });
 Object.assign(TX.fr, { engchg: "Changer le moteur de la piste %s ? Son son est remplacé par le premier du nouveau moteur." });
+layoutTracks();   // (1.10: after everything drawTracks uses)

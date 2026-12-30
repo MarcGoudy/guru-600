@@ -6,16 +6,16 @@
 "use strict";
 
 const NENT = 16, NPAT = 126, ENT_REST = 127, REPS_CHAIN = 16;   // (1.8: 126 patterns in the pool, a rest 127)
-const TRKC = ["var(--osc)", "var(--lfo)", "var(--env)", "var(--pm)"];
+const TRKC = ["var(--osc)", "var(--lfo)", "var(--env)", "var(--pm)", "var(--vce)", "var(--fx)"];   // (1.10: T5 green, T6 blue)
 const SONGS = ["OFF", "ON", "ONCE"];
 let lists = mockLists();   // the mockup's while no FM-1 is there
 let lsSel = { t: 0, e: 0 }, lsOld = false;
 
 function mockLists() {
-  const pat = [[7, 12, ENT_REST, 7], [3, 4], [0, 21], [9]].map((r) => [...r, ...Array(NENT - r.length).fill(0)]);
-  const reps = [[1, 0, 0, 0], [REPS_CHAIN, 3], [0, 0], [0]].map((r) => [...r, ...Array(NENT - r.length).fill(0)]);
-  const used = Array(NPAT).fill(false); [3, 4, 7, 9, 12, 21].forEach((n) => (used[n - 1] = true));
-  return { song: 1, launch: 0, cur: [1, 0, 1, 0], staged: [16, 16, 16, 16], pat, reps, used };
+  const pat = [[7, 12, ENT_REST, 7], [3, 4], [0, 21], [9], [30, 31], [40]].map((r) => [...r, ...Array(NENT - r.length).fill(0)]);
+  const reps = [[1, 0, 0, 0], [REPS_CHAIN, 3], [0, 0], [0], [2, 2], [0]].map((r) => [...r, ...Array(NENT - r.length).fill(0)]);
+  const used = Array(NPAT).fill(false); [3, 4, 7, 9, 12, 21, 30, 31, 40].forEach((n) => (used[n - 1] = true));
+  return { song: 1, launch: 0, cur: [1, 0, 1, 0, 0, 0], staged: [16, 16, 16, 16, 16, 16], pat, reps, used };
 }
 
 (function buildSong() {
@@ -33,7 +33,7 @@ function mockLists() {
   abs(col, 1322, 155, 1524, 773);
   for (const e of stage.querySelectorAll('[data-page="song"]')) e.style.display = "none";
   document.head.insertAdjacentHTML("beforeend", `<style>
-#songtab { display: grid; grid-template-columns: 56px repeat(${NENT}, 1fr); grid-template-rows: 26px repeat(4, 1fr); gap: 6px; height: 100%; }
+#songtab { display: grid; grid-template-columns: 56px repeat(${NENT}, 1fr); grid-template-rows: 26px repeat(6, 1fr); gap: 6px; height: 100%; }
 #songtab .lh { display: flex; align-items: center; justify-content: center; font: 600 16px/1 "Barlow C"; color: var(--cream); }
 #songtab .lh.sel { color: var(--sel); }
 #songtab .tn { display: flex; align-items: center; justify-content: center; font: 700 66px/1 "Barlow C"; color: var(--tc); text-shadow: 0 0 12px color-mix(in srgb, var(--tc) 80%, transparent); }   /* (Marc 9/12: the digit alone, no frame) */
@@ -61,10 +61,14 @@ function mockLists() {
 const songTab = document.getElementById("songtab");
 const patTxt = (p) => (p >= 1 && p <= NPAT ? String(p).padStart(2, "0") : p === ENT_REST ? "–" : "·");
 function drawSong() {
-  const L = lists, t0 = lsSel.t, e0 = lsSel.e;
+  const L = lists;
   let html = `<div></div>`;
+  const nt = Math.min(ntrk, L.pat.length);   // (1.10: six tracks; four on a FM-1 before 1.10)
+  if (lsSel.t >= nt) lsSel = { t: 0, e: lsSel.e };
+  const t0 = lsSel.t, e0 = lsSel.e;
+  songTab.style.gridTemplateRows = `26px repeat(${nt}, 1fr)`;
   for (let e = 0; e < NENT; e++) html += `<div class="lh${e === e0 ? " sel" : ""}">${String.fromCharCode(65 + e)}</div>`;
-  for (let t = 0; t < 4; t++) {
+  for (let t = 0; t < nt; t++) {
     html += `<div class="tn" style="--tc:${TRKC[t]}">${t + 1}</div>`;   // (Marc 9/12: as the PROJECTS page's A..D: the digit in the track's colour, outlined)
     for (let e = 0; e < NENT; e++) {
       const p = L.pat[t][e], r = L.reps[t][e], cls = ["ce"];
@@ -118,12 +122,14 @@ document.querySelectorAll("#songcol .songops .btn").forEach((b) => b.addEventLis
 // (1.8, Marc 9/12) no PLAY / STOP on this page: the editor's own, at the top, do the same
 
 /* ------------------------------------------------------------------------------------ the FM-1 --- */
-// 8..13's reply: op, rc, SONG, LAUNCH, 4 x (entry, staged, pattern), 64 x (pat, reps), 18 x 7 bits of the pool's patterns
+// 8..13's reply: op, rc, SONG, LAUNCH, NT x (entry, staged, pattern), NT x 16 x (pat, reps), 18 x 7 bits of the pool's
+// patterns; NT the FM-1's tracks (1.10: 6; 1.8, 1.9: 4), from the reply's length
 function lsReply(a) {
   let i = 4;
-  const cur = [], staged = [], pat = [[], [], [], []], reps = [[], [], [], []], used = [];
-  for (let t = 0; t < 4; t++) { cur.push(a[i]); staged.push(a[i + 1]); i += 3; }
-  for (let t = 0; t < 4; t++) for (let e = 0; e < NENT; e++) { pat[t].push(a[i]); reps[t].push(a[i + 1]); i += 2; }
+  const nt = Math.max(1, Math.round((a.length - 4 - Math.ceil(NPAT / 7)) / (3 + 2 * NENT)));
+  const cur = [], staged = [], pat = Array.from({ length: nt }, () => []), reps = Array.from({ length: nt }, () => []), used = [];
+  for (let t = 0; t < nt; t++) { cur.push(a[i]); staged.push(a[i + 1]); i += 3; }
+  for (let t = 0; t < nt; t++) for (let e = 0; e < NENT; e++) { pat[t].push(a[i]); reps[t].push(a[i + 1]); i += 2; }
   for (let k = 0; k < Math.ceil(NPAT / 7); k++) for (let b = 0; b < 7 && k * 7 + b < NPAT; b++) used.push(!!((a[i + k] >> b) & 1));
   lists = { song: a[2], launch: a[3], cur, staged, pat, reps, used };
   return a[1];

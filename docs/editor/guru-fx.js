@@ -67,7 +67,7 @@ function insLight() {   // the grid: the chosen INSERT's type lit, the other's d
   }
 }
 document.head.insertAdjacentHTML("beforeend", "<style>.grp.distg { position: relative; } .grp.distg::after { content: ''; position: absolute; right: -2px; top: var(--cut, 0); bottom: 0; border-right: 2px solid var(--fx); }" +
-  "#fxi .grp.insgrid { border-left: 0; }" +   // (INSERT 1 / 2 open onto the TYPE grid: Marc, 10/11)
+  "#fxi .grp.insgrid { border-left: 0; }" + "#fxsl .srow2 > .grp:last-child .items { gap: 44px; }" + "[id^=fx] .chb { gap: 9px; } #fxd .items { gap: 14px; }" + "#fxi .bd > .grp.distg { flex: 0 0 150px; } #fxi .bd > .grp.insgrid { flex: 1 1 auto; padding: 0 18px; align-items: center; } #fxi .bd > .grp.k2x2 { flex: 0 0 200px; }" +   // (1.10: DIST narrow, the TYPE grid its room)   // (INSERT 1 / 2 open onto the TYPE grid: Marc, 10/11)
   ".grp.distg { justify-content: stretch; padding-top: 0; padding-bottom: 0; } .grp.distg > .distk { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }" +
   ".inspick { flex: 1 1 0; justify-content: center; border-bottom: 1.5px solid var(--fx); align-self: stretch; display: flex; flex-direction: column; align-items: center; }" +   // (a blue line: DIST apart from INSERT 1 / 2)
   ".chg .btn.ch.on.dimon { filter: brightness(.72); } .chg .btn.ch.on[data-ins]:not(.dimon) { filter: brightness(1.2); }" +   // (the chosen
@@ -84,14 +84,14 @@ document.head.insertAdjacentHTML("beforeend", "<style>.grp.distg { position: rel
   const lab = (t, x, y) => { const e = h("div", "fxlab", t); e.dataset.page = "fx"; abs(e, x, y, x + 300, y + 18); };
   lab("TRACK 1", 14, 153); lab("ALL TRACKS", 14, 463);
   // (the sound's path, left to right: DIST, the INSERT, the SLICER, the sends; below, the buses in the sends' order)
-  let [, b] = sec("fxi", "INSERT", [12, 172, 662, 455]);
+  let [, b] = sec("fxi", "INSERT", [12, 172, 740, 455]);   // (1.10, Marc 30/12: wider, the ten types in two rows of five)
   {   // DIST, then INSERT 1 or 2 (the two buttons under DIST choose which is shown: both always play, 1 then 2)
     const dist = knobs([[P.DIST, "DIST"]]);
     const pick = h("div", "inspick"); pick.innerHTML = `<div class="gt">INSERT</div><div class="ipb"><div class="btn ch on" data-k="0">1</div><div class="btn ch" data-k="1">2</div></div>`;
     const dk = h("div", "distk"); dk.append(...dist.children); dist.append(pick, dk);   // (INSERT 1 / 2 at the top, by the TYPE
                                                                                        //  grid; DIST under the blue rule: Marc, 10/11)
     // one TYPE grid for both (Marc, 10/11: both types lit together, a 1 / 2 in the corner); a click sets the INSERT chosen
-    const c0 = ctl.length, grid = choice("TYPE", P.ITYPE, N_ITYPE, 3, "sq");
+    const c0 = ctl.length, grid = choice("TYPE", P.ITYPE, N_ITYPE, 5, "sq");
     insGrid = ctl.slice(c0).filter((c) => c.kind === "selb");
     grid.addEventListener("pointerdown", (e) => {
       const btn = e.target.closest(".btn"); if (!btn || !insSel) return;
@@ -114,21 +114,21 @@ document.head.insertAdjacentHTML("beforeend", "<style>.grp.distg { position: rel
     pick.querySelectorAll(".btn").forEach((x) => x.addEventListener("pointerdown", () => insShow(+x.dataset.k)));
     insShow(0);
   }
-  [, b] = sec("fxsl", "SLICER", [670, 172, 1072, 455]);
+  [, b] = sec("fxsl", "SLICER", [748, 172, 1170, 455]);
   b.classList.add("stack");
   const r1 = h("div", "srow2"); r1.append(choice("MODE", P.SLCR, ["OFF", "GATE", "STUT"], 3, "sq"), knobs([[P.SLPAT, "PATTERN"], [P.SLDEPTH, "DEPTH"]]));
   b.append(r1, choice("RATE", P.SLRATE, ["1/8", "1/16", "1/32", "8T", "16T", "32T"], 6, "sq"));
-  [, b] = sec("fxd", "SENDS", [1080, 172, 1314, 455]);
+  [, b] = sec("fxd", "SENDS", [1178, 172, 1384, 455]);
   b.append(knobs([[P.CHOR, "CHORUS"], [P.DLY, "DELAY"], [P.REV, "REVERB"]]));
-  [, b] = sec("fxdl", "DELAY", [252, 482, 940, 773]);
+  [, b] = sec("fxdl", "DELAY", [300, 482, 1050, 773]);
   b.append(choice("TIME", GV.DTIME, N_DTIME, 7, "sq"), spread(knobs([[GV.DFDBK, "FEEDBACK"], [GV.DCOLOR, "COLOR"], [GV.DMIX, "MIX"]])));
-  [, b] = sec("fxc", "CHORUS", [12, 482, 244, 773]);
+  [, b] = sec("fxc", "CHORUS", [12, 482, 292, 773]);
   b.classList.add("stack");
   b.append(knobs([[GV.CRATE, "RATE"]]), knobs([[GV.CDEPTH, "DEPTH"]]));
-  [, b] = sec("fxr", "REVERB", [948, 482, 1314, 773]);
+  [, b] = sec("fxr", "REVERB", [1058, 482, 1384, 773]);
   b.classList.add("stack");
   b.append(choice("TYPE", GV.RTYPE, ["ROOM", "SPRING", "HALL"], 3, "sq"), knobs([[GV.RSIZE, "SIZE"], [GV.RDAMP, "DAMP"]]));
-  const [m, mb] = sec("fxm", "MASTER", [1322, 172, 1524, 773]);
+  const [m, mb] = sec("fxm", "MASTER", [1392, 172, 1524, 773]);
   mb.classList.add("stack");
   mb.append(knobs([[GV.TUNE, "TUNE"]]), knobs([[GV.SWING, "GROOVE"]]));
   m.insertAdjacentHTML("beforeend", `<div class="fxhint">TUNE: ALL TRACKS · GROOVE: THE SONG'S SWING</div>`);
