@@ -191,7 +191,7 @@ Chrome、Edge、Brave、Opera、その他のChromeベースのブラウザーで
 <details>
 <summary><b>手持ちのMIDIキーボードは使えますか？</b></summary>
 <br>
-はい。USB、MIDI端子、Bluetoothのいずれでも使えます。Arturia KeyStepなら箱から出してすぐに使え、そのノブでFM-1のノブ、フィルター、エンベロープ、4トラックミキサーを操作できます。
+はい。USB、MIDI端子、Bluetoothのいずれでも使えます。Arturia KeyStepなら箱から出してすぐに使え、そのノブでFM-1のノブ、フィルター、エンベロープ、トラックの音量を操作できます（出荷時のバンクDでT1〜T4、T5とT6はCC84とCC85）。
 </details>
 
 <details>

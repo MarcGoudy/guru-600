@@ -191,7 +191,7 @@ Chrome, Edge, Brave, Opera und andere Chrome-basierte Browser. Safari kann nicht
 <details>
 <summary><b>Funktioniert mein MIDI-Keyboard damit?</b></summary>
 <br>
-Ja, über USB, über die MIDI-Buchse oder über Bluetooth. Ein Arturia KeyStep funktioniert direkt ab Werk: Seine Regler steuern die Regler des FM-1, den Filter, die Hüllkurve und einen Vierspur-Mixer.
+Ja, über USB, über die MIDI-Buchse oder über Bluetooth. Ein Arturia KeyStep funktioniert direkt ab Werk: Seine Regler steuern die Regler des FM-1, den Filter, die Hüllkurve und die Lautstärke der Spuren: T1 bis T4 auf Bank D ab Werk, T5 und T6 über CC84 und CC85.
 </details>
 
 <details>

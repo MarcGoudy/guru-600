@@ -191,7 +191,7 @@ Chrome, Edge, Brave, Opera and other browsers based on Chrome. Safari cannot tal
 <details>
 <summary><b>Does my MIDI keyboard work with it?</b></summary>
 <br>
-Yes, by USB, on the MIDI socket or over Bluetooth. An Arturia KeyStep works as it comes out of the box: its knobs turn the FM-1's knobs, the filter, the envelope and a four-track mixer.
+Yes, by USB, on the MIDI socket or over Bluetooth. An Arturia KeyStep works as it comes out of the box: its knobs turn the FM-1's knobs, the filter, the envelope and the level of the tracks: T1 to T4 on bank D as it comes, T5 and T6 on CC84 and CC85.
 </details>
 
 <details>

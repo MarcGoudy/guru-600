@@ -191,7 +191,7 @@ Chrome, Edge, Brave, Opera e altri browser basati su Chrome. Safari non può com
 <details>
 <summary><b>La mia tastiera MIDI funziona?</b></summary>
 <br>
-Sì, via USB, dalla presa MIDI o via Bluetooth. Un Arturia KeyStep funziona appena tolto dalla scatola: le sue manopole controllano quelle dell'FM-1, il filtro, l'inviluppo e un mixer a quattro tracce.
+Sì, via USB, dalla presa MIDI o via Bluetooth. Un Arturia KeyStep funziona appena tolto dalla scatola: le sue manopole controllano quelle dell'FM-1, il filtro, l'inviluppo e il livello delle tracce: da T1 a T4 sul banco D così com'è, T5 e T6 con CC84 e CC85.
 </details>
 
 <details>

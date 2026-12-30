@@ -191,7 +191,7 @@ Chrome, Edge, Brave, Opera y otros navegadores basados en Chrome. Safari no pued
 <details>
 <summary><b>¿Funciona con mi teclado MIDI?</b></summary>
 <br>
-Sí, por USB, por la toma MIDI o por Bluetooth. Un Arturia KeyStep funciona nada más sacarlo de la caja: sus mandos controlan los del FM-1, el filtro, la envolvente y un mezclador de cuatro pistas.
+Sí, por USB, por la toma MIDI o por Bluetooth. Un Arturia KeyStep funciona nada más sacarlo de la caja: sus mandos controlan los del FM-1, el filtro, la envolvente y el nivel de las pistas: T1 a T4 en el banco D tal como viene, T5 y T6 con CC84 y CC85.
 </details>
 
 <details>

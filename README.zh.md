@@ -191,7 +191,7 @@ Chrome、Edge、Brave、Opera 及其他基于 Chrome 的浏览器。Safari 无�
 <details>
 <summary><b>我的 MIDI 键盘能用吗？</b></summary>
 <br>
-能，可通过 USB、MIDI 接口或 Bluetooth 连接。Arturia KeyStep 开箱即用：它的旋钮可以控制 FM-1 的旋钮、滤波器、包络和四轨调音台。
+能，可通过 USB、MIDI 接口或 Bluetooth 连接。Arturia KeyStep 开箱即用：它的旋钮可以控制 FM-1 的旋钮、滤波器、包络以及各轨音量：出厂 D 库控制 T1 至 T4，T5 和 T6 使用 CC84 和 CC85。
 </details>
 
 <details>

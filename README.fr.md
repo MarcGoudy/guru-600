@@ -191,7 +191,7 @@ Chrome, Edge, Brave, Opera et les autres navigateurs basés sur Chrome. Safari n
 <details>
 <summary><b>Mon clavier MIDI fonctionne-t-il avec ?</b></summary>
 <br>
-Oui, en USB, sur la prise MIDI ou en Bluetooth. Un Arturia KeyStep fonctionne tel qu'il sort de la boîte : ses boutons tournent ceux du FM-1, le filtre, l'enveloppe et une table de mixage à quatre pistes.
+Oui, en USB, sur la prise MIDI ou en Bluetooth. Un Arturia KeyStep fonctionne tel qu'il sort de la boîte : ses boutons tournent ceux du FM-1, le filtre, l'enveloppe et le niveau des pistes : T1 à T4 sur la banque D telle qu'elle sort, T5 et T6 sur les CC84 et CC85.
 </details>
 
 <details>
