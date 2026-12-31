@@ -2,7 +2,7 @@
 // At the site's root so that it covers editor/ and guide/ (the editor's ? opens ../guide/); nothing else on the site is touched.
 // Online: always the network (the latest editor), and the copy kept up to date; offline: the copy.
 // make_site_guru.py fills FILES and VERSION (a hash of the files: a new editor installs a new worker, and its files at once).
-const VERSION = "5b9bbe4774819ac2";
+const VERSION = "f45c501a6ac269a9";
 const FILES = [
 "editor/",
 "guide/",

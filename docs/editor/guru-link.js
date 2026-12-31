@@ -68,7 +68,8 @@ class Link {
 class Device {
   constructor(link) { this.link = link; this.shift = 0; }
   toDev(id) { return id >= EDITOR_PE0 ? id - this.shift : id; }                          // (1.9: an editor id -> the device's)
-  fromDev(id) { return this.info && id >= this.info.pe0 ? id + this.shift : id; }        // (.. and back)
+  fromDev(id) { return this.info && id >= this.info.pe0 ? id + this.shift : this.info && id >= EDITOR_PE0 ? -1 : id; }   // (.. and back;
+                                                       // 1.10.1: a newer Guru-600's own new values, unknown here: -1, left aside)
   async info() {
     const a = await this.link.ask(false, CMD.INFO);
     let [version, i] = str(a, 0);
@@ -82,7 +83,7 @@ class Device {
     const n = a.length;
     const flash = n >= 6 && a[n - 6] === 0x49 && a[n - 5] === 1 ?
       { id: a[n - 4] | a[n - 3] << 7 | a[n - 2] << 14 | (a[n - 1] & 7) << 21, used: !!(a[n - 1] & 8) } : null;
-    this.shift = PE0_OK.includes(pe0) ? EDITOR_PE0 - pe0 : 0;   // (1.9: 0; 1.8: 8)
+    this.shift = pe0 >= PE0_OK[0] ? EDITOR_PE0 - pe0 : 0;   // (1.9: 0; 1.8: 8; 1.10.1: any later Guru-600 too, its new values after ours)
     return { version, neng, pcount, gcount, nstep, pe0, engines, ntrk, backupCaps, flash };
   }
   async desc(id, scope = 0) {

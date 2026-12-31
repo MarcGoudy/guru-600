@@ -533,7 +533,7 @@ const TX = {
         dlmac: "Saved. Open %s where you saved it, double-click the installer, then follow its three steps. The editor then works without Internet, from its own icon.",
         dlwin: "Saved. Unzip %s where you saved it, then double-click Guru-600 Editor.exe (if Windows warns: More info, then Run anyway). The editor then works without Internet, from its own icon.",
         nomidi: "This browser has no MIDI: use Chrome, Edge, Brave, Opera…", denied: "MIDI access was refused.", nodevice: "No FM-1 found: connect it by USB, with the Guru-600 firmware.",
-        oldfw: "This FM-1 needs the Guru-600 firmware.", nosession: "The FM-1 is not in the network session yet: wait a few seconds, then click again.", connected: "FM-1 connected", disconnected: "FM-1 disconnected",
+        oldfw: "This FM-1 needs the Guru-600 firmware.", newfw: "This FM-1 has Guru-600 %s, newer than this editor: its new settings are not shown here. The latest editor is on guru-600.com.", oldgu: "This FM-1 has a Guru-600 too old for this editor: update it.", edmaj: "Guru-600 Editor %s is available (this one: %s). Download it now?", nosession: "The FM-1 is not in the network session yet: wait a few seconds, then click again.", connected: "FM-1 connected", disconnected: "FM-1 disconnected",
         save: "Save the current sound in place %s? The sound there now is replaced.", saved: "Saved in place %s", full: "The memory of the places is full (55 sounds).",
         notp6: "This track does not play a P600 sound.", orig: "Bring back the original sound of place %s?", origdone: "Original sound back",
         reset: "Bring back the 255 original sounds? Every sound you saved or imported is erased.", resetdone: "The 255 original sounds are back",
@@ -547,7 +547,7 @@ const TX = {
         dlmac: "C'est enregistré. Ouvrez %s là où vous l'avez enregistré, double-cliquez sur l'installateur, puis suivez ses trois étapes. L'éditeur fonctionne ensuite sans Internet, depuis sa propre icône.",
         dlwin: "C'est enregistré. Décompressez %s là où vous l'avez enregistré, puis double-cliquez sur Guru-600 Editor.exe (si Windows prévient : Informations complémentaires, puis Exécuter quand même). L'éditeur fonctionne ensuite sans Internet, depuis sa propre icône.",
         nomidi: "Ce navigateur n'a pas le MIDI : utilisez un navigateur compatible MIDI, Chrome, Edge, Brave, Opera…", denied: "L'accès au MIDI a été refusé.",
-        nodevice: "Aucun FM-1 trouvé : branchez-le en USB, avec le firmware Guru-600.", oldfw: "Ce FM-1 doit avoir le firmware Guru-600.", nosession: "Le FM-1 n'est pas encore dans la session réseau : attendez quelques secondes, puis cliquez de nouveau.",
+        nodevice: "Aucun FM-1 trouvé : branchez-le en USB, avec le firmware Guru-600.", oldfw: "Ce FM-1 doit avoir le firmware Guru-600.", newfw: "Ce FM-1 a le Guru-600 %s, plus récent que cet éditeur : ses nouveaux réglages n'y figurent pas. Le dernier éditeur est sur guru-600.com.", oldgu: "Ce FM-1 a un Guru-600 trop ancien pour cet éditeur : mettez-le à jour.", edmaj: "L'éditeur Guru-600 %s est disponible (celui-ci : %s). Le télécharger maintenant ?", nosession: "Le FM-1 n'est pas encore dans la session réseau : attendez quelques secondes, puis cliquez de nouveau.",
         connected: "FM-1 branché", disconnected: "FM-1 déconnecté",
         save: "Enregistrer le son actuel à la place %s ? Le son qui s'y trouve est remplacé.", saved: "Enregistré à la place %s", full: "La mémoire des places est pleine (55 sons).",
         notp6: "Cette piste ne joue pas un son P600.", orig: "Rétablir le son d'origine de la place %s ?", origdone: "Son d'origine rétabli",
@@ -643,7 +643,11 @@ async function connect(quiet = false) {   // quiet: at the opening, nothing said
   try {
     d.info = await d.info();
     d.p600 = d.info.engines.indexOf("P600");
-    if (d.p600 < 0 || !PE0_OK.includes(d.info.pe0)) { link.close(); return toast(tx("oldfw")); }   // (1.9: 1.8's 108 or 1.9's 116)
+    // (1.10.1, Marc 30/12) any Guru-600 from 1.8 on is accepted, a later one too (its new values are left aside);
+    // an older one: the update is offered (majVerifier), instead of "needs the Guru-600 firmware"
+    if (d.p600 >= 0 && d.info.pe0 < PE0_OK[0]) { link.close(); majVerifier(d.info.version); return toast(tx("oldgu")); }
+    if (d.p600 < 0) { link.close(); return toast(tx("oldfw")); }
+    newerFw = d.info.pe0 > EDITOR_PE0 ? (/GURU-600 (\d+\.\d+(?:\.\d+)?)/.exec(d.info.version || "") || [, "?"])[1] : "";
     setNtrk(d.info.ntrk);                              // (1.10: six tracks; 1.9 and before: four)
     await d.state();                                   // (a firmware without the Guru-600 frames does not answer)
   } catch (e) {
@@ -664,6 +668,7 @@ async function connect(quiet = false) {   // quiet: at the opening, nothing said
   dirty = false;
   showConn(true); toast(tx("connected"));
   majVerifier(dev.info.version);
+  if (newerFw) setTimeout(() => uiInfo(tx("newfw", newerFw)), 2700);   // (1.10.1: after "FM-1 connected")
   if (page !== "sound" && pageOpen[page]) pageOpen[page]();   // (the page shown read from the FM-1 now)
   let missed = 0;                                       // (1.8: over Wi-Fi, lost after 4 missed answers in a row, not 1)
   pinger = setInterval(() => { if (dev) dev.watch(true).then(() => { missed = 0; }, () => { if (++missed >= (viaNet ? 4 : 1)) lost(); }); }, 1000);   // (WATCH lasts 3 s without a request: asked
@@ -674,6 +679,7 @@ async function connect(quiet = false) {   // quiet: at the opening, nothing said
 // La dernière version publiée : la Release « Latest » de GitHub (sans réseau, ou sans réponse : rien n'est dit).
 const vnum = (v) => (v || "").split(".").map((x) => parseInt(x, 10) || 0);
 const plusRecente = (a, b) => { const x = vnum(a), y = vnum(b); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
+let newerFw = "";   // (1.10.1) the connected FM-1's Guru-600 when newer than this editor
 async function majVerifier(info) {
   const m = /GURU-600 (\d+\.\d+(?:\.\d+)?)/.exec(info || ""), ici = m ? m[1] : "1.0.1";
   let derniere;
@@ -701,6 +707,24 @@ async function majVerifier(info) {
   el.querySelector("a").onclick = (e) => { e.preventDefault(); if (plusRecente("1.7.0", ici)) location.href = PAGE; else majInstaller(derniere); };   // (1.1.0: installed here, not on a page)
   el.classList.add("on");
 }
+// (Guru-600 1.10.1, Marc 30/12) the editor on the disk (the application, a downloaded folder: file:) says when a newer
+// editor is published (the GitHub Release "Latest", as majVerifier; the editor's version: #edver), once at its start, and
+// offers this computer's download (Mac: the installer; Windows: the zip; else the editor's page). Without network, or no
+// answer: nothing is said. On guru-600.com the editor is always the latest
+(async function () {
+  if (location.protocol !== "file:") return;
+  let derniere;
+  try {
+    const r = await fetch("https://api.github.com/repos/MarcGoudy/guru-600/releases/latest", { cache: "no-store" });
+    derniere = ((await r.json()).tag_name || "").replace(/^v/, "");
+  } catch (e) { return; }
+  const ed = document.getElementById("edver"), ici = ed ? ed.textContent.trim() : "";
+  if (!derniere || !ici || !plusRecente(derniere, ici)) return;
+  if (!(await uiConfirm(tx("edmaj", derniere, ici)))) return;
+  const os = ((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "").toLowerCase();
+  const f = os.startsWith("mac") ? "Guru-600-Editor-Installer-Mac.dmg" : os.startsWith("win") ? "Guru-600-Editor-Windows.zip" : "";
+  window.open(f ? "https://guru-600.com/telecharger/" + f : "https://guru-600.com/editor/", "_blank", "noopener");
+})();
 // (Guru-600 1.1.0, Marc 15/11) Installer : la mise à jour se fait dans l'éditeur même, par le code de la page d'installation
 // (fm1ota.js, fm1pkg.js, copiés de Felucca/web). Le paquet : ../firmware/guru-600-X.fwsc là où l'éditeur est servi avec le
 // site (guru-600.com, la copie GitHub Pages), sinon la copie GitHub Pages (elle seule répond aux autres origines). L'éditeur
